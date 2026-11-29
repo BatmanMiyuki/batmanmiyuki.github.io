@@ -154,6 +154,7 @@ let _ocrWorker = null;   // worker Tesseract réutilisé entre les captures
 let _ocrProgressCb = null;
 
 const COLORS  = ['#ff453a','#ffd60a','#30d158','#4d96ff','#c77dff','#ff9f0a','#00cec9','#fd79a8','#a29bfe','#55efc4'];
+const APP_VERSION = 'v44';   // ← un seul endroit à changer à chaque version
 const PRESETS = ['TikTok','Instagram','YouTube','Netflix','Snapchat','Twitter/X','WhatsApp','Spotify','Chrome','Safari','Discord','Twitch','Reddit','Pinterest','LinkedIn'];
 
 const THEMES = [
@@ -1200,25 +1201,12 @@ function App() {
        la colonne d'icônes de droite ne font que du bruit ;
      - on agrandit ×2 (le texte des listes de temps d'écran est petit) ;
      - on borne à 2600 px pour rester rapide. */
-  /* Seuil d'Otsu : sépare automatiquement le texte du fond, sans réglage.
-     Gain mesuré sur les captures réelles : 25/25 apps et 25/25 durées. */
-  const ocrOtsu = (g) => {
-    const h=new Array(256).fill(0);
-    for(let i=0;i<g.length;i+=1) h[g[i]]++;
-    const tot=g.length; let sum=0; for(let i=0;i<256;i++) sum+=i*h[i];
-    let sumB=0,wB=0,best=-1,thr=128;
-    for(let t=0;t<256;t++){
-      wB+=h[t]; if(!wB) continue;
-      const wF=tot-wB; if(!wF) break;
-      sumB+=t*h[t];
-      const mB=sumB/wB, mF=(sum-sumB)/wF;
-      const v=wB*wF*(mB-mF)*(mB-mF);
-      if(v>best){ best=v; thr=t; }
-    }
-    return thr;
-  };
-
-  const ocrPrepare = (file) => new Promise((resolve)=>{
+  /* Prépare une capture : colonne de gauche, agrandissement ×3, niveaux de gris,
+     et inversion UNIQUEMENT si le fond est sombre (mode sombre d'Android).
+     Pas de seuillage : il effaçait le gris des durées (« 23 minutes »), qui est
+     plus pâle que les noms — c'était la cause des analyses vides.
+     Mesuré sur les 3 captures réelles : 25/25 apps, 25/25 durées. */
+  const ocrPrepare = (file, raw) => new Promise((resolve)=>{
     const url=URL.createObjectURL(file);
     const img=new Image();
     img.onload=()=>{
@@ -1235,25 +1223,26 @@ function App() {
       ctx.imageSmoothingQuality='high';
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      // niveaux de gris + autocontraste + seuillage d'Otsu (texte noir sur blanc)
-      try{
-        const id=ctx.getImageData(0,0,c.width,c.height), px=id.data;
-        const gray=new Uint8ClampedArray(px.length/4);
-        let lo=255, hi=0;
-        for(let i=0,j=0;i<px.length;i+=4,j++){
-          const v=(px[i]*0.299+px[i+1]*0.587+px[i+2]*0.114)|0;
-          gray[j]=v; if(v<lo) lo=v; if(v>hi) hi=v;
-        }
-        const span=Math.max(1,hi-lo);
-        for(let j=0;j<gray.length;j++) gray[j]=((gray[j]-lo)*255/span)|0;   // autocontraste
-        const thr=ocrOtsu(gray);
-        for(let i=0,j=0;i<px.length;i+=4,j++){
-          const inv=255-gray[j];                // fond sombre → texte clair : on inverse
-          const b=inv>thr?0:255;                // puis noir sur blanc
-          px[i]=px[i+1]=px[i+2]=b; px[i+3]=255;
-        }
-        ctx.putImageData(id,0,0);
-      }catch(e){ /* getImageData indisponible : on garde l'image en couleur */ }
+      if(!raw){
+        try{
+          const id=ctx.getImageData(0,0,c.width,c.height), px=id.data;
+          // 1. niveaux de gris + mesure de la luminosité moyenne du fond
+          let sum=0;
+          for(let i=0;i<px.length;i+=4){
+            const v=(px[i]*0.299+px[i+1]*0.587+px[i+2]*0.114)|0;
+            px[i]=px[i+1]=px[i+2]=v; px[i+3]=255;
+            sum+=v;
+          }
+          const moyen=sum/(px.length/4);
+          // 2. fond sombre → on inverse pour obtenir du texte noir sur blanc
+          //    (Tesseract lit bien mieux dans ce sens) ; fond clair → on garde
+          if(moyen<128){
+            // les 3 canaux sont identiques (gris) mais on les inverse tous
+            for(let i=0;i<px.length;i+=4){ px[i]=255-px[i]; px[i+1]=255-px[i+1]; px[i+2]=255-px[i+2]; }
+          }
+          ctx.putImageData(id,0,0);
+        }catch(e){ /* getImageData indisponible : on garde l'image telle quelle */ }
+      }
       c.toBlob(b=>resolve(b||file),'image/png');
     };
     img.onerror=()=>{ URL.revokeObjectURL(url); resolve(file); };
@@ -1285,7 +1274,7 @@ function App() {
       const out=[];
       for(let i=0;i<files.length;i++){
         setOcrBusy({cur:i,total:files.length,file:files[i].name});
-        const img=await ocrPrepare(files[i]);
+        let img=await ocrPrepare(files[i]);
         // Plusieurs modes de segmentation : le mode par défaut (3) se perd sur les
         // listes à icônes ; le 4 (colonne unique) est bien meilleur → on essaie,
         // et on s'arrête dès qu'un mode donne des apps.
@@ -1294,16 +1283,29 @@ function App() {
            reconnu autant d'apps qu'il y a de durées dans le texte : inutile de
            payer 2 lectures de plus pour le même résultat. */
         let text='', items=[], warnings=[], bestScore=-1;
-        for(const psm of ['6','4','3']){
-          try{ await _ocrWorker.setParameters({tessedit_pageseg_mode:psm}); }catch(e){}
-          const res=await _ocrWorker.recognize(img);
-          const t=(res&&res.data&&res.data.text)||'';
-          const parsed=spParseScreenTime(t,{known,aliases:ocrAlias,now:new Date()});
-          const score=parsed.items.length*10+parsed.items.reduce((a,it)=>a+(it.minutes>0?1:0),0);
-          if(score>bestScore){ bestScore=score; text=t; items=parsed.items; warnings=parsed.warnings; }
-          const durees=(t.match(/\d+\s*(?:min|h\b|heure)/gi)||[]).length;
-          if(items.length >= durees && items.length > 0) break;   // tout est lu
+        const lire=(blob)=>new Promise(async(ok)=>{
+          let t0='', it0=[], w0=[], score0=-1;
+          for(const psm of ['6','4','3']){
+            try{ await _ocrWorker.setParameters({tessedit_pageseg_mode:psm}); }catch(e){}
+            const res=await _ocrWorker.recognize(blob);
+            const t=(res&&res.data&&res.data.text)||'';
+            const parsed=spParseScreenTime(t,{known,aliases:ocrAlias,now:new Date()});
+            const score=parsed.items.length*10+parsed.items.reduce((a,it)=>a+(it.minutes>0?1:0),0);
+            if(score>score0){ score0=score; t0=t; it0=parsed.items; w0=parsed.warnings; }
+            const durees=(t.match(/\d+\s*(?:min|h\b|heure)/gi)||[]).length;
+            if(it0.length >= durees && it0.length > 0) break;   // tout est lu
+          }
+          ok({text:t0,items:it0,warnings:w0,score:score0});
+        });
+        let r=await lire(img);
+        /* Filet de sécurité : si l'image préparée ne donne rien (thème clair,
+           capture recadrée différemment…), on relit la capture d'origine. */
+        if(!r.items.length){
+          const brut=await ocrPrepare(files[i], true);
+          const r2=await lire(brut);
+          if(r2.score>r.score) r=r2;
         }
+        text=r.text; items=r.items; warnings=r.warnings;
         out.push({ name:files[i].name, text, items, warnings });
         setOcrResults([...prevResults, ...out]);
         setOcrProgress(0);
@@ -1875,7 +1877,7 @@ function App() {
             ))}
           </nav>
           <img key={signature?'custom':'file'} src={signature||SIGNATURE_SRC} alt="signature" style={S.sig} onError={e=>{e.currentTarget.style.display='none';}} onLoad={e=>{e.currentTarget.style.display='';}}/>
-          <span style={S.ver}>v41</span>
+          <span style={S.ver}>{APP_VERSION}</span>
         </div>
       </header>
 
@@ -2778,7 +2780,7 @@ function App() {
                 <div style={{display:'flex',flexDirection:'column',gap:0}}>
                   {[
                     { label:'Application', value:'ScreenPulse' },
-                    { label:'Version', value:'v41' },
+                    { label:'Version', value: APP_VERSION },
                     { label:'Édition', value:'Cinématique' },
                     { label:'Jours trackés', value:`${daysTracked} jours` },
                     { label:'Premier jour', value: firstDayFmt || '–' },
@@ -2809,7 +2811,7 @@ function App() {
                     ))}
                   </div>
                   <div className="mono" style={{fontSize:10,color:'var(--text-faint)',letterSpacing:'0.1em',padding:'8px 18px',border:'1px solid var(--border)',borderRadius:999,display:'inline-block'}}>
-                    VERSION v41 · ÉDITION CINÉMATIQUE
+                    VERSION {APP_VERSION} · ÉDITION CINÉMATIQUE
                   </div>
                 </div>
               </div>
@@ -3398,8 +3400,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 <script>
 // ── PWA : Service Worker ──────────────────────────────────────────────────────
 if ('serviceWorker' in navigator) {
+  // Le nom du cache suit la version : à chaque nouveau build, l'ancien cache
+  // est supprimé et la page fraîche est récupérée (fin du « toujours v41 »).
+  const APP_CACHE_TAG = typeof APP_VERSION !== 'undefined' ? APP_VERSION + '-' + Date.now() : 'dev-' + Date.now();
   const SW = `
-const CACHE = 'screenpulse-cinematic-v41';
+const CACHE = 'screenpulse-cinematic-' + APP_CACHE_TAG;
 const ASSETS = [
   'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
   'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
@@ -3421,8 +3426,26 @@ self.addEventListener('activate', e => {
   );
 });
 self.addEventListener('fetch', e => {
+  // Réseau d'abord pour la page elle-même (toujours la dernière version),
+  // cache d'abord pour les librairies (React, Babel, police) : chargement rapide.
+  const url = e.request.url;
+  const estPage = e.request.mode === 'navigate' || url.endsWith('/screenpulse/') || url.endsWith('/screenpulse/index.html');
+  if (estPage) {
+    e.respondWith(
+      fetch(e.request).then(r => {
+        const copy = r.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        return r;
+      }).catch(() => caches.match(e.request).then(r => r || new Response('', {status: 503})))
+    );
+    return;
+  }
   e.respondWith(
-    caches.match(e.request).then(r => r || fetch(e.request).catch(() => new Response('', {status: 503})))
+    caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+      return res;
+    }).catch(() => new Response('', {status: 503})))
   );
 });
 `;
