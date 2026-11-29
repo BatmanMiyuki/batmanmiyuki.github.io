@@ -149,6 +149,9 @@ const fmtS   = d => d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 const fmtY   = d => d.getFullYear();
 // recherche insensible aux accents, à la casse et aux espaces
 const normTxt = v => String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+let _ocrLoader = null;   // chargement paresseux du moteur OCR
+let _ocrWorker = null;   // worker Tesseract réutilisé entre les captures
+let _ocrProgressCb = null;
 
 const COLORS  = ['#ff453a','#ffd60a','#30d158','#4d96ff','#c77dff','#ff9f0a','#00cec9','#fd79a8','#a29bfe','#55efc4'];
 const PRESETS = ['TikTok','Instagram','YouTube','Netflix','Snapchat','Twitter/X','WhatsApp','Spotify','Chrome','Safari','Discord','Twitch','Reddit','Pinterest','LinkedIn'];
@@ -517,6 +520,369 @@ function StorageBar({ label, bytes, maxBytes, color }) {
   );
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ScreenPulse · Analyse de captures de temps d'écran
+   Fonctions pures : aucun accès au DOM, testables isolément.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+// normalisation : accents, casse, espaces multiples
+const ocrNorm = (v) => String(v || '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[\u00a0\u2007\u202f]/g, ' ')
+  .replace(/[’‘`´]/g, "'")
+  .toLowerCase().replace(/\s+/g, ' ').trim();
+
+const OCR_MONTHS = {
+  janvier: 1, janv: 1, jan: 1,
+  fevrier: 2, fevr: 2, fev: 2, feb: 2,
+  mars: 3, mar: 3,
+  avril: 4, avr: 4, apr: 4,
+  mai: 5, may: 5,
+  juin: 6, jun: 6,
+  juillet: 7, juil: 7, jul: 7,
+  aout: 8, aou: 8, aug: 8,
+  septembre: 9, sept: 9, sep: 9,
+  octobre: 10, oct: 10,
+  novembre: 11, nov: 11,
+  decembre: 12, dec: 12
+};
+
+const ocrMonthNum = (tok) => OCR_MONTHS[ocrNorm(tok).replace(/\.$/, '')] || 0;
+
+const two = (n) => String(n).padStart(2, '0');
+const keyOf = (d) => d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+const dateFromParts = (y, m, d) => {
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return dt;
+};
+
+/* ── Durées ────────────────────────────────────────────────────────────────── */
+const RE_DEC_H  = /(\d{1,2})[.,](\d{1,2})\s*(?:h|heures?)\b/i;
+const RE_HM     = /(\d{1,2})\s*(?:h|heures?|hrs?)\s*(\d{1,2})?(?!\d)\s*(?:min(?:utes?)?|mn|m)?/i;
+const RE_MIN    = /(\d{1,3})\s*(?:min(?:utes?)?|mn|m)\b/i;
+const RE_COLON  = /(?<!\d)(\d{1,2}):([0-5]\d)(?!\d)/;
+
+/* L'OCR colle souvent le « et » à la lettre h : « 1het 39 min », « 2 h et 5 » */
+const ocrFixDurations = (line) => line
+  .replace(/(\d{1,2})\s*h(?:e?t|es)\b\.?\s*(\d{1,2})/gi, '$1h$2')
+  .replace(/(\d{1,2})\s*h\s+et\s+(\d{1,2})/gi, '$1h$2')
+  .replace(/(\d{1,2})\s*heures?\s*(\d{1,2})?\s*min/gi, (m, h, mm) => h + 'h' + (mm || ''))
+  .replace(/\b(\d{1,2})\s*h\s+(\d{2})\b/g, '$1h$2');   // « 1h 39 » → « 1h39 »
+
+/* Lit une durée dans un fragment ; renvoie { minutes, start, end, raw } ou null */
+function ocrReadDuration(frag) {
+  let m = frag.match(RE_DEC_H);
+  if (m) {
+    const min = Math.round((parseInt(m[1], 10) + parseInt(m[2], 10) / Math.pow(10, m[2].length)) * 60);
+    return { minutes: min, start: m.index, end: m.index + m[0].length, raw: m[0] };
+  }
+  m = frag.match(RE_HM);
+  if (m) {
+    const h = parseInt(m[1], 10);
+    const mm = m[2] ? parseInt(m[2], 10) : 0;
+    if (mm > 59) return null;
+    return { minutes: h * 60 + mm, start: m.index, end: m.index + m[0].length, raw: m[0] };
+  }
+  m = frag.match(RE_MIN);
+  if (m) return { minutes: parseInt(m[1], 10), start: m.index, end: m.index + m[0].length, raw: m[0] };
+  m = frag.match(RE_COLON);
+  if (m) {
+    const h = parseInt(m[1], 10);
+    if (h > 24) return null;
+    return { minutes: h * 60 + parseInt(m[2], 10), start: m.index, end: m.index + m[0].length, raw: m[0] };
+  }
+  return null;
+}
+
+/* ── Dates ─────────────────────────────────────────────────────────────────── */
+/* Renvoie { date: Date, index, len } si la ligne est un en-tête de date */
+function ocrReadDate(line, now) {
+  const low = ocrNorm(line);
+  if (low.length > 42) return null;
+
+  if (/\baujourd'?hui\b/.test(low))  return { date: now, matched: 'aujourd’hui' };
+  if (/\bhier\b/.test(low)) {
+    const d = new Date(now); d.setDate(d.getDate() - 1);
+    return { date: d, matched: 'hier' };
+  }
+
+  // 29 novembre 2025 / dim. 29 nov.
+  let m = line.match(/(?<!\d)(\d{1,2})(?:er)?\s+([A-Za-zÀ-ÿ]{3,12})\.?(?:\s+(\d{4}))?/);
+  if (m) {
+    const mon = ocrMonthNum(m[2]);
+    if (mon) {
+      const day = parseInt(m[1], 10);
+      if (day >= 1 && day <= 31) {
+        let year = m[3] ? parseInt(m[3], 10) : now.getFullYear();
+        let dt = dateFromParts(year, mon, day);
+        if (dt && !m[3]) {
+          // bascule d'année : une date à plus de 8 jours dans le futur appartient à l'année précédente
+          const limit = new Date(now); limit.setDate(limit.getDate() + 8);
+          if (dt > limit) dt = dateFromParts(year - 1, mon, day);
+        }
+        if (dt) return { date: dt, matched: m[0].trim() };
+      }
+    }
+  }
+
+  // 29/11/2025 · 29-11 · 29.11.25
+  m = line.match(/(?<!\d)(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?(?!\d)/);
+  if (m) {
+    const day = parseInt(m[1], 10), mon = parseInt(m[2], 10);
+    if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12) {
+      let year = m[3] ? parseInt(m[3], 10) : now.getFullYear();
+      if (year < 100) year += 2000;
+      const dt = dateFromParts(year, mon, day);
+      if (dt) return { date: dt, matched: m[0].trim() };
+    }
+  }
+  return null;
+}
+
+/* ── Noms d'apps ───────────────────────────────────────────────────────────── */
+const OCR_STOPWORDS = /^(total|moyenne|moy|objectif|temps d'ecran|temps d'ecran total|temps|semaine|jour|jours|ecran|aujourd'?hui|hier|limite|notifications|statistiques|classement|appareil|batterie|reseau|donnees mobiles|afficher|afficher les sites|sites que vous consultez|voir|voir plus|voir les details|plus|moins|details|parametres|bien-etre numerique|aucun acces|acces|utilisation|utilisations|derniere utilisation|derniere ouverture|estimation|estimating|resolution)/i;
+
+// sépare lettres/chiffres collés par l'OCR : « Pydroid3 » → « Pydroid 3 »
+const ocrPretty = (v) => String(v || '').replace(/([A-Za-zÀ-ÿ])(\d)/g, '$1 $2').replace(/(\d)([A-Za-zÀ-ÿ])/g, '$1 $2').trim();
+
+function ocrCleanName(s) {
+  let v = String(s || '');
+  // « | 8 », « - R », « > » … : restes de l'icône sablier en fin de ligne
+  v = v.replace(/\s*[|•·>»\-–—]+\s*[^\s|]{0,3}[\s»”"'’.,;:]*$/g, ' ');
+  v = v.replace(/[|•·]+/g, ' ');
+  v = v.replace(/^[\s\-–—_.,;:•·|©®™\[\](){}<>«»"'*]+/, '');
+  v = v.replace(/[\s\-–—_.,;:•·|©®™\[\](){}<>«»"'*]+$/, '');
+  // reste d'icône en fin de nom : « Music ReVanced R° », « Discord B », « Lichess 8 » …
+  v = v.replace(/\s+[A-Z][°”"'’]?$/g, '');
+  v = v.replace(/\s+\d{1,2}[°”"'’]?$/g, '');      // « Lichess 8 » (sablier mal lu)
+  v = v.replace(/\s+[°”"'’]+$/g, '');
+  v = v.replace(/^\d{1,2}[).\-–]\s*/, '');          // puces numérotées « 1. Discord »
+  // préfixes d'icône OCR : « BR », « Ÿ æ P », « [] », « © » …
+  v = v.replace(/^(?:[^\p{L}\p{N}]{1,3}\s+)+/u, '');
+  v = v.replace(/^[\p{Lu}]{1,3}\s+(?=[\p{Lu}][\p{Ll}])/u, '');
+  return v.replace(/\s+/g, ' ').trim();
+}
+
+function ocrUsableName(s) {
+  if (!s) return false;
+  if (s.length < 2 || s.length > 60) return false;
+  if (!/[A-Za-zÀ-ÿ]{2}/.test(s)) return false;
+  if (OCR_STOPWORDS.test(ocrNorm(s))) return false;
+  if (/\d+\s*%/.test(s)) return false;
+  // bruit d'interface OCR : barre de tâches, heure seule, symboles
+  if (/^\d{1,2}[:h]\d{2}\s*$/.test(s)) return false;
+  if (/^\d{1,2}\s*(?:h|min)\b/i.test(s)) return false;   // « 1 het 30 min » n'est pas un nom
+  if ((s.match(/[^\w\sÀ-ÿ:,'’&.()\/-]/g) || []).length > Math.max(2, s.length * 0.18)) return false;
+  const letters = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  if (letters < 3 || letters / s.length < 0.45) return false;
+  if (/^(.)\1+$/.test(s.replace(/\s/g, ''))) return false;   // « ooooo »
+  return true;
+}
+
+/* Rapproche un nom lu sur la capture d'une app connue */
+/* Clé « floue » : sans espaces ni ponctuation, avec les confusions classiques
+   de l'OCR (l/I/1, O/0) neutralisées → « Pydroid3 » ≡ « Pydroid 3 ». */
+const ocrKey = (v) => ocrNorm(v).replace(/[^a-z0-9]/g, '').replace(/[l1]/g, 'i').replace(/0/g, 'o');
+
+function ocrCanonical(rawName, known, aliases) {
+  const cleaned = ocrCleanName(rawName);
+  const n = ocrNorm(cleaned);
+  if (!n) return null;
+  if (aliases && aliases[n]) return { app: aliases[n], unknown: false, matched: 'alias' };
+  let hit = known.find((a) => ocrNorm(a) === n);
+  if (hit) return { app: hit, unknown: false, matched: 'exact' };
+
+  // même app écrite sans espace / avec une lettre mal lue
+  const k = ocrKey(cleaned);
+  if (k.length >= 3) {
+    hit = known.find((a) => {
+      const ka = ocrKey(a);
+      return ka.length >= 3 && (ka === k || ka.startsWith(k) || k.startsWith(ka));
+    });
+    if (hit) return { app: hit, unknown: false, matched: 'approx' };
+  }
+
+  if (n.length >= 4) {
+    hit = known.find((a) => {
+      const na = ocrNorm(a);
+      return na.length >= 4 && (na.includes(n) || n.includes(na));
+    });
+    if (hit) return { app: hit, unknown: false, matched: 'partiel' };
+  }
+
+  // tolérance d'une lettre mal lue (80 % de caractères communs)
+  if (k.length >= 5) {
+    let best = null, bestScore = 0;
+    known.forEach((a) => {
+      const ka = ocrKey(a);
+      if (!ka) return;
+      const common = [...new Set(k)].filter((c) => ka.includes(c)).length;
+      const score = common / Math.max(k.length, ka.length);
+      if (score > bestScore) { bestScore = score; best = a; }
+    });
+    if (best && bestScore >= 0.8) return { app: best, unknown: false, matched: 'approx' };
+  }
+  return { app: ocrPretty(cleaned), unknown: true, matched: 'aucun' };
+}
+
+/* ── Analyse d'un texte OCR ────────────────────────────────────────────────── */
+function spParseScreenTime(text, opts) {
+  const o = opts || {};
+  const now = o.now instanceof Date ? o.now : new Date();
+  const known = o.known || [];
+  const aliases = o.aliases || {};
+
+  const lines = String(text || '')
+    .replace(/\r/g, '\n')
+    .split(/\n+/)
+    .map((l) => l.replace(/[\u00a0\u2007\u202f]/g, ' ').trim())
+    .filter(Boolean);
+
+  const items = [];
+  const warnings = [];
+  let curDate = null;
+  let pendingName = null;
+  let pendingIdx = -1;
+
+  let lineNo = -1;   // ne compte que les lignes utiles (les vides ne cassent pas l'appairage)
+  lines.forEach((line, idx) => {
+    lineNo++;
+    const durLine = ocrFixDurations(line);   // « 1het 39 min » → « 1h39 »
+    // 1. en-tête de date ?
+    const dur = ocrReadDuration(durLine);
+    const dt = ocrReadDate(line, now);
+    if (dt && (!dur || /aujourd'?hui|hier/i.test(ocrNorm(line)))) {
+      curDate = dt.date;
+      pendingName = null;
+      return;
+    }
+
+    // 2. durée seule → appaire avec le nom de la ligne précédente
+    const onlyDur = dur && durLine.replace(dur.raw, '').replace(/[\s:·•|—–-]/g, '').length <= 1;
+    if (onlyDur) {
+      if (pendingName && lineNo - pendingIdx <= 2) {
+        items.push({ date: curDate, app: pendingName.app, rawName: pendingName.raw,
+                     minutes: dur.minutes, unknown: pendingName.unknown });
+        pendingName = null; pendingIdx = -1;
+      }
+      return;
+    }
+
+    // 3. app + durée sur la même ligne
+    if (dur) {
+      const before = durLine.slice(0, dur.start);
+      const after = durLine.slice(dur.end);
+      let name = ocrCleanName(before);
+      if (!ocrUsableName(name)) name = ocrCleanName(after);
+      if (!ocrUsableName(name)) { pendingName = null; return; }
+      if (dur.minutes <= 0 || dur.minutes > 24 * 60) return;
+      const c = ocrCanonical(name, known, aliases);
+      if (!c) return;
+      items.push({ date: curDate, app: c.app, rawName: name, minutes: dur.minutes, unknown: c.unknown });
+      pendingName = null;
+      return;
+    }
+
+    // 4. nom seul (le temps est peut-être sur la ligne suivante)
+    const name = ocrCleanName(durLine);
+    if (ocrUsableName(name) && name.length <= 60) {
+      const c = ocrCanonical(name, known, aliases);
+      pendingName = { app: c.app, raw: name, unknown: c.unknown };
+      pendingIdx = lineNo;
+    } else {
+      pendingName = null;
+    }
+  });
+
+  return { items, warnings, datesSeen: [...new Set(items.map((i) => i.date ? keyOf(i.date) : null))] };
+}
+
+/* ── Dédoublonnage : une app lue plusieurs fois ne compte QU'UNE fois ───────
+   Si les durées diffèrent entre deux lectures, on garde la plus grande
+   (une capture partielle ne doit pas faire baisser le temps).               */
+function spMergeItems(items) {
+  const map = new Map();
+  items.forEach((it) => {
+    const dk = it.date ? keyOf(it.date) : null;
+    const k = dk + '||' + ocrNorm(it.app);
+    if (!map.has(k)) {
+      map.set(k, { dateKey: dk, app: it.app, minutes: it.minutes, unknown: !!it.unknown, sources: [it.rawName].filter(Boolean), occurrences: 1 });
+    } else {
+      const e = map.get(k);
+      e.occurrences += 1;
+      if (it.minutes > e.minutes) e.minutes = it.minutes;
+      e.unknown = e.unknown || !!it.unknown;
+      if (it.rawName) e.sources.push(it.rawName);
+    }
+  });
+  return [...map.values()].sort((a, b) =>
+    String(a.dateKey || '').localeCompare(String(b.dateKey || '')) || b.minutes - a.minutes);
+}
+
+/* ── Découpage en groupes par jour ─────────────────────────────────────────── */
+function spGroupByDate(merged) {
+  const groups = new Map();
+  merged.forEach((e) => {
+    const k = e.dateKey || '';
+    if (!groups.has(k)) groups.set(k, { dateKey: k, items: [], total: 0 });
+    const g = groups.get(k);
+    g.items.push(e);
+    g.total += e.minutes;
+  });
+  return [...groups.values()].sort((a, b) => String(b.dateKey).localeCompare(String(a.dateKey)));
+}
+
 // ── Main App ──────────────────────────────────────────────────────────────────
 function App() {
   const [data,setData]             = useState(()=>{
@@ -548,6 +914,16 @@ function App() {
   const [showPicker,setShowPicker] = useState(false);
   const [calcRows,setCalcRows]     = useState([{h:'',m:'',label:''}]);
   const [calcDate,setCalcDate]     = useState(()=>toKey(today()));
+  // ── Analyse de captures d'écran (OCR) ──────────────────────────────────────
+  const [ocrOpen,setOcrOpen]       = useState(false);
+  const [ocrBusy,setOcrBusy]       = useState(null);     // {cur,total,file}
+  const [ocrProgress,setOcrProgress]= useState(0);
+  const [ocrResults,setOcrResults] = useState([]);       // par capture
+  const [ocrError,setOcrError]     = useState(null);
+  const [ocrTextOpen,setOcrTextOpen]= useState(false);
+  const [ocrPaste,setOcrPaste]     = useState('');
+  const [ocrAliasDraft,setOcrAliasDraft]=useState('');
+  const [aliasTarget,setAliasTarget]   =useState(null);
   const [publishDone,setPublishDone] = useState(false);
   const [adjustModal,setAdjustModal] = useState(false);
   const [adjH,setAdjH]               = useState('');
@@ -556,6 +932,8 @@ function App() {
   const [newAppName,setNewAppName] = useState('');
   const [newAppIcon,setNewAppIcon] = useState('📱');
   const [appImages,setAppImages]   = useState(()=>load('app_images',{}));
+  // noms d'apps appris depuis les captures (« insta » → « Instagram »)
+  const [ocrAlias,setOcrAlias]     = useState(()=>load('app_ocr_alias',{}));
   const [imgSearch,setImgSearch]   = useState('');
 
   // ── Heures « bonus » ajoutées manuellement par app ──────────────────────────
@@ -631,6 +1009,7 @@ function App() {
   useEffect(()=>{ save('app_bonus',bonus); },[bonus]);
   useEffect(()=>{ save('app_signature',signature); },[signature]);
   useEffect(()=>{ save('sp_validweeks',validWeeks); },[validWeeks]);
+  useEffect(()=>{ save('app_ocr_alias',ocrAlias); },[ocrAlias]);
 
   const setTheme = (t) => setThemeState(t);
 
@@ -694,6 +1073,161 @@ function App() {
       return {...prev,[calcDate]:{...old,total:Math.max(0,old.total+(plus?h:-h))}};
     });
     setAdjH('');setAdjM('');setAdjustModal(false);
+  };
+
+
+  // ── Analyse de captures d'écran : OCR → page Calcul ────────────────────────
+  // Charge Tesseract.js à la demande (aucun impact sur le démarrage de l'app)
+  const loadOcrEngine = () => new Promise((resolve,reject)=>{
+    if(window.Tesseract) return resolve(window.Tesseract);
+    if(_ocrLoader) return _ocrLoader.then(()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('Moteur indisponible')));
+    _ocrLoader = new Promise((ok,ko)=>{
+      const sc=document.createElement('script');
+      sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      sc.onload=()=>ok();
+      sc.onerror=()=>ko(new Error('Impossible de charger le moteur OCR (connexion ?)'));
+      document.head.appendChild(sc);
+    });
+    _ocrLoader.then(()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('Moteur OCR indisponible'))).catch(reject);
+  });
+
+  // downscale : grosses captures → max 2200 px (bien plus rapide, précision conservée)
+  const ocrShrink = (file) => new Promise((resolve)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=2200;
+      const r=Math.min(MAX/img.width, MAX/img.height, 1);
+      if(r>=1){ URL.revokeObjectURL(url); resolve(file); return; }
+      const c=document.createElement('canvas');
+      c.width=Math.round(img.width*r); c.height=Math.round(img.height*r);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b=>resolve(b||file),'image/png');
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); resolve(file); };
+    img.src=url;
+  });
+
+  // NB : n'utilise que des états déclarés plus haut (allKnownApps / appTotalsMap
+  // sont définis plus bas dans le composant → les recalculer ici)
+  const ocrKnownApps = () => {
+    const set=new Set([...PRESETS, ...myApps.map(a=>a.name), ...Object.keys(bonus||{})]);
+    Object.keys(data||{}).forEach(k=>Object.keys(((data[k]||{}).apps)||{}).forEach(a=>set.add(a)));
+    return [...set];
+  };
+
+  const runOcrOnFiles = async (fileList)=>{
+    const files=(Array.isArray(fileList)?fileList:[...fileList]).filter(f=>f && /^image\//.test(f.type||'image/'));
+    if(!files.length){ setOcrError("Aucun fichier image sélectionné."); return; }
+    // les captures suivantes s'ajoutent à celles déjà analysées
+    const prevResults = ocrResults;
+    setOcrError(null); setOcrBusy({cur:0,total:files.length,file:files[0].name}); setOcrProgress(0);
+    try{
+      const T=await loadOcrEngine();
+      const known=ocrKnownApps();
+      // worker persistant (plus rapide pour plusieurs captures)
+      if(!_ocrWorker){
+        _ocrProgressCb=(m)=>{ if(m&&typeof m.progress==='number') setOcrProgress(m.progress); };
+        _ocrWorker=await T.createWorker('fra',1,{logger:m=>{ if(_ocrProgressCb) _ocrProgressCb(m); }});
+      }
+      const out=[];
+      for(let i=0;i<files.length;i++){
+        setOcrBusy({cur:i,total:files.length,file:files[i].name});
+        const img=await ocrShrink(files[i]);
+        // Plusieurs modes de segmentation : le mode par défaut (3) se perd sur les
+        // listes à icônes ; le 4 (colonne unique) est bien meilleur → on essaie,
+        // et on s'arrête dès qu'un mode donne des apps.
+        let text='', items=[], warnings=[];
+        for(const psm of ['4','6','3']){
+          try{ await _ocrWorker.setParameters({tessedit_pageseg_mode:psm}); }catch(e){}
+          const res=await _ocrWorker.recognize(img);
+          const t=(res&&res.data&&res.data.text)||'';
+          const parsed=spParseScreenTime(t,{known,aliases:ocrAlias,now:new Date()});
+          if(parsed.items.length){ text=t; items=parsed.items; warnings=parsed.warnings; break; }
+          if(!text) text=t;
+        }
+        out.push({ name:files[i].name, text, items, warnings });
+        setOcrResults([...prevResults, ...out]);
+        setOcrProgress(0);
+      }
+      setOcrBusy(null);
+      if(!out.some(r=>r.items.length) && !prevResults.some(r=>r.items.length)){
+        setOcrError("Rien n'a pu être lu sur ces captures. Le texte reconnu est affiché sous « Texte lu sur les captures » : tu peux le corriger à la main, ou reprendre une capture plus nette.");
+      }
+    }catch(e){
+      setOcrBusy(null);
+      setOcrError(e.message||'Analyse impossible');
+    }
+  };
+
+  // résumé à partir du texte OCR (comptes collés ou édités à la main)
+  const ocrSummary = useMemo(()=>{
+    const known=ocrKnownApps();
+    const all=[];
+    ocrResults.forEach(r=>{
+      const parsed=spParseScreenTime(r.text,{known,aliases:ocrAlias,now:new Date()});
+      all.push(...parsed.items);
+    });
+    const merged=spMergeItems(all);
+    const groups=spGroupByDate(merged);
+    const unknown=[...new Map(merged.filter(e=>e.unknown).map(e=>[ocrNorm(e.app),e])).values()]
+      .sort((a,b)=>b.minutes-a.minutes);
+    return { merged, groups, unknown, total:merged.reduce((a,e)=>a+e.minutes,0) };
+  },[ocrResults,ocrAlias,myApps,data,bonus]);
+
+  // applique la journée lue → page Calcul
+  const applyOcrDay = (g)=>{
+    const newDate = g.dateKey ? new Date(g.dateKey+'T00:00:00') : today();
+    setCalcDate(g.dateKey ? g.dateKey : toKey(today()));
+    setCalcRows(prev=>{
+      const kept=prev.filter(r=>(r.label||'').trim()||parseFloat(r.h)>0||parseFloat(r.m)>0);
+      const added=g.items.map(it=>({h:String(Math.floor(it.minutes/60)),m:String(it.minutes%60),label:it.app}));
+      return [...kept,...added];
+    });
+    setPublishDone(false);
+    setOcrOpen(false);
+    setView('calc');
+  };
+
+  const applyAllOcrDays = ()=>{
+    const withDate=ocrSummary.groups.filter(g=>g.dateKey);
+    if(!withDate.length) return;
+    const emptyDay=!calcRows.some(r=>(r.label||'').trim()||parseFloat(r.h)>0||parseFloat(r.m)>0);
+    if(emptyDay && withDate.length===1){ applyOcrDay(withDate[0]); return; }
+    // plusieurs jours : on écrit directement dans la semaine
+    setData(prev=>{
+      const next={...prev};
+      withDate.forEach(g=>{
+        const e=next[g.dateKey]||{total:0,apps:{}};
+        const apps={...e.apps};
+        g.items.forEach(it=>{ apps[it.app]=Math.round((((apps[it.app]||0)+it.minutes/60))*1e6)/1e6; });
+        // comme « Publier » : le total du jour = la somme des apps de ce jour
+        const total=Math.round(Object.values(apps).reduce((a,h)=>a+h,0)*1e6)/1e6;
+        next[g.dateKey]={...e,apps,total};
+      });
+      return next;
+    });
+    setCalcDate(withDate[0].dateKey);
+    setOcrOpen(false);
+    setView('week');
+  };
+
+  // corrige / apprend un nom d'app (persisté pour les prochaines captures)
+  const learnAlias = (target)=>{
+    const raw=(ocrAliasDraft||'').trim();
+    if(!target||!raw) return;
+    const kept=target.trim();
+    setOcrAlias(prev=>({...prev,[ocrNorm(raw)]:kept}));
+    setOcrResults(prev=>prev.map(r=>{
+      const p=spParseScreenTime(r.text,{known:ocrKnownApps(),aliases:{...ocrAlias,[ocrNorm(raw)]:kept},now:new Date()});
+      return {...r,items:p.items};
+    }));
+    setOcrAliasDraft('');
+    setAliasTarget(null);
+    if(!myApps.find(a=>a.name===kept) && !PRESETS.includes(kept)){
+      setMyApps(p=>[{name:kept,icon:'📱'},...p]);
+    }
   };
 
   const publishCalc=()=>{
@@ -993,6 +1527,7 @@ function App() {
       bonus,
       signature,
       validWeeks,
+      ocrAlias,
       settings: { theme, accentColor, fontSize, dailyGoal, showGoalBar, compactCards, weekStartMon }
     };
     const txt = JSON.stringify(backup);
@@ -1026,6 +1561,7 @@ function App() {
       if (parsed.myApps)    setMyApps(parsed.myApps);
       if (parsed.bonus && typeof parsed.bonus==='object') setBonus(prev=>({...prev,...parsed.bonus}));
       if (parsed.validWeeks && typeof parsed.validWeeks==='object') setValidWeeks(prev=>({...prev,...parsed.validWeeks}));
+      if (parsed.ocrAlias && typeof parsed.ocrAlias==='object') setOcrAlias(prev=>({...prev,...parsed.ocrAlias}));
       if (typeof parsed.signature==='string' && parsed.signature) setSignature(parsed.signature);
       if (parsed.appImages) {
         setAppImages(prev=>{
@@ -1072,7 +1608,7 @@ function App() {
     setValidWeeks({});
     ['st_data','my_apps','app_images','sp_theme','sp_accent','sp_fontsize',
      'sp_goal','sp_showgoal','sp_compact','sp_weekmon','sp_confirmdelete',
-     'sp_lastexport','st_data_snapshot','st_data_snapshot_day','app_bonus','app_signature','sp_validweeks'].forEach(k=>{
+     'sp_lastexport','st_data_snapshot','st_data_snapshot_day','app_bonus','app_signature','sp_validweeks','app_ocr_alias'].forEach(k=>{
       try { localStorage.removeItem(k); } catch {}
     });
     try { window.name = ''; } catch {}
@@ -1130,7 +1666,7 @@ function App() {
             ))}
           </nav>
           <img key={signature?'custom':'file'} src={signature||SIGNATURE_SRC} alt="signature" style={S.sig} onError={e=>{e.currentTarget.style.display='none';}} onLoad={e=>{e.currentTarget.style.display='';}}/>
-          <span style={S.ver}>v40</span>
+          <span style={S.ver}>v41</span>
         </div>
       </header>
 
@@ -1729,7 +2265,11 @@ function App() {
                     </div>
                   ))}
                 </div>
-                <button onClick={addRow} style={{...S.btnGhost,marginBottom:24,width:'100%',padding:12,fontSize:13}}>＋ Ajouter une durée</button>
+                <button onClick={addRow} style={{...S.btnGhost,marginBottom:10,width:'100%',padding:12,fontSize:13}}>＋ Ajouter une durée</button>
+                <button onClick={()=>{setOcrError(null);setOcrResults([]);setOcrPaste('');setOcrOpen(true);}}
+                  style={{...S.btnGhost,marginBottom:24,width:'100%',padding:12,fontSize:13,border:'1px solid rgba(77,150,255,0.35)',color:'var(--accent)',background:'rgba(77,150,255,0.06)'}}>
+                  📸 Importer depuis des captures d'écran
+                </button>
 
                 <div style={S.calcTotalBox}>
                   <div style={{fontSize:12,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>Total calculé</div>
@@ -2029,7 +2569,7 @@ function App() {
                 <div style={{display:'flex',flexDirection:'column',gap:0}}>
                   {[
                     { label:'Application', value:'ScreenPulse' },
-                    { label:'Version', value:'v40' },
+                    { label:'Version', value:'v41' },
                     { label:'Édition', value:'Cinématique' },
                     { label:'Jours trackés', value:`${daysTracked} jours` },
                     { label:'Premier jour', value: firstDayFmt || '–' },
@@ -2060,7 +2600,7 @@ function App() {
                     ))}
                   </div>
                   <div className="mono" style={{fontSize:10,color:'var(--text-faint)',letterSpacing:'0.1em',padding:'8px 18px',border:'1px solid var(--border)',borderRadius:999,display:'inline-block'}}>
-                    VERSION v40 · ÉDITION CINÉMATIQUE
+                    VERSION v41 · ÉDITION CINÉMATIQUE
                   </div>
                 </div>
               </div>
@@ -2301,7 +2841,226 @@ function App() {
         </div>
       )}
 
+
+      {/* ─── Analyse de captures d'écran ─── */}
+      {ocrOpen&&(
+        <OcrModal
+          state={{busy:ocrBusy,progress:ocrProgress,error:ocrError,results:ocrResults,paste:ocrPaste,
+                  aliasTarget:aliasTarget,aliasDraft:ocrAliasDraft,textOpen:ocrTextOpen,summary:ocrSummary}}
+          set={{setOpen:setOcrOpen,setPaste:setOcrPaste,setAliasTarget:setAliasTarget,
+                setAliasDraft:setOcrAliasDraft,setTextOpen:setOcrTextOpen,setResults:setOcrResults,setError:setOcrError}}
+          actions={{runFiles:runOcrOnFiles,applyDay:applyOcrDay,applyAll:applyAllOcrDays,
+                    learnAlias:learnAlias,knownApps:ocrKnownApps,aliases:ocrAlias,
+                    addApp:(name)=>setMyApps(p=>p.find(a=>a.name===name)?p:[{name,icon:'📱'},...p])}}
+          ctx={{appImages,COLORS,S,fmtH,fmtDate,fmtY,AppIcon,spParseScreenTime,ocrNorm}}
+        />
+      )}
+
       <InstallBanner/>
+    </div>
+  );
+}
+
+
+// ── Fenêtre d'analyse de captures d'écran ─────────────────────────────────────
+function OcrModal({ state, set, actions, ctx }) {
+  const { busy, progress, error, results, paste, aliasTarget, aliasDraft, textOpen, summary } = state;
+  const { setOpen, setPaste, setAliasTarget, setAliasDraft, setTextOpen, setResults, setError } = set;
+  const { runFiles, applyDay, applyAll, learnAlias, knownApps, aliases, addApp } = actions;
+  const { appImages, COLORS, S, fmtH, fmtDate, fmtY, AppIcon, spParseScreenTime, ocrNorm } = ctx;
+
+  const close    = () => { if (!busy) setOpen(false); };
+  const datedDays = summary.groups.filter((g) => g.dateKey);
+
+  const pickFiles = (e) => {
+    // ⚠️ vider l'input vide aussi la FileList : on copie d'abord
+    const picked = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!picked.length) return;
+    runFiles(picked);
+  };
+
+  const analysePaste = () => {
+    const txt = (paste || '').trim();
+    if (!txt) return;
+    const parsed = spParseScreenTime(txt, { known: knownApps(), aliases: aliases, now: new Date() });
+    setResults((prev) => prev.concat([{ name: 'texte collé', text: txt, items: parsed.items, warnings: [] }]));
+    setPaste('');
+  };
+
+  const editText = (i, v) => setResults((prev) => prev.map((x, j) => (j === i ? { ...x, text: v } : x)));
+
+  const addUnknown = (name) => {
+    addApp(name);
+    setResults((prev) => prev.map((r) => ({
+      ...r,
+      items: r.items.map((it) => (it.app === name ? { ...it, unknown: false } : it))
+    })));
+  };
+
+  return (
+    <div style={S.ov} onClick={close}>
+      <div style={{ ...S.mo, maxWidth: 560, maxHeight: '88vh', display: 'flex', flexDirection: 'column' }} onClick={(e) => e.stopPropagation()}>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+          <div style={S.mt}>📸 Importer depuis des captures</div>
+          <button style={S.miniBtn} onClick={close}>✕</button>
+        </div>
+
+        <div style={S.msub}>
+          Envoie une ou plusieurs captures de ton temps d'écran : les apps et les durées sont lues
+          automatiquement, puis envoyées dans la page <strong>Calcul</strong>. Si la même app apparaît
+          plusieurs fois, elle n'est gardée <strong>qu'une seule fois</strong>.
+        </div>
+
+        {results.length === 0 && !busy && (
+          <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
+            border: '1.5px dashed var(--border-modal)', borderRadius: 18, padding: '28px 16px', cursor: 'pointer',
+            marginBottom: 12, background: 'rgba(77,150,255,0.04)' }}>
+            <span style={{ fontSize: 30 }}>🖼️</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent)' }}>Choisir des captures</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center' }}>PNG / JPG · plusieurs fichiers possibles</span>
+            <input type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={pickFiles} />
+          </label>
+        )}
+
+        {!busy && (
+          <details style={{ marginBottom: 12 }}>
+            <summary style={{ fontSize: 11.5, color: 'var(--text-muted)', cursor: 'pointer' }}>
+              ✍️ Pas de capture ? Colle le texte (ex. « Discord 1h47 »)
+            </summary>
+            <textarea value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="26 novembre&#10;Discord 1h47&#10;Instagram 2h12"
+              style={{ width: '100%', minHeight: 70, marginTop: 8, background: '#000', border: '1px solid var(--border-modal)', borderRadius: 10,
+                color: 'var(--text-primary)', fontFamily: "'Space Mono',monospace", fontSize: 11, padding: 9, resize: 'vertical', outline: 'none' }} />
+            <button style={{ ...S.btnGhostSm, marginTop: 6, width: '100%', fontSize: 11 }} onClick={analysePaste}>
+              Analyser ce texte
+            </button>
+          </details>
+        )}
+
+        {busy && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>
+              Analyse {busy.cur + 1}/{busy.total} · {busy.file}
+            </div>
+            <div style={{ height: 6, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
+              <div style={{ height: '100%', width: Math.round((progress || 0) * 100) + '%', background: 'var(--accent)', transition: 'width .2s' }} />
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 8 }}>
+              La première fois, le moteur de lecture (~5 Mo) se télécharge.
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div style={{ fontSize: 12, lineHeight: 1.6, borderRadius: 12, padding: '10px 12px', marginBottom: 12,
+            border: '1px solid rgba(255,214,10,0.3)', background: 'rgba(255,214,10,0.06)', color: 'var(--accent-yellow)' }}>
+            {error}
+          </div>
+        )}
+
+        {!busy && results.length > 0 && (
+          <div style={{ overflowY: 'auto', flex: 1, minHeight: 0 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
+              {summary.merged.length} app{summary.merged.length > 1 ? 's' : ''} · {fmtH(summary.total / 60)} au total · {summary.groups.length} jour{summary.groups.length > 1 ? 's' : ''}
+            </div>
+
+            {summary.groups.map((g) => (
+              <div key={g.dateKey || 'noday'} style={{ border: '1px solid var(--border)', borderRadius: 14, padding: '10px 12px', marginBottom: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>
+                    {g.dateKey ? fmtDate(new Date(g.dateKey + 'T00:00:00')) + ' ' + fmtY(new Date(g.dateKey + 'T00:00:00')) : 'Sans date lue'}
+                  </span>
+                  <span className="mono" style={{ fontSize: 12, color: 'var(--accent)' }}>{fmtH(g.total / 60)}</span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {g.items.map((it) => (
+                    <div key={it.app} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
+                      <AppIcon name={it.app} color={COLORS[0]} size={14} appImages={appImages} />
+                      <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.app}</span>
+                      {it.occurrences > 1 && (
+                        <span style={{ fontSize: 9.5, color: 'var(--text-faint)', border: '1px solid var(--border)', borderRadius: 999, padding: '1px 6px' }}>
+                          vue {it.occurrences}×
+                        </span>
+                      )}
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>{fmtH(it.minutes / 60)}</span>
+                    </div>
+                  ))}
+                </div>
+                <button style={{ ...S.btnGhostSm, width: '100%', marginTop: 8, fontSize: 11, padding: 7 }} onClick={() => applyDay(g)}>
+                  → Mettre ce jour dans Calcul
+                </button>
+              </div>
+            ))}
+
+            {summary.unknown.length > 0 && (
+              <div style={{ border: '1px solid rgba(255,214,10,0.3)', background: 'rgba(255,214,10,0.05)', borderRadius: 14, padding: 12, marginBottom: 10 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent-yellow)', letterSpacing: '0.06em', marginBottom: 8 }}>
+                  APPS INCONNUES · {summary.unknown.length}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10, lineHeight: 1.5 }}>
+                  Ces noms ne sont pas encore dans ton app. Assigne-les à une app existante (mémorisé pour les prochaines captures) ou ajoute-les aux Apps.
+                </div>
+                {summary.unknown.map((u) => (
+                  <div key={u.app} style={{ borderTop: '1px solid var(--border)', paddingTop: 8, marginTop: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, marginBottom: 6 }}>
+                      <span style={{ flex: 1, fontWeight: 600 }}>{u.app}</span>
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>{fmtH(u.minutes / 60)}</span>
+                    </div>
+                    {aliasTarget === u.app ? (
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <input style={{ ...S.inp, flex: 1, fontSize: 11, padding: '7px 9px' }} placeholder="Nom de l'app existante…"
+                          value={aliasDraft} onChange={(e) => setAliasDraft(e.target.value)} autoFocus />
+                        <button style={S.btnGreenSm} onClick={() => learnAlias(u.app)}>OK</button>
+                        <button style={S.btnGhostSm} onClick={() => { setAliasTarget(null); setAliasDraft(''); }}>✕</button>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button style={{ ...S.btnGhostSm, flex: 1, fontSize: 11 }} onClick={() => { setAliasTarget(u.app); setAliasDraft(''); }}>
+                          ↪ Associer à une app
+                        </button>
+                        <button style={{ ...S.btnGreenSm, flex: 1, fontSize: 11 }} onClick={() => addUnknown(u.app)}>
+                          ＋ Ajouter aux apps
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {summary.unknown.length === 0 && summary.merged.length > 0 && (
+              <div style={{ fontSize: 11.5, color: 'var(--accent-green)', marginBottom: 10 }}>✅ Toutes les apps lues sont déjà connues.</div>
+            )}
+
+            <details open={textOpen} onToggle={(e) => setTextOpen(e.target.open)} style={{ marginBottom: 6 }}>
+              <summary style={{ fontSize: 11.5, color: 'var(--text-muted)', cursor: 'pointer' }}>Texte lu sur les captures (modifiable)</summary>
+              {results.map((r, i) => (
+                <textarea key={i} value={r.text} onChange={(e) => editText(i, e.target.value)}
+                  style={{ width: '100%', minHeight: 90, marginTop: 8, background: '#000', border: '1px solid var(--border-modal)',
+                    borderRadius: 10, color: 'var(--text-primary)', fontFamily: "'Space Mono',monospace", fontSize: 10.5,
+                    padding: 9, resize: 'vertical', outline: 'none' }} />
+              ))}
+            </details>
+
+          </div>
+        )}
+
+        <div style={{ display: 'flex', gap: 8, marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border-modal)' }}>
+          {datedDays.length > 1 && !busy && (
+            <button style={{ ...S.btnGreen, fontSize: 12 }} onClick={applyAll}>
+              📤 Envoyer les {datedDays.length} jours
+            </button>
+          )}
+          {results.length > 0 && !busy && (
+            <label style={{ ...S.btnGhostSm, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, flex: 1, cursor: 'pointer' }}>
+              ＋ Autres captures
+              <input type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={pickFiles} />
+            </label>
+          )}
+          <button style={S.btnGhostSm} onClick={close}>Fermer</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -2363,6 +3122,7 @@ const S={
   btnSmallPrimary:{padding:'10px 18px',borderRadius:999,border:'none',background:'var(--accent)',color:'#000',fontWeight:700,fontSize:13,cursor:'pointer',fontFamily:'inherit',flexShrink:0},
   btnGreen:{flex:1,padding:'12px',borderRadius:999,border:'1px solid rgba(48,209,88,0.35)',background:'rgba(48,209,88,0.1)',color:'var(--accent-green)',cursor:'pointer',fontSize:13,fontFamily:'inherit',fontWeight:700,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'},
   btnDanger:{flex:1,padding:'12px',borderRadius:999,border:'1px solid rgba(255,69,58,0.3)',background:'rgba(255,69,58,0.08)',color:'var(--accent-red)',cursor:'pointer',fontSize:13,fontFamily:'inherit',fontWeight:700,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'},
+  btnGreenSm:{padding:'6px 10px',borderRadius:9,border:'1px solid rgba(48,209,88,0.4)',background:'rgba(48,209,88,0.12)',color:'var(--accent-green)',cursor:'pointer',fontSize:11,fontFamily:'inherit',fontWeight:700},
   seg:   {flex:1,padding:'10px',borderRadius:999,fontSize:13,fontFamily:'inherit',fontWeight:700,cursor:'pointer',textAlign:'center',background:'transparent'},
   segAdd:{border:'1px solid rgba(48,209,88,0.5)',background:'rgba(48,209,88,0.14)',color:'var(--accent-green)'},
   segDel:{border:'1px solid rgba(255,69,58,0.5)',background:'rgba(255,69,58,0.14)',color:'var(--accent-red)'},
@@ -2403,7 +3163,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 // ── PWA : Service Worker ──────────────────────────────────────────────────────
 if ('serviceWorker' in navigator) {
   const SW = `
-const CACHE = 'screenpulse-cinematic-v40';
+const CACHE = 'screenpulse-cinematic-v41';
 const ASSETS = [
   'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
   'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
@@ -2525,5 +3285,5 @@ window.addEventListener('appinstalled', () => {
   if (wrap) wrap.innerHTML = '<div style="padding:11px 14px;border-radius:12px;background:rgba(48,209,88,0.08);border:1px solid rgba(48,209,88,0.3);color:#30d158;font-size:12px;font-weight:700;text-align:center;">✅ ScreenPulse est installée sur ta tablette !</div>';
 });
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a50a9773afc7260a',t:'MTc5MzAyOTU2Mw=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
