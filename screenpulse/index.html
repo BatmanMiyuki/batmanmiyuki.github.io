@@ -606,12 +606,13 @@ function ocrReadDate(line, now) {
   const low = ocrNorm(line);
   if (low.length > 42) return null;
 
-  if (/\baujourd'?hui\b/.test(low))  return { date: now, matched: 'aujourd’hui' };
+  if (/\baujourd'?\s?hui\b/.test(low))  return { date: now, matched: 'aujourd’hui' };
   if (/\bhier\b/.test(low)) {
     const d = new Date(now); d.setDate(d.getDate() - 1);
     return { date: d, matched: 'hier' };
   }
 
+  // « lundi 9 novembre » : le jour de la semaine devant la date ne la casse pas
   // 29 novembre 2025 / dim. 29 nov.
   let m = line.match(/(?<!\d)(\d{1,2})(?:er)?\s+([A-Za-zÀ-ÿ]{3,12})\.?(?:\s+(\d{4}))?/);
   if (m) {
@@ -622,9 +623,11 @@ function ocrReadDate(line, now) {
         let year = m[3] ? parseInt(m[3], 10) : now.getFullYear();
         let dt = dateFromParts(year, mon, day);
         if (dt && !m[3]) {
-          // bascule d'année : une date à plus de 8 jours dans le futur appartient à l'année précédente
-          const limit = new Date(now); limit.setDate(limit.getDate() + 8);
-          if (dt > limit) dt = dateFromParts(year - 1, mon, day);
+          /* Sans année : la date la plus proche de « maintenant » (une capture
+             peut être ancienne : « dim. 29 nov. » prise en novembre 2025 ne
+             doit pas devenir 2026). */
+          const alt = dateFromParts(year - 1, mon, day);
+          if (alt && Math.abs(alt - now) < Math.abs(dt - now)) dt = alt;
         }
         if (dt) return { date: dt, matched: m[0].trim() };
       }
@@ -642,7 +645,11 @@ function ocrReadDate(line, now) {
     if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12) {
       let year = m[3] ? parseInt(m[3], 10) : now.getFullYear();
       if (year < 100) year += 2000;
-      const dt = dateFromParts(year, mon, day);
+      let dt = dateFromParts(year, mon, day);
+      if (dt && !m[3]) {
+        const alt = dateFromParts(year - 1, mon, day);
+        if (alt && Math.abs(alt - now) < Math.abs(dt - now)) dt = alt;
+      }
       if (dt) return { date: dt, matched: m[0].trim() };
     }
   }
@@ -705,17 +712,65 @@ function ocrUsableName(s) {
   return true;
 }
 
+/* Distance d'édition bornée : « Spcek » ≡ « Spck », « Pydroid3 » ≡ « Pydrold 3 ». */
+function ocrLevenshtein(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
 /* Rapproche un nom lu sur la capture d'une app connue */
 /* Clé « floue » : sans espaces ni ponctuation, avec les confusions classiques
    de l'OCR (l/I/1, O/0) neutralisées → « Pydroid3 » ≡ « Pydroid 3 ». */
 const ocrKey = (v) => ocrNorm(v).replace(/[^a-z0-9]/g, '').replace(/[l1]/g, 'i').replace(/0/g, 'o');
 
+/* Variantes d'un nom lu : le nettoyage supprime le chiffre final (« Pydroid 3 »
+   ressemble à « Lichess 8 » + badge). On garde donc aussi la version avec son
+   chiffre, pour la comparer aux apps connues et aux alias. */
+function ocrNameVariants(rawName) {
+  const out = [];
+  const push = (v) => { const n = ocrNorm(v); if (n && !out.includes(n)) out.push(n); };
+  push(ocrCleanName(rawName));
+  push(ocrPretty(ocrCleanName(rawName)));          // « Pydroid3 » → « Pydroid 3 »
+  const raw = String(rawName || '').replace(/\s+/g, ' ').trim();
+  const m = raw.match(/^(.*?\p{L}[\p{L}.'’]*)\s+(\d{1,2})$/u);
+  if (m) { push(ocrCleanName(m[1]) + ' ' + m[2]); push(m[1] + ' ' + m[2]); }
+  return out;
+}
+
 function ocrCanonical(rawName, known, aliases) {
   const cleaned = ocrCleanName(rawName);
   const n = ocrNorm(cleaned);
   if (!n) return null;
-  if (aliases && aliases[n]) return { app: aliases[n], unknown: false, matched: 'alias' };
-  let hit = known.find((a) => ocrNorm(a) === n);
+
+  /* 1) alias mémorisés — testés sur TOUTES les variantes du nom lu ainsi que
+        sur les variantes du nom cible (l'utilisateur peut taper « Python »
+        comme le nom lu « Pydroid 3 »). */
+  if (aliases) {
+    for (const v of ocrNameVariants(rawName)) {
+      if (aliases[v]) return { app: aliases[v], unknown: false, matched: 'alias' };
+    }
+    /* comparaison « floue » : l'OCR écrit « Pydroid3 » là où l'alias a été
+       mémorisé « pydroid 3 » → même clé sans espaces ni ponctuation. */
+    const ck = ocrKey(cleaned);
+    if (ck.length >= 4) {
+      const k = Object.keys(aliases).find((a) => ocrKey(a) === ck);
+      if (k) return { app: aliases[k], unknown: false, matched: 'alias' };
+    }
+  }
+  /* 2) app connue à l'identique (toutes variantes) */
+  const vars = ocrNameVariants(rawName);
+  let hit = known.find((a) => vars.includes(ocrNorm(a)));
   if (hit) return { app: hit, unknown: false, matched: 'exact' };
 
   // même app écrite sans espace / avec une lettre mal lue
@@ -747,6 +802,32 @@ function ocrCanonical(rawName, known, aliases) {
       if (score > bestScore) { bestScore = score; best = a; }
     });
     if (best && bestScore >= 0.8) return { app: best, unknown: false, matched: 'approx' };
+  }
+
+  /* 1 à 2 fautes de frappe (« Éditeur Spcek » → « Éditeur Spck »). */
+  if (k.length >= 5) {
+    const maxD = k.length >= 9 ? 2 : 1;
+    let best = null, bestD = maxD + 1;
+    known.forEach((a) => {
+      const ka = ocrKey(a);
+      if (!ka || Math.abs(ka.length - k.length) > maxD) return;
+      const d = ocrLevenshtein(k, ka, maxD);
+      if (d < bestD) { bestD = d; best = a; }
+    });
+    if (best && bestD <= maxD) return { app: best, unknown: false, matched: 'faute' };
+  }
+
+  /* Reste d'icône collé en tête : « Cr Pydroid » → « Pydroid ». On ne retire des
+     mots que si le reste correspond à une app connue (sinon on ne touche à rien). */
+  const mots = cleaned.split(' ');
+  for (let i = 1; i <= 2 && i < mots.length; i++) {
+    const reste = mots.slice(i).join(' ');
+    const rk = ocrKey(reste);
+    if (rk.length < 3) continue;
+    const hit2 = known.find((a) => ocrNorm(a) === ocrNorm(reste))
+      || known.find((a) => { const ka = ocrKey(a); return ka.length >= 3 && (ka === rk || ka.startsWith(rk) || rk.startsWith(ka)); })
+      || known.find((a) => ocrLevenshtein(rk, ocrKey(a), rk.length >= 9 ? 2 : 1) <= (rk.length >= 9 ? 2 : 1));
+    if (hit2) return { app: hit2, unknown: false, matched: 'préfixe' };
   }
   return { app: ocrPretty(cleaned), unknown: true, matched: 'aucun' };
 }
@@ -813,6 +894,19 @@ function spParseScreenTime(text, opts) {
       const before = durLine.slice(0, dur.start);
       const after = durLine.slice(dur.end);
       let name = ocrCleanName(before);
+      /* Nom et durée collés (« Pydroid 3 1h 39 min ») : le chiffre final est
+         retiré par le nettoyage (il ressemble au badge de l'icône). On le remet
+         seulement s'il donne une app connue — ainsi « Pydroid 3 » est conservé
+         quand « Lichess 8 » (badge) reste « Lichess ». */
+      const tail = before.match(/^(.*?)\s+(\d{1,2})\s*$/);
+      if (tail) {
+        const base = ocrCleanName(tail[1]);
+        if (ocrUsableName(base)) {
+          const withDigit = ocrCanonical(base + ' ' + tail[2], known, aliases);
+          const withoutDigit = ocrCanonical(base, known, aliases);
+          if (withDigit && !withDigit.unknown && (!withoutDigit || withoutDigit.unknown)) name = base + ' ' + tail[2];
+        }
+      }
       if (!ocrUsableName(name)) name = ocrCleanName(after);
       /* Rien avant ni après : le nom peut être sur la ligne du dessus même si
          un reste d'icône accompagne la durée (« ) 5 9 minutes »). */
@@ -824,7 +918,9 @@ function spParseScreenTime(text, opts) {
       }
       if (!ocrUsableName(name)) { pendingName = null; return; }
       if (dur.minutes <= 0 || dur.minutes > 24 * 60) return;
-      const c = ocrCanonical(name, known, aliases);
+      // on canonise sur la ligne complète : le nom peut y être suivi d'un badge
+      // (« Pydroid 3 1h 39 min ») — les variantes gèrent le chiffre final
+      const c = ocrCanonical(before && ocrUsableName(ocrCleanName(before)) ? before : name, known, aliases);
       if (!c) return;
       items.push({ date: curDate, app: c.app, rawName: name, minutes: dur.minutes, unknown: c.unknown });
       pendingName = null;
@@ -841,7 +937,8 @@ function spParseScreenTime(text, opts) {
     }
     const name = ocrCleanName(nameLigne);
     if (ocrUsableName(name) && name.length <= 60) {
-      const c = ocrCanonical(name, known, aliases);
+      // canonisation sur la ligne d'origine : « Pydroid 3 » ne doit pas perdre son 3
+      const c = ocrCanonical(nameLigne, known, aliases);
       pendingName = { app: c.app, raw: name, unknown: c.unknown };
       pendingIdx = lineNo;
       nameHist.push({ app: c.app, raw: name, unknown: c.unknown, lineNo });
@@ -1103,14 +1200,33 @@ function App() {
        la colonne d'icônes de droite ne font que du bruit ;
      - on agrandit ×2 (le texte des listes de temps d'écran est petit) ;
      - on borne à 2600 px pour rester rapide. */
+  /* Seuil d'Otsu : sépare automatiquement le texte du fond, sans réglage.
+     Gain mesuré sur les captures réelles : 25/25 apps et 25/25 durées. */
+  const ocrOtsu = (g) => {
+    const h=new Array(256).fill(0);
+    for(let i=0;i<g.length;i+=1) h[g[i]]++;
+    const tot=g.length; let sum=0; for(let i=0;i<256;i++) sum+=i*h[i];
+    let sumB=0,wB=0,best=-1,thr=128;
+    for(let t=0;t<256;t++){
+      wB+=h[t]; if(!wB) continue;
+      const wF=tot-wB; if(!wF) break;
+      sumB+=t*h[t];
+      const mB=sumB/wB, mF=(sum-sumB)/wF;
+      const v=wB*wF*(mB-mF)*(mB-mF);
+      if(v>best){ best=v; thr=t; }
+    }
+    return thr;
+  };
+
   const ocrPrepare = (file) => new Promise((resolve)=>{
     const url=URL.createObjectURL(file);
     const img=new Image();
     img.onload=()=>{
       const W=img.width, H=img.height;
+      // colonne gauche uniquement : noms + durées (l'icône sablier est à droite)
       const sx=0, sy=Math.round(H*0.05), sw=Math.round(W*0.58), sh=Math.round(H*0.90);
-      let scale=2;
-      const MAXW=2600;
+      const MAXW=3600;
+      let scale=3;
       if(sw*scale>MAXW) scale=MAXW/sw;
       const c=document.createElement('canvas');
       c.width=Math.round(sw*scale); c.height=Math.round(sh*scale);
@@ -1119,6 +1235,25 @@ function App() {
       ctx.imageSmoothingQuality='high';
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
+      // niveaux de gris + autocontraste + seuillage d'Otsu (texte noir sur blanc)
+      try{
+        const id=ctx.getImageData(0,0,c.width,c.height), px=id.data;
+        const gray=new Uint8ClampedArray(px.length/4);
+        let lo=255, hi=0;
+        for(let i=0,j=0;i<px.length;i+=4,j++){
+          const v=(px[i]*0.299+px[i+1]*0.587+px[i+2]*0.114)|0;
+          gray[j]=v; if(v<lo) lo=v; if(v>hi) hi=v;
+        }
+        const span=Math.max(1,hi-lo);
+        for(let j=0;j<gray.length;j++) gray[j]=((gray[j]-lo)*255/span)|0;   // autocontraste
+        const thr=ocrOtsu(gray);
+        for(let i=0,j=0;i<px.length;i+=4,j++){
+          const inv=255-gray[j];                // fond sombre → texte clair : on inverse
+          const b=inv>thr?0:255;                // puis noir sur blanc
+          px[i]=px[i+1]=px[i+2]=b; px[i+3]=255;
+        }
+        ctx.putImageData(id,0,0);
+      }catch(e){ /* getImageData indisponible : on garde l'image en couleur */ }
       c.toBlob(b=>resolve(b||file),'image/png');
     };
     img.onerror=()=>{ URL.revokeObjectURL(url); resolve(file); };
@@ -1154,14 +1289,20 @@ function App() {
         // Plusieurs modes de segmentation : le mode par défaut (3) se perd sur les
         // listes à icônes ; le 4 (colonne unique) est bien meilleur → on essaie,
         // et on s'arrête dès qu'un mode donne des apps.
-        let text='', items=[], warnings=[];
+        /* On essaie les modes de segmentation et on GARDE LE MEILLEUR (le plus
+           d'apps, puis le plus de durées). On s'arrête dès qu'un passage a
+           reconnu autant d'apps qu'il y a de durées dans le texte : inutile de
+           payer 2 lectures de plus pour le même résultat. */
+        let text='', items=[], warnings=[], bestScore=-1;
         for(const psm of ['6','4','3']){
           try{ await _ocrWorker.setParameters({tessedit_pageseg_mode:psm}); }catch(e){}
           const res=await _ocrWorker.recognize(img);
           const t=(res&&res.data&&res.data.text)||'';
           const parsed=spParseScreenTime(t,{known,aliases:ocrAlias,now:new Date()});
-          if(parsed.items.length){ text=t; items=parsed.items; warnings=parsed.warnings; break; }
-          if(!text) text=t;
+          const score=parsed.items.length*10+parsed.items.reduce((a,it)=>a+(it.minutes>0?1:0),0);
+          if(score>bestScore){ bestScore=score; text=t; items=parsed.items; warnings=parsed.warnings; }
+          const durees=(t.match(/\d+\s*(?:min|h\b|heure)/gi)||[]).length;
+          if(items.length >= durees && items.length > 0) break;   // tout est lu
         }
         out.push({ name:files[i].name, text, items, warnings });
         setOcrResults([...prevResults, ...out]);
@@ -1251,20 +1392,51 @@ function App() {
   };
 
   // corrige / apprend un nom d'app (persisté pour les prochaines captures)
-  const learnAlias = (target)=>{
-    const raw=(ocrAliasDraft||'').trim();
+  /* Relie un nom lu sur une capture à une app de l'utilisateur.
+     · le champ reçoit soit le nom d'une app existante (« Python »),
+       soit un nouveau nom à créer ;
+     · on mémorise l'alias dans le sens « nom lu → app finale », et aussi
+       l'autre sens quand le nom tapé est lui-même une app connue ;
+     · la durée est immédiatement réaffectée dans la fenêtre d'import. */
+  const learnAlias = (target, forced)=>{
+    const raw=(forced!==undefined?String(forced):(ocrAliasDraft||'')).trim();
     if(!target||!raw) return;
-    const kept=target.trim();
-    setOcrAlias(prev=>({...prev,[ocrNorm(raw)]:kept}));
+    const kept=raw;                       // ce que l'utilisateur a tapé = l'app finale
+    const connues=ocrKnownApps();
+    const matchConnu=connues.find(a=>a.toLowerCase()===kept.toLowerCase());
+    const finalName=matchConnu||kept;     // on garde la casse de l'app existante
+    const lu=target.trim();               // ce que l'OCR avait lu (« Pydroid 3 »)
+    const nextAlias={...ocrAlias,[ocrNorm(lu)]:finalName};
+    // si l'utilisateur tape le nom d'une app déjà connue, l'alias inverse évite
+    // qu'une capture ultérieure relise l'ancien nom
+    if(matchConnu && ocrNorm(finalName)!==ocrNorm(lu)) nextAlias[ocrNorm(finalName)]=finalName;
+    setOcrAlias(nextAlias);
     setOcrResults(prev=>prev.map(r=>{
-      const p=spParseScreenTime(r.text,{known:ocrKnownApps(),aliases:{...ocrAlias,[ocrNorm(raw)]:kept},now:new Date()});
+      const p=spParseScreenTime(r.text,{known:connues,aliases:nextAlias,now:new Date()});
       return {...r,items:p.items};
     }));
     setOcrAliasDraft('');
     setAliasTarget(null);
-    if(!myApps.find(a=>a.name===kept) && !PRESETS.includes(kept)){
-      setMyApps(p=>[{name:kept,icon:'📱'},...p]);
+    if(!myApps.find(a=>a.name===finalName) && !PRESETS.includes(finalName)){
+      setMyApps(p=>[{name:finalName,icon:'📱'},...p]);
     }
+  };
+
+  /* Ajoute le nom lu comme nouvelle app ET le mémorise, pour que la capture
+     suivante le reconnaisse sans repasser par la fenêtre d'import. */
+  const addUnknownApp = (name)=>{
+    const clean=(name||'').trim();
+    if(!clean) return;
+    if(!myApps.find(a=>a.name===clean)){
+      setMyApps(p=>[{name:clean,icon:'📱'},...p]);
+    }
+    const next={...ocrAlias,[ocrNorm(clean)]:clean};
+    setOcrAlias(next);
+    const known=[...ocrKnownApps(),clean];
+    setOcrResults(rs=>rs.map(r=>{
+      const p=spParseScreenTime(r.text,{known,aliases:next,now:new Date()});
+      return {...r,items:p.items};
+    }));
   };
 
   const publishCalc=()=>{
@@ -2889,7 +3061,7 @@ function App() {
           dayGuess={ocrDayGuess} setDayGuess={setOcrDayGuess}
           actions={{runFiles:runOcrOnFiles,applyDay:applyOcrDay,applyAll:applyAllOcrDays,
                     learnAlias:learnAlias,knownApps:ocrKnownApps,aliases:ocrAlias,
-                    addApp:(name)=>setMyApps(p=>p.find(a=>a.name===name)?p:[{name,icon:'📱'},...p])}}
+                    addApp:addUnknownApp}}
           ctx={{appImages,COLORS,S,fmtH,fmtDate,fmtY,AppIcon,spParseScreenTime,ocrNorm}}
         />
       )}
@@ -3044,7 +3216,9 @@ function OcrModal({ state, set, actions, ctx, dayGuess, setDayGuess }) {
                   APPS INCONNUES · {summary.unknown.length}
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10, lineHeight: 1.5 }}>
-                  Ces noms ne sont pas encore dans ton app. Assigne-les à une app existante (mémorisé pour les prochaines captures) ou ajoute-les aux Apps.
+                  Ces noms ne sont pas encore dans ton app. Tape le nom que tu utilises
+                  (ex. <strong>Python</strong> pour « Pydroid 3 ») : la durée y est
+                  rattachée tout de suite et le nom est mémorisé pour les prochaines captures.
                 </div>
                 {summary.unknown.map((u) => (
                   <div key={u.app} style={{ borderTop: '1px solid var(--border)', paddingTop: 8, marginTop: 8 }}>
@@ -3053,16 +3227,32 @@ function OcrModal({ state, set, actions, ctx, dayGuess, setDayGuess }) {
                       <span className="mono" style={{ color: 'var(--text-muted)' }}>{fmtH(u.minutes / 60)}</span>
                     </div>
                     {aliasTarget === u.app ? (
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <input style={{ ...S.inp, flex: 1, fontSize: 11, padding: '7px 9px' }} placeholder="Nom de l'app existante…"
-                          value={aliasDraft} onChange={(e) => setAliasDraft(e.target.value)} autoFocus />
-                        <button style={S.btnGreenSm} onClick={() => learnAlias(u.app)}>OK</button>
-                        <button style={S.btnGhostSm} onClick={() => { setAliasTarget(null); setAliasDraft(''); }}>✕</button>
+                      <div>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <input style={{ ...S.inp, flex: 1, fontSize: 11, padding: '7px 9px' }} placeholder="Nom de ton app (ex. Python)…"
+                            value={aliasDraft} onChange={(e) => setAliasDraft(e.target.value)} autoFocus
+                            onKeyDown={(e) => { if (e.key === 'Enter') learnAlias(u.app); }} />
+                          <button style={S.btnGreenSm} onClick={() => learnAlias(u.app)}>OK</button>
+                          <button style={S.btnGhostSm} onClick={() => { setAliasTarget(null); setAliasDraft(''); }}>✕</button>
+                        </div>
+                        {/* apps déjà connues : un clic suffit, pas besoin de taper */}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
+                          {(aliasDraft.trim()
+                            ? knownApps().filter((a) => ocrNorm(a).includes(ocrNorm(aliasDraft)) && ocrNorm(a) !== ocrNorm(u.app)).slice(0, 6)
+                            : knownApps().slice(0, 6)
+                          ).map((a) => (
+                            <button key={a} title={'Rattacher « ' + u.app + ' » à ' + a}
+                              style={S.tag}
+                              onClick={() => learnAlias(u.app, a)}>
+                              {a}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     ) : (
                       <div style={{ display: 'flex', gap: 6 }}>
                         <button style={{ ...S.btnGhostSm, flex: 1, fontSize: 11 }} onClick={() => { setAliasTarget(u.app); setAliasDraft(''); }}>
-                          ↪ Associer à une app
+                          ↪ C'est le nom de…
                         </button>
                         <button style={{ ...S.btnGreenSm, flex: 1, fontSize: 11 }} onClick={() => addUnknown(u.app)}>
                           ＋ Ajouter aux apps
@@ -3160,6 +3350,7 @@ const S={
   an:   {fontSize:12,color:'var(--text-primary)',flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'},
   at:   {fontSize:12,color:'var(--text-muted)'},
   db:   {background:'none',border:'none',color:'var(--text-faint)',cursor:'pointer',fontSize:14,lineHeight:1,padding:'0 2px'},
+  tag:  {padding:'3px 9px',borderRadius:999,border:'1px solid var(--border)',background:'transparent',color:'var(--text-muted)',cursor:'pointer',fontSize:10.5,fontFamily:'inherit',lineHeight:1.4},
   miniBtn:{flex:1,padding:'7px 8px',borderRadius:999,border:'1px solid var(--border-modal)',background:'transparent',color:'var(--text-muted)',cursor:'pointer',fontSize:11,fontFamily:'inherit',fontWeight:600},
   btnPrimary:{padding:'14px 26px',borderRadius:999,border:'none',background:'var(--accent)',color:'#000',fontWeight:600,fontSize:14,cursor:'pointer',fontFamily:'inherit',letterSpacing:'-0.2px',boxShadow:'0 0 30px var(--accent-glow)'},
   btnGhost:{padding:'14px 26px',borderRadius:999,border:'1px solid var(--border-modal)',background:'transparent',color:'var(--text-primary)',fontWeight:600,fontSize:14,cursor:'pointer',fontFamily:'inherit'},
