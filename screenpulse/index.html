@@ -525,56 +525,6 @@ function StorageBar({ label, bytes, maxBytes, color }) {
    Fonctions pures : aucun accès au DOM, testables isolément.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ScreenPulse · Analyse de captures de temps d'écran
-   Fonctions pures : aucun accès au DOM, testables isolément.
-   ───────────────────────────────────────────────────────────────────────────── */
-
 // normalisation : accents, casse, espaces multiples
 const ocrNorm = (v) => String(v || '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -612,9 +562,11 @@ const RE_DEC_H  = /(\d{1,2})[.,](\d{1,2})\s*(?:h|heures?)\b/i;
 const RE_HM     = /(\d{1,2})\s*(?:h|heures?|hrs?)\s*(\d{1,2})?(?!\d)\s*(?:min(?:utes?)?|mn|m)?/i;
 const RE_MIN    = /(\d{1,3})\s*(?:min(?:utes?)?|mn|m)\b/i;
 const RE_COLON  = /(?<!\d)(\d{1,2}):([0-5]\d)(?!\d)/;
+const RE_LESS   = /(?:moins d[e'’]?\s*1|moins d['’]une|<)\s*(?:minute|min)/i;
 
 /* L'OCR colle souvent le « et » à la lettre h : « 1het 39 min », « 2 h et 5 » */
 const ocrFixDurations = (line) => line
+  .replace(/(\d{1,3})\s*[A-Za-z]{0,2}(minutes?|min)\b/gi, '$1 $2')   // « 2Mminutes » → « 2 minutes »
   .replace(/(\d{1,2})\s*h(?:e?t|es)\b\.?\s*(\d{1,2})/gi, '$1h$2')
   .replace(/(\d{1,2})\s*h\s+et\s+(\d{1,2})/gi, '$1h$2')
   .replace(/(\d{1,2})\s*heures?\s*(\d{1,2})?\s*min/gi, (m, h, mm) => h + 'h' + (mm || ''))
@@ -622,6 +574,9 @@ const ocrFixDurations = (line) => line
 
 /* Lit une durée dans un fragment ; renvoie { minutes, start, end, raw } ou null */
 function ocrReadDuration(frag) {
+  // « Moins de 1 minute » → 1 minute (comme l'app d'origine)
+  const less = frag.match(RE_LESS);
+  if (less) return { minutes: 1, start: less.index, end: less.index + less[0].length, raw: less[0] };
   let m = frag.match(RE_DEC_H);
   if (m) {
     const min = Math.round((parseInt(m[1], 10) + parseInt(m[2], 10) / Math.pow(10, m[2].length)) * 60);
@@ -679,6 +634,10 @@ function ocrReadDate(line, now) {
   // 29/11/2025 · 29-11 · 29.11.25
   m = line.match(/(?<!\d)(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?(?!\d)/);
   if (m) {
+    // « BatmanBot 3.6 » n'est pas le 3 juin : il resterait des lettres autour
+    const reste = line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length);
+    const lettres = (reste.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+    if (lettres >= 2) return null;
     const day = parseInt(m[1], 10), mon = parseInt(m[2], 10);
     if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12) {
       let year = m[3] ? parseInt(m[3], 10) : now.getFullYear();
@@ -691,7 +650,7 @@ function ocrReadDate(line, now) {
 }
 
 /* ── Noms d'apps ───────────────────────────────────────────────────────────── */
-const OCR_STOPWORDS = /^(total|moyenne|moy|objectif|temps d'ecran|temps d'ecran total|temps|semaine|jour|jours|ecran|aujourd'?hui|hier|limite|notifications|statistiques|classement|appareil|batterie|reseau|donnees mobiles|afficher|afficher les sites|sites que vous consultez|voir|voir plus|voir les details|plus|moins|details|parametres|bien-etre numerique|aucun acces|acces|utilisation|utilisations|derniere utilisation|derniere ouverture|estimation|estimating|resolution)/i;
+const OCR_STOPWORDS = /^(total|moyenne|moy|objectif|temps d'ecran|temps d'ecran total|temps|semaine|jour|jours|ecran|aujourd'?hui|hier|limite|notifications|statistiques|classement|appareil|batterie|reseau|donnees mobiles|afficher|afficher les sites|sites que vous consultez|voir|voir plus|voir les details|plus|moins|details|bien-etre numerique|aucun acces|acces|utilisation|utilisations|derniere utilisation|derniere ouverture|estimation|estimating|resolution)/i;
 
 // sépare lettres/chiffres collés par l'OCR : « Pydroid3 » → « Pydroid 3 »
 const ocrPretty = (v) => String(v || '').replace(/([A-Za-zÀ-ÿ])(\d)/g, '$1 $2').replace(/(\d)([A-Za-zÀ-ÿ])/g, '$1 $2').trim();
@@ -705,12 +664,24 @@ function ocrCleanName(s) {
   v = v.replace(/[\s\-–—_.,;:•·|©®™\[\](){}<>«»"'*]+$/, '');
   // reste d'icône en fin de nom : « Music ReVanced R° », « Discord B », « Lichess 8 » …
   v = v.replace(/\s+[A-Z][°”"'’]?$/g, '');
-  v = v.replace(/\s+\d{1,2}[°”"'’]?$/g, '');      // « Lichess 8 » (sablier mal lu)
+  // « Lichess 8 » (sablier mal lu) — mais on garde « BatmanBot 3.6 »
+  v = v.replace(/\s+\d{1,2}[°”"'’]?$/g, (m) => (/\d[.,]\d/.test(v) ? m : ''));
   v = v.replace(/\s+[°”"'’]+$/g, '');
   v = v.replace(/^\d{1,2}[).\-–]\s*/, '');          // puces numérotées « 1. Discord »
   // préfixes d'icône OCR : « BR », « Ÿ æ P », « [] », « © » …
   v = v.replace(/^(?:[^\p{L}\p{N}]{1,3}\s+)+/u, '');
-  v = v.replace(/^[\p{Lu}]{1,3}\s+(?=[\p{Lu}][\p{Ll}])/u, '');
+  // préfixe d'icône en majuscules, uniquement s'il est court, collé et non
+  // suivi d'un mot qui commence pareil (« WPS Office » est conservé)
+  v = v.replace(/^(BR|BX|EX)\s+(?=\p{Lu}\p{Ll})/u, ' ');   // code d'icône en tête (« YT Music ReVanced » est un vrai nom : conservé)
+  /* Restes d'icône collés au nom : « @5 BatmanBot 3.6 », « ù PRONOTE »,
+     « 3e PRONOTE ». On retire le 1ᵉʳ groupe s'il est court, sans majuscule
+     (symbole, chiffre, lettre minuscule seule) et suivi d'un vrai nom. */
+  v = v.replace(/^([^\s]{1,3})\s+(?=\p{Lu}[\p{L}\p{N}])/u, (m, tok) => {
+    if (/\p{Lu}{2,}/u.test(tok)) return m;              // « YT Music ReVanced »
+    if (!/^[^\p{L}\p{N}]*[\d a-zà-ÿ.,;:°)]*$/i.test(tok)) return m;
+    if (/^\p{Lu}/u.test(tok)) return m;                 // « B Docs » déjà traité
+    return '';
+  });
   return v.replace(/\s+/g, ' ').trim();
 }
 
@@ -718,7 +689,11 @@ function ocrUsableName(s) {
   if (!s) return false;
   if (s.length < 2 || s.length > 60) return false;
   if (!/[A-Za-zÀ-ÿ]{2}/.test(s)) return false;
-  if (OCR_STOPWORDS.test(ocrNorm(s))) return false;
+  /* Un nom d'app est court ; les libellés d'interface (« Semaine », « Total »,
+     « Classement »…) sont filtrés, mais on garde « Paramètres », qui est une
+     vraie app dans la liste Android. */
+  const n = ocrNorm(s);
+  if (OCR_STOPWORDS.test(n) && !/^(parametres|reglages|settings)$/.test(n)) return false;
   if (/\d+\s*%/.test(s)) return false;
   // bruit d'interface OCR : barre de tâches, heure seule, symboles
   if (/^\d{1,2}[:h]\d{2}\s*$/.test(s)) return false;
@@ -794,6 +769,7 @@ function spParseScreenTime(text, opts) {
   let curDate = null;
   let pendingName = null;
   let pendingIdx = -1;
+  const nameHist = [];   // noms récents {app, raw, unknown, lineNo}
 
   let lineNo = -1;   // ne compte que les lignes utiles (les vides ne cassent pas l'appairage)
   lines.forEach((line, idx) => {
@@ -809,11 +785,24 @@ function spParseScreenTime(text, opts) {
     }
 
     // 2. durée seule → appaire avec le nom de la ligne précédente
-    const onlyDur = dur && durLine.replace(dur.raw, '').replace(/[\s:·•|—–-]/g, '').length <= 1;
+    // reste toléré : au plus 2 caractères de bruit avant la durée (« ) 5 9 min »)
+    let onlyDur = false;
+    if (dur) {
+      const beforeDur = durLine.slice(0, dur.start).replace(/[\s:·•|—–-]/g, '');
+      const afterDur  = durLine.slice(dur.end).replace(/[\s:·•|—–-]/g, '');
+      onlyDur = beforeDur.length <= 2 && afterDur.length <= 1;
+    }
     if (onlyDur) {
-      if (pendingName && lineNo - pendingIdx <= 2) {
-        items.push({ date: curDate, app: pendingName.app, rawName: pendingName.raw,
-                     minutes: dur.minutes, unknown: pendingName.unknown });
+      // le candidat le plus PROCHE de la durée (un reste d'icône peut ajouter
+      // une ligne de bruit, ex. « @5 9 minutes » juste après « Paramètres »)
+      const cands = [
+        ...(pendingName && lineNo - pendingIdx <= 2 ? [{ ...pendingName, lineNo: pendingIdx }] : []),
+        ...nameHist.filter((h) => lineNo - h.lineNo <= 3)
+      ].sort((a, b) => b.lineNo - a.lineNo);
+      const cand = cands[0];
+      if (cand) {
+        items.push({ date: curDate, app: cand.app, rawName: cand.raw,
+                     minutes: dur.minutes, unknown: cand.unknown });
         pendingName = null; pendingIdx = -1;
       }
       return;
@@ -825,6 +814,14 @@ function spParseScreenTime(text, opts) {
       const after = durLine.slice(dur.end);
       let name = ocrCleanName(before);
       if (!ocrUsableName(name)) name = ocrCleanName(after);
+      /* Rien avant ni après : le nom peut être sur la ligne du dessus même si
+         un reste d'icône accompagne la durée (« ) 5 9 minutes »). */
+      if (!ocrUsableName(name) && pendingName && lineNo - pendingIdx <= 2) {
+        items.push({ date: curDate, app: pendingName.app, rawName: pendingName.raw,
+                     minutes: dur.minutes, unknown: pendingName.unknown });
+        pendingName = null; pendingIdx = -1;
+        return;
+      }
       if (!ocrUsableName(name)) { pendingName = null; return; }
       if (dur.minutes <= 0 || dur.minutes > 24 * 60) return;
       const c = ocrCanonical(name, known, aliases);
@@ -835,11 +832,20 @@ function spParseScreenTime(text, opts) {
     }
 
     // 4. nom seul (le temps est peut-être sur la ligne suivante)
-    const name = ocrCleanName(durLine);
+    //    « % Paramètres » : le reste d'icône empêche le nettoyage complet → on
+    //    retente sur la ligne amputée de son premier groupe de symboles.
+    let nameLigne = durLine;
+    if (!ocrUsableName(ocrCleanName(nameLigne))) {
+      const stripped = nameLigne.replace(/^\s*(?:[^\p{L}\p{N}]{1,3}\s+)+/u, '');
+      if (stripped !== nameLigne) nameLigne = stripped;
+    }
+    const name = ocrCleanName(nameLigne);
     if (ocrUsableName(name) && name.length <= 60) {
       const c = ocrCanonical(name, known, aliases);
       pendingName = { app: c.app, raw: name, unknown: c.unknown };
       pendingIdx = lineNo;
+      nameHist.push({ app: c.app, raw: name, unknown: c.unknown, lineNo });
+      if (nameHist.length > 3) nameHist.shift();
     } else {
       pendingName = null;
     }
@@ -922,6 +928,7 @@ function App() {
   const [ocrError,setOcrError]     = useState(null);
   const [ocrTextOpen,setOcrTextOpen]= useState(false);
   const [ocrPaste,setOcrPaste]     = useState('');
+  const [ocrDayGuess,setOcrDayGuess]= useState(()=>toKey(today()));
   const [ocrAliasDraft,setOcrAliasDraft]=useState('');
   const [aliasTarget,setAliasTarget]   =useState(null);
   const [publishDone,setPublishDone] = useState(false);
@@ -1091,17 +1098,26 @@ function App() {
     _ocrLoader.then(()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('Moteur OCR indisponible'))).catch(reject);
   });
 
-  // downscale : grosses captures → max 2200 px (bien plus rapide, précision conservée)
-  const ocrShrink = (file) => new Promise((resolve)=>{
+  /* Prépare une capture pour l'OCR :
+     - on ne garde que la colonne gauche (nom + durée) : la barre des tâches et
+       la colonne d'icônes de droite ne font que du bruit ;
+     - on agrandit ×2 (le texte des listes de temps d'écran est petit) ;
+     - on borne à 2600 px pour rester rapide. */
+  const ocrPrepare = (file) => new Promise((resolve)=>{
     const url=URL.createObjectURL(file);
     const img=new Image();
     img.onload=()=>{
-      const MAX=2200;
-      const r=Math.min(MAX/img.width, MAX/img.height, 1);
-      if(r>=1){ URL.revokeObjectURL(url); resolve(file); return; }
+      const W=img.width, H=img.height;
+      const sx=0, sy=Math.round(H*0.05), sw=Math.round(W*0.58), sh=Math.round(H*0.90);
+      let scale=2;
+      const MAXW=2600;
+      if(sw*scale>MAXW) scale=MAXW/sw;
       const c=document.createElement('canvas');
-      c.width=Math.round(img.width*r); c.height=Math.round(img.height*r);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      c.width=Math.round(sw*scale); c.height=Math.round(sh*scale);
+      const ctx=c.getContext('2d');
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
       c.toBlob(b=>resolve(b||file),'image/png');
     };
@@ -1134,12 +1150,12 @@ function App() {
       const out=[];
       for(let i=0;i<files.length;i++){
         setOcrBusy({cur:i,total:files.length,file:files[i].name});
-        const img=await ocrShrink(files[i]);
+        const img=await ocrPrepare(files[i]);
         // Plusieurs modes de segmentation : le mode par défaut (3) se perd sur les
         // listes à icônes ; le 4 (colonne unique) est bien meilleur → on essaie,
         // et on s'arrête dès qu'un mode donne des apps.
         let text='', items=[], warnings=[];
-        for(const psm of ['4','6','3']){
+        for(const psm of ['6','4','3']){
           try{ await _ocrWorker.setParameters({tessedit_pageseg_mode:psm}); }catch(e){}
           const res=await _ocrWorker.recognize(img);
           const t=(res&&res.data&&res.data.text)||'';
@@ -1165,21 +1181,42 @@ function App() {
   const ocrSummary = useMemo(()=>{
     const known=ocrKnownApps();
     const all=[];
-    ocrResults.forEach(r=>{
-      const parsed=spParseScreenTime(r.text,{known,aliases:ocrAlias,now:new Date()});
-      all.push(...parsed.items);
+    // 1ʳᵉ passe : lecture capture par capture
+    const parsedPerShot = ocrResults.map(r=>spParseScreenTime(r.text,{known,aliases:ocrAlias,now:new Date()}));
+    // Dernière date vue sur une capture datée = le jour affiché par l'appli
+    // (le bandeau de date n'apparaît qu'en haut de liste ; les captures
+    //  suivantes, plus bas dans la même journée, n'en ont pas)
+    let lastKnownDate=null;
+    const dated = ocrResults
+      .map((r,i)=>({i, items:parsedPerShot[i].items}))
+      .filter(x=>x.items.some(it=>it.date));
+    if(dated.length){
+      const latest = dated[dated.length-1];
+      const ds = latest.items.filter(it=>it.date).map(it=>it.date.getTime());
+      lastKnownDate = new Date(Math.max(...ds));
+    }
+    parsedPerShot.forEach((parsed,i)=>{
+      parsed.items.forEach(it=>{
+        if(!it.date && lastKnownDate) it = {...it, date: lastKnownDate};
+        all.push(it);
+      });
     });
     const merged=spMergeItems(all);
-    const groups=spGroupByDate(merged);
+    let groups=spGroupByDate(merged).filter(g=>g.items.length);
     const unknown=[...new Map(merged.filter(e=>e.unknown).map(e=>[ocrNorm(e.app),e])).values()]
       .sort((a,b)=>b.minutes-a.minutes);
-    return { merged, groups, unknown, total:merged.reduce((a,e)=>a+e.minutes,0) };
+    /* Un seul groupe et aucune date nulle part : le bandeau de date était hors
+       champ. On étiquette le jour dans le libellé, et « Mettre ce jour dans
+       Calcul » demandera la date (pré-remplie à aujourd'hui). */
+    const guessedDate = !lastKnownDate && groups.length===1;
+    if(guessedDate) groups=[{...groups[0], guessed:true}];
+    return { merged, groups, unknown, total:merged.reduce((a,e)=>a+e.minutes,0), guessedDate };
   },[ocrResults,ocrAlias,myApps,data,bonus]);
 
   // applique la journée lue → page Calcul
-  const applyOcrDay = (g)=>{
-    const newDate = g.dateKey ? new Date(g.dateKey+'T00:00:00') : today();
-    setCalcDate(g.dateKey ? g.dateKey : toKey(today()));
+  const applyOcrDay = (g, dateOverride)=>{
+    const chosen = dateOverride || g.dateKey || toKey(today());
+    setCalcDate(chosen);
     setCalcRows(prev=>{
       const kept=prev.filter(r=>(r.label||'').trim()||parseFloat(r.h)>0||parseFloat(r.m)>0);
       const added=g.items.map(it=>({h:String(Math.floor(it.minutes/60)),m:String(it.minutes%60),label:it.app}));
@@ -2849,6 +2886,7 @@ function App() {
                   aliasTarget:aliasTarget,aliasDraft:ocrAliasDraft,textOpen:ocrTextOpen,summary:ocrSummary}}
           set={{setOpen:setOcrOpen,setPaste:setOcrPaste,setAliasTarget:setAliasTarget,
                 setAliasDraft:setOcrAliasDraft,setTextOpen:setOcrTextOpen,setResults:setOcrResults,setError:setOcrError}}
+          dayGuess={ocrDayGuess} setDayGuess={setOcrDayGuess}
           actions={{runFiles:runOcrOnFiles,applyDay:applyOcrDay,applyAll:applyAllOcrDays,
                     learnAlias:learnAlias,knownApps:ocrKnownApps,aliases:ocrAlias,
                     addApp:(name)=>setMyApps(p=>p.find(a=>a.name===name)?p:[{name,icon:'📱'},...p])}}
@@ -2863,7 +2901,7 @@ function App() {
 
 
 // ── Fenêtre d'analyse de captures d'écran ─────────────────────────────────────
-function OcrModal({ state, set, actions, ctx }) {
+function OcrModal({ state, set, actions, ctx, dayGuess, setDayGuess }) {
   const { busy, progress, error, results, paste, aliasTarget, aliasDraft, textOpen, summary } = state;
   const { setOpen, setPaste, setAliasTarget, setAliasDraft, setTextOpen, setResults, setError } = set;
   const { runFiles, applyDay, applyAll, learnAlias, knownApps, aliases, addApp } = actions;
@@ -2969,7 +3007,9 @@ function OcrModal({ state, set, actions, ctx }) {
               <div key={g.dateKey || 'noday'} style={{ border: '1px solid var(--border)', borderRadius: 14, padding: '10px 12px', marginBottom: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>
-                    {g.dateKey ? fmtDate(new Date(g.dateKey + 'T00:00:00')) + ' ' + fmtY(new Date(g.dateKey + 'T00:00:00')) : 'Sans date lue'}
+                    {g.dateKey
+                      ? fmtDate(new Date(g.dateKey + 'T00:00:00')) + ' ' + fmtY(new Date(g.dateKey + 'T00:00:00'))
+                      : 'Date non lue — choisis le jour :'}
                   </span>
                   <span className="mono" style={{ fontSize: 12, color: 'var(--accent)' }}>{fmtH(g.total / 60)}</span>
                 </div>
@@ -2987,7 +3027,12 @@ function OcrModal({ state, set, actions, ctx }) {
                     </div>
                   ))}
                 </div>
-                <button style={{ ...S.btnGhostSm, width: '100%', marginTop: 8, fontSize: 11, padding: 7 }} onClick={() => applyDay(g)}>
+                {!g.dateKey && (
+                  <input type="date" value={dayGuess} max={new Date().toISOString().slice(0,10)}
+                    onChange={(e) => setDayGuess(e.target.value)}
+                    style={{ ...S.di, width: '100%', marginTop: 8 }} />
+                )}
+                <button style={{ ...S.btnGhostSm, width: '100%', marginTop: 8, fontSize: 11, padding: 7 }} onClick={() => applyDay(g, g.dateKey ? null : dayGuess)}>
                   → Mettre ce jour dans Calcul
                 </button>
               </div>
