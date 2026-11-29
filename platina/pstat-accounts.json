@@ -6,7 +6,7 @@
       "label": "BATMAN_Miyukii",
       "version": 1,
       "locale": "fr-FR",
-      "generatedAt": "2026-11-22T13:20:24.424Z",
+      "generatedAt": "2026-11-29T14:14:48.662Z",
       "profile": {
         "onlineId": "BATMAN_Miyukii",
         "avatarUrl": "",
@@ -14,9 +14,24 @@
       },
       "playStats": {
         "totalTitles": 223,
-        "totalDurationSeconds": 22516370,
-        "totalPlayCount": 5514,
+        "totalDurationSeconds": 22556574,
+        "totalPlayCount": 5525,
         "games": [
+          {
+            "titleId": "PPSA22327_00",
+            "conceptId": 10010647,
+            "name": "Forza Horizon 5",
+            "originalName": "Forza Horizon 5",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202501/2717/42b3ee6b1b2094212231b0b0a82824f687fc5c4dc9bde31c.png",
+            "platform": "PS5",
+            "category": "ps5_native_game",
+            "service": "none(purchased)",
+            "playCount": 15,
+            "playDuration": "PT20H1M45S",
+            "durationSeconds": 72105,
+            "firstPlayedDateTime": "2026-10-18T15:06:50.850000Z",
+            "lastPlayedDateTime": "2026-11-29T12:38:35.290000Z"
+          },
           {
             "titleId": "PPSA10990_00",
             "conceptId": 223118,
@@ -26,11 +41,11 @@
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 335,
-            "playDuration": "PT676H11M2S",
-            "durationSeconds": 2434262,
+            "playCount": 338,
+            "playDuration": "PT677H47M38S",
+            "durationSeconds": 2440058,
             "firstPlayedDateTime": "2026-04-17T11:18:57.630000Z",
-            "lastPlayedDateTime": "2026-11-21T19:36:03.540000Z"
+            "lastPlayedDateTime": "2026-11-29T07:03:01.780000Z"
           },
           {
             "titleId": "PPSA01923_00",
@@ -41,26 +56,11 @@
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 932,
-            "playDuration": "PT924H42M40S",
-            "durationSeconds": 3328960,
+            "playCount": 935,
+            "playDuration": "PT928H8M1S",
+            "durationSeconds": 3341281,
             "firstPlayedDateTime": "2023-09-03T12:13:55.000000Z",
-            "lastPlayedDateTime": "2026-11-21T18:05:58.580000Z"
-          },
-          {
-            "titleId": "PPSA22327_00",
-            "conceptId": 10010647,
-            "name": "Forza Horizon 5",
-            "originalName": "Forza Horizon 5",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202501/2717/42b3ee6b1b2094212231b0b0a82824f687fc5c4dc9bde31c.png",
-            "platform": "PS5",
-            "category": "ps5_native_game",
-            "service": "none(purchased)",
-            "playCount": 10,
-            "playDuration": "PT13H53M38S",
-            "durationSeconds": 50018,
-            "firstPlayedDateTime": "2026-10-18T15:06:50.850000Z",
-            "lastPlayedDateTime": "2026-11-21T16:36:24.690000Z"
+            "lastPlayedDateTime": "2026-11-28T21:57:00.980000Z"
           },
           {
             "titleId": "CUSA04099_00",
@@ -3378,5 +3378,5 @@
       "errors": []
     }
   ],
-  "generatedAt": "2026-11-22T13:20:24.425Z"
+  "generatedAt": "2026-11-29T14:14:48.663Z"
 }
