@@ -154,7 +154,7 @@ let _ocrWorker = null;   // worker Tesseract réutilisé entre les captures
 let _ocrProgressCb = null;
 
 const COLORS  = ['#ff453a','#ffd60a','#30d158','#4d96ff','#c77dff','#ff9f0a','#00cec9','#fd79a8','#a29bfe','#55efc4'];
-const APP_VERSION = 'v46';   // ← un seul endroit à changer à chaque version
+const APP_VERSION = 'v47';   // ← un seul endroit à changer à chaque version
 const PRESETS = ['TikTok','Instagram','YouTube','Netflix','Snapchat','Twitter/X','WhatsApp','Spotify','Chrome','Safari','Discord','Twitch','Reddit','Pinterest','LinkedIn'];
 
 const THEMES = [
@@ -802,19 +802,22 @@ function ocrCanonical(rawName, known, aliases) {
     if (hit) return { app: hit, unknown: false, matched: 'partiel' };
   }
 
-  /* Tolérance « lettres communes » : la proportion est mesurée sur le nom de
-     l'app connue (avant, on la mesurait sur la chaîne lue, donc les noms longs
-     n'atteignaient jamais le seuil et n'étaient jamais rapprochés). */
+  /* Ressemblance globale : on compare les CHAÎNES dans l'ordre (et non plus un
+     simple sac de lettres, qui rapprochait « Worldchess » de « Reddit » parce
+     qu'ils partagent r/e/d). Il faut : même initiale, tailles comparables et
+     au moins 75 % de caractères identiques dans l'ordre. */
   if (k.length >= 4) {
     let best = null, bestScore = 0;
     known.forEach((a) => {
       const ka = ocrKey(a);
-      if (!ka || Math.abs(ka.length - k.length) > Math.max(3, k.length * 0.5)) return;
-      const communs = [...new Set(ka)].filter((c) => k.includes(c)).length;
-      const score = communs / ka.length;
+      if (!ka || ka[0] !== k[0]) return;
+      const ratio = Math.min(ka.length, k.length) / Math.max(ka.length, k.length);
+      if (ratio < 0.6) return;
+      const d = ocrLevenshtein(k, ka, Math.ceil(Math.max(k.length, ka.length) * 0.3));
+      const score = 1 - d / Math.max(k.length, ka.length);
       if (score > bestScore) { bestScore = score; best = a; }
     });
-    if (best && bestScore >= 0.8) return { app: best, unknown: false, matched: 'approx' };
+    if (best && bestScore >= 0.75) return { app: best, unknown: false, matched: 'approx' };
   }
 
   /* 1 à 2 fautes de frappe (« Éditeur Spcek » → « Éditeur Spck »). */
@@ -1014,6 +1017,8 @@ function ocrParseTsv(tsv, opts) {
   const known = o.known || [];
   const aliases = o.aliases || {};
 
+  // ocrFixDurations n'est pas exporté : on utilise une version locale
+  const fix = (t) => (typeof ocrFixDurations === 'function' ? ocrFixDurations(t) : t);
   const rows = String(tsv || '').split('\n').filter(Boolean).slice(1).map((l) => l.split('\t'));
   const mots = rows
     .filter((c) => c[0] === '5' && c[11] && c[11].trim())
@@ -1024,73 +1029,217 @@ function ocrParseTsv(tsv, opts) {
     .filter((m) => m.w > 0 && m.h > 0);
   if (mots.length < 3) return null;
 
-  // 1. regroupement en lignes physiques
-  const parCle = {};
-  mots.forEach((m) => {
-    const k = m.block + '-' + m.par + '-' + m.line;
-    (parCle[k] = parCle[k] || []).push(m);
+  /* 1. regroupement en lignes physiques : on empile les mots dans l'ordre
+     vertical et on ouvre une nouvelle ligne dès que le centre du mot s'éloigne
+     de plus de ~la moitié d'une hauteur de texte. Purement géométrique : ne
+     dépend ni des numéros de paragraphe (Tesseract les attribue au hasard pour
+     un nom et sa durée) ni d'un éventuel mélange de lignes. */
+  const tri = [...mots].sort((a, b) => (a.top + a.h / 2) - (b.top + b.h / 2));
+  const groupes = [];
+  tri.forEach((m) => {
+    const cy = m.top + m.h / 2;
+    const derniere = groupes[groupes.length - 1];
+    const tolerance = Math.max(derniere ? derniere.h : 0, m.h) * 0.6;
+    if (derniere && Math.abs(cy - derniere.cy) <= tolerance) {
+      derniere.mots.push(m);
+      derniere.cy = (derniere.cy * (derniere.mots.length - 1) + cy) / derniere.mots.length;
+      derniere.h = Math.max(derniere.h, m.h);
+    } else {
+      groupes.push({ mots: [m], cy, h: m.h });
+    }
   });
-  const lignes = Object.values(parCle).map((ws) => {
-    ws.sort((a, b) => a.left - b.left);
-    const top = Math.round(ws.reduce((a, w) => a + w.top + w.h / 2, 0) / ws.length);
+  const lignes = groupes.map((g) => {
+    const ws = [...g.mots].sort((a, b) => a.left - b.left);
+    const top = Math.round(g.cy);
     const left = Math.min(...ws.map((w) => w.left));
     const right = Math.max(...ws.map((w) => w.left + w.w));
     return { texte: ws.map((w) => w.text).join(' '), top, left, right,
              centre: Math.round((left + right) / 2), conf: Math.max(...ws.map((w) => w.conf)) };
   }).sort((a, b) => a.top - b.top);
 
-  // 2. colonne des apps : là où se trouvent la plupart des durées
-  const durees = lignes
-    .map((l) => ({ ligne: l, dur: ocrReadDuration(ocrFixDurations(l.texte)) }))
-    .filter((x) => x.dur && x.dur.minutes > 0);
+  /* 2. colonne des durées : on ne garde que les lignes qui portent une durée
+     SEULE (« 23 minutes ») ou « nom durée ». Les miettes d'icône isolées
+     (« w », « > », « % ») sont écartées d'office. */
+  const info = lignes.map((l) => {
+    const brut = fix(l.texte);
+    const dur = ocrReadDuration(brut);
+    let avant = '', apres = brut;
+    if (dur) { avant = brut.slice(0, dur.start).trim(); apres = brut.slice(dur.end).trim(); }
+    return { ligne: l, dur, avant, apres };
+  });
+  const durees = info.filter((x) => x.dur && x.dur.minutes > 0);
   if (!durees.length) return null;
-  durees.sort((a, b) => a.ligne.top - b.ligne.top);
-  const gaucheCol = durees.reduce((a, x) => a + x.ligne.left, 0) / durees.length;
-  const droiteCol = durees.reduce((a, x) => a + x.ligne.right, 0) / durees.length;
+  const gaucheCol = Math.min(...durees.map((x) => x.ligne.left));
+  const droiteCol = Math.max(...durees.map((x) => x.ligne.right));
+  const hauteurTexte = Math.max(...durees.map((x) => x.ligne.top - (x.ligne.top - 40)));
 
   const items = [];
   const warnings = [];
   let curDate = null;
 
+  // 3. chaque durée prend le nom le plus proche AU-DESSUS, dans la colonne
   durees.forEach((x) => {
     const l = x.ligne;
-    const brut = ocrFixDurations(l.texte);
 
-    // a) nom sur la même ligne, avant la durée (« Discord 33 minutes »)
-    let nom = ocrCleanName(brut.slice(0, x.dur.start));
-    let brutNom = brut;
-
-    // b) sinon, nom juste au-dessus (colonne des apps)
-    if (!ocrUsableName(nom)) {
-      const auDessus = lignes
-        .filter((c) => c.top < l.top - 2 && l.top - c.top <= Math.max(60, l.top * 0.06) + 60 &&
-                       c.left >= gaucheCol - 260 && c.left <= droiteCol + 60)
-        .sort((a, b) => b.top - a.top);
-      const src = auDessus[0];
-      if (!src) return;
-      brutNom = src.texte;
-      nom = ocrCleanName(brutNom);
-      if (!ocrUsableName(nom)) {
-        const stripped = brutNom.replace(/^\s*(?:[^\p{L}\p{N}]{1,3}\s+)+/u, '');
-        nom = ocrCleanName(stripped);
-        brutNom = stripped;
+    // a) « Discord 33 minutes » : nom et durée sur la même ligne
+    if (x.avant && ocrUsableName(ocrCleanName(x.avant))) {
+      const brutNom = x.avant;
+      const c = ocrCanonical(brutNom, known, aliases);
+      if (c) {
+        if (!curDate) {
+          const haut = info.find((y) => y.ligne.top < l.top - 2 &&
+            ocrReadDate(y.ligne.texte, now) && y.ligne.texte.length <= 42);
+          if (haut) curDate = ocrReadDate(haut.ligne.texte, now).date;
+        }
+        items.push({ date: curDate, app: c.app, rawName: ocrCleanName(brutNom), brut: brutNom,
+                     minutes: x.dur.minutes, unknown: c.unknown, top: l.top });
       }
+      return;
     }
-    if (!ocrUsableName(nom) || /^date$/i.test(nom)) return;
 
-    // c) date lue au-dessus du nom (« lun. 9 nov. »)
+    /* b) sinon : nom au-dessus. On remonte les lignes de la colonne et on garde
+       la première qui ressemble à un nom (les miettes d'icône sont écartées). */
+    const dessus = info
+      .filter((y) => y.ligne !== l
+        && y.ligne.top < l.top - 2
+        && y.ligne.top > l.top - 260
+        && y.ligne.left >= gaucheCol - 300
+        && y.ligne.left <= gaucheCol + (droiteCol - gaucheCol) * 0.5
+        && !y.dur)
+      .sort((a, b) => b.ligne.top - a.ligne.top);
+    const candidat = dessus.find((y) => {
+      const n = ocrCleanName(y.ligne.texte);
+      return ocrUsableName(n);
+    });
+    if (!candidat) return;
+    const brutNom = candidat.ligne.texte;
+    const nom = ocrCleanName(brutNom);
+    if (!ocrUsableName(nom) || ocrReadDate(brutNom, now)) return;
+
     if (!curDate) {
-      const haut = lignes.find((c) => c.top < l.top - 2 && c.top >= 0 &&
-        ocrReadDate(c.texte, now) && c.texte.length <= 42);
-      if (haut) curDate = ocrReadDate(haut.texte, now).date;
+      const haut = info.find((y) => y.ligne.top < l.top - 2 &&
+        ocrReadDate(y.ligne.texte, now) && y.ligne.texte.length <= 42);
+      if (haut) curDate = ocrReadDate(haut.ligne.texte, now).date;
     }
-
     const c = ocrCanonical(brutNom, known, aliases);
     if (!c) return;
-    items.push({ date: curDate, app: c.app, rawName: nom, minutes: x.dur.minutes, unknown: c.unknown });
+    items.push({ date: curDate, app: c.app, rawName: nom, brut: brutNom, minutes: x.dur.minutes, unknown: c.unknown, top: l.top });
   });
 
   return { items, warnings };
+}
+
+
+
+/* ── Fusion de plusieurs lectures ─────────────────────────────────────────────
+   Chaque mode de segmentation ne lit pas les mêmes lignes et ne fait pas les
+   mêmes erreurs (« Worldchess » peut devenir « Reddit » sur une passe).
+   Principe : UNE lecture sert de référence (celle qui a le plus de lignes
+   positionnées, ou la première). Les autres passes ne peuvent qu'ajouter des
+   apps ABSENTES de la référence — jamais renommer une ligne existante, ce qui
+   évite les apps fantômes. Pour une ligne de la référence, on garde la
+   reconnaissance la plus fiable (app connue > nom inconnu) et la plus longue. */
+function ocrFusionPasses(passes, opts) {
+  const listes = (passes || []).filter((p) => p && p.length);
+  if (!listes.length) return [];
+  if (listes.length === 1) return listes[0];
+
+  const sansAjout = !!(opts && opts.sansAjout);
+  const nbPos = listes.map((l) => l.filter((it) => typeof it.top === 'number').length);
+  let iRef = 0;
+  nbPos.forEach((n, i) => { if (n > nbPos[iRef]) iRef = i; });
+  const ref = listes[iRef].slice();
+  const autres = listes.filter((_, i) => i !== iRef);
+
+  // 1. renforcer les lignes de la référence avec les autres passes
+  ref.forEach((it) => {
+    const votants = [];
+    autres.forEach((l) => {
+      const meme = l.filter((o) => {
+        if (typeof it.top === 'number' && typeof o.top === 'number') return Math.abs(o.top - it.top) <= 55;
+        return Math.abs(o.minutes - it.minutes) <= 1 || ocrNorm(o.app) === ocrNorm(it.app);
+      });
+      votants.push(...meme);
+    });
+    if (!votants.length) return;
+    const tous = [it, ...votants];
+    /* LA FRÉQUENCE D'ABORD : une lecture fautive qui tombe par hasard sur une
+       app que l'utilisateur possède (« Reddit » au lieu de « Worldchess ») ne
+       doit pas battre le nom réel lu par les autres passes. La notoriété de
+       l'app ne sert qu'à départager deux noms vus autant de fois. */
+    const votes = (v) => tous.filter((o) => ocrNorm(o.app) === ocrNorm(v.app)).length;
+    const pool = [...tous];
+    pool.sort((a, b) => {
+      const d = votes(b) - votes(a);
+      if (d) return d;
+      if (a.unknown !== b.unknown) return a.unknown ? 1 : -1;   // à égalité : le nom connu
+      return b.app.length - a.app.length;                        // puis le plus complet
+    });
+    const gagnant = pool[0];
+    it.app = gagnant.app; it.unknown = gagnant.unknown;
+    it.minutes = Math.max(...tous.map((v) => v.minutes));
+  });
+
+  /* 2. ajouter les apps des autres passes vraiment absentes. On ne se fie pas
+     au seul nom : une même ligne peut être lue « Pydroid » (référence) et
+     « Pydroid 3 » (autre passe). On écarte donc un ajout si son nom est un
+     préfixe/suffixe de l'un des noms de la référence, ou si sa durée y existe
+     déjà (une capture Screen Time n'a qu'une app par durée, hors « 1 minute »). */
+  const nomsRef = ref.map((it) => ocrKey(it.app)).filter(Boolean);
+  const minutesRef = new Map();
+  ref.forEach((it) => minutesRef.set(it.minutes, (minutesRef.get(it.minutes) || 0) + 1));
+  if (sansAjout) return ref.sort((a, b) => (b.minutes || 0) - (a.minutes || 0));
+
+  // un ajout doit être confirmé par au moins la moitié des passes
+  const besoin = Math.max(1, Math.ceil(listes.length / 2));
+  const occurrences = new Map();
+  listes.forEach((l) => l.forEach((o) => {
+    const k = ocrKey(o.app);
+    if (k) occurrences.set(k, (occurrences.get(k) || 0) + 1);
+  }));
+  autres.forEach((l) => {
+    l.forEach((o) => {
+      const k = ocrKey(o.app);
+      if (!k) return;
+      if ((occurrences.get(k) || 0) < besoin) return;   // vue dans une seule passe → douteuse
+      const proche = nomsRef.some((r) => r === k || (r.length >= 4 && k.length >= 4 && (r.startsWith(k) || k.startsWith(r))));
+      if (proche) return;
+      if (o.minutes > 1 && (minutesRef.get(o.minutes) || 0) > 0) return;
+      ref.push({ ...o });
+      nomsRef.push(k);
+      minutesRef.set(o.minutes, (minutesRef.get(o.minutes) || 0) + 1);
+    });
+  });
+
+  return ref.sort((a, b) => (b.minutes || 0) - (a.minutes || 0));
+}
+
+
+/* ── Ré-analyse d'un résultat de capture ──────────────────────────────────────
+   Tout passe par ici : l'aperçu, l'ajout d'une app, la création d'un alias.
+   Si les passes OCR sont connues, on rejoue la reconnaissance des noms avec les
+   apps/alias à jour puis on refusionne — on ne reperd pas le travail de
+   position (contrairement à une relecture du texte brut seul). */
+function ocrReparseResult(r, opts) {
+  const o = opts || {};
+  const known = o.known || [];
+  const aliases = o.aliases || {};
+  const now = o.now instanceof Date ? o.now : new Date();
+
+  if (r && Array.isArray(r.passes) && r.passes.length) {
+    const passes = r.passes.map((liste) => (liste || []).map((it) => {
+      const c = ocrCanonical(it.brut || it.rawName || it.app, known, aliases);
+      return { ...it, app: c ? c.app : it.app, unknown: c ? c.unknown : true };
+    }));
+    const items = ocrFusionPasses(passes, { known });
+    if (items.length) return { items, warnings: r.warnings || [] };
+  }
+  if (r && r.tsv) {
+    const parPos = ocrParseTsv(r.tsv, { known, aliases, now });
+    if (parPos && parPos.items.length) return parPos;
+  }
+  const p = spParseScreenTime((r && r.text) || '', { known, aliases, now });
+  return { items: p.items, warnings: p.warnings };
 }
 
 // ── Main App ──────────────────────────────────────────────────────────────────
@@ -1388,7 +1537,7 @@ function App() {
            d'apps, puis le plus de durées). On s'arrête dès qu'un passage a
            reconnu autant d'apps qu'il y a de durées dans le texte : inutile de
            payer 2 lectures de plus pour le même résultat. */
-        let text='', items=[], warnings=[], bestScore=-1, tsvGardé='';
+        let text='', items=[], warnings=[], bestScore=-1, tsvGardé='', passesGardées=[];
         const analyser=(t, tsv)=>{
           /* Priorité à l'analyse PAR POSITION (TSV) : le nom complet est pris sur
              sa ligne (« BatmanBot 3.6 »), et la durée est rattachée par proximité.
@@ -1402,31 +1551,40 @@ function App() {
           const parsed=spParseScreenTime(t,{known,aliases:ocrAlias,now:new Date()});
           return { items:parsed.items, warnings:parsed.warnings, via:'texte' };
         };
+        /* Chaque mode de segmentation « voit » des lignes différentes. Au lieu
+           de n'en garder qu'un, on lit les 3 et on FUSIONNE les apps trouvées
+           (une entrée par app, durée maximale — comme le veut l'utilisateur). */
         const lire=(blob)=>new Promise(async(ok)=>{
-          let t0='', it0=[], w0=[], score0=-1, tsv0='';
+          const passes=[]; let t0='', w0=[];
           for(const psm of ['6','4','3']){
             try{ await _ocrWorker.setParameters({tessedit_pageseg_mode:psm}); }catch(e){}
             const res=await _ocrWorker.recognize(blob, {}, {text:true, tsv:true});
             const t=(res&&res.data&&res.data.text)||'';
             const tsv=(res&&res.data&&res.data.tsv)||'';
+            if(!t0) t0=t;
             const r=analyser(t,tsv);
-            const score=r.items.length*10+r.items.reduce((a,it)=>a+(it.minutes>0?1:0),0);
-            if(score>score0){ score0=score; t0=t; tsv0=tsv; it0=r.items; w0=r.warnings; }
-            const durees=(t.match(/\d+\s*(?:min|h\b|heure)/gi)||[]).length;
-            if(it0.length >= durees && it0.length > 0) break;   // tout est lu
+            passes.push(r.items);
+            if(!w0.length) w0=r.warnings||[];
           }
-          ok({text:t0,tsv:tsv0,items:it0,warnings:w0,score:score0});
+          // vote par ligne entre les 3 lectures : moins d'apps fantômes
+          const items=ocrFusionPasses(passes,{known});
+          ok({text:t0,tsv:'',items,passes,warnings:w0,score:items.length});
         });
         let r=await lire(img);
-        /* Filet de sécurité : si l'image préparée ne donne rien (thème clair,
-           capture recadrée différemment…), on relit la capture d'origine. */
-        if(!r.items.length){
+        /* On lit AUSSI la capture d'origine (non recadrée) : si le recadrage a
+           coupé une ligne, la lecture pleine page la retrouve. Les deux sont
+           fusionnées SANS ajouter d'apps non confirmées (sinon la barre des
+           tâches de la capture pleine page ajouterait de faux noms). */
+        try{
           const brut=await ocrPrepare(files[i], true);
           const r2=await lire(brut);
-          if(r2.score>r.score) r=r2;
-        }
-        text=r.text; items=r.items; warnings=r.warnings; tsvGardé=r.tsv||'';
-        out.push({ name:files[i].name, text, texteOriginal:text, tsv:tsvGardé, items, warnings });
+          if(r2.items.length){
+            const fusionnes=ocrFusionPasses([r.items, r2.items], {known, sansAjout:true});
+            if(fusionnes.length>r.items.length) r={...r, items:fusionnes};
+          }
+        }catch(e){ /* pas bloquant */ }
+        text=r.text; items=r.items; warnings=r.warnings; tsvGardé=r.tsv||''; passesGardées=r.passes||[];
+        out.push({ name:files[i].name, text, texteOriginal:text, tsv:tsvGardé, passes:passesGardées, items, warnings });
         setOcrResults([...prevResults, ...out]);
         setOcrProgress(0);
       }
@@ -1446,12 +1604,9 @@ function App() {
     const all=[];
     // 1ʳᵉ passe : lecture capture par capture
     const parsedPerShot = ocrResults.map(r=>{
-      // si l'utilisateur a corrigé le texte à la main, c'est lui qui fait foi
-      if(r.tsv && r.text===r.texteOriginal){
-        const parPos=ocrParseTsv(r.tsv,{known,aliases:ocrAlias,now:new Date()});
-        if(parPos && parPos.items.length) return parPos;
-      }
-      return spParseScreenTime(r.text,{known,aliases:ocrAlias,now:new Date()});
+      // texte corrigé à la main → il fait foi
+      if(r.text!==r.texteOriginal) return spParseScreenTime(r.text,{known,aliases:ocrAlias,now:new Date()});
+      return ocrReparseResult(r,{known,aliases:ocrAlias,now:new Date()});
     });
     // Dernière date vue sur une capture datée = le jour affiché par l'appli
     // (le bandeau de date n'apparaît qu'en haut de liste ; les captures
