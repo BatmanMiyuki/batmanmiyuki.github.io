@@ -154,7 +154,7 @@ let _ocrWorker = null;   // worker Tesseract réutilisé entre les captures
 let _ocrProgressCb = null;
 
 const COLORS  = ['#ff453a','#ffd60a','#30d158','#4d96ff','#c77dff','#ff9f0a','#00cec9','#fd79a8','#a29bfe','#55efc4'];
-const APP_VERSION = 'v50';   // ← un seul endroit à changer à chaque version
+const APP_VERSION = 'v51';   // ← un seul endroit à changer à chaque version
 const PRESETS = ['TikTok','Instagram','YouTube','Netflix','Snapchat','Twitter/X','WhatsApp','Spotify','Chrome','Safari','Discord','Twitch','Reddit','Pinterest','LinkedIn'];
 
 /* ── WRAPPED ────────────────────────────────────────────────────────────────
@@ -215,6 +215,17 @@ function calculerWrapped(data, bonus, annee) {
   const moisMax  = moisT.indexOf(Math.max(...moisT));
   const moisActif= moisT.reduce((best,v,i)=> (v>0 && (best<0 || v>moisT[best])) ? i : best, -1);
   const moisSobre= moisT.reduce((best,v,i)=> (v>0 && (best<0 || v<moisT[best])) ? i : best, -1);
+  /* Meilleure semaine = semaine (lundi→dimanche) la plus chargée. */
+  const semaines={};
+  Object.entries(jours).forEach(([k,t])=>{
+    if(!(t>0)) return;
+    const d=new Date(k+'T00:00:00');
+    const lundi=new Date(d); lundi.setDate(d.getDate()-((d.getDay()+6)%7));
+    const kay=toKey(lundi);
+    semaines[kay]=(semaines[kay]||0)+t;
+  });
+  const semTriees=Object.entries(semaines).sort((a,b)=>b[1]-a[1]);
+  const meilleureSemaine = semTriees[0] ? {debut:semTriees[0][0], h:semTriees[0][1]} : null;
   const jourMax  = liste[0] ? {date:liste[0][0], h:liste[0][1]} : null;
   const jourMin  = liste.length ? {date:liste[liste.length-1][0], h:liste[liste.length-1][1]} : null;
   // app « du jour max » (celle qui pèse le plus ce jour-là)
@@ -239,7 +250,7 @@ function calculerWrapped(data, bonus, annee) {
     top: apps[0]||null, top5:apps.slice(0,5),
     // part de la 1ʳᵉ app sur le total
     partTop: totalH>0&&apps[0]? apps[0].h/totalH : 0,
-    moisT, moisMax, moisActif, moisSobre, cumul,
+    moisT, moisMax, moisActif, moisSobre, cumul, meilleureSemaine,
     jourMax, jourMin, appJourMax,
     serieMax, festifs, sem, jourSemaineMax,
     jours:jours,
@@ -384,6 +395,61 @@ function AppIcon({ name, color, size=16, appImages={} }) {
    image soit identique à ce qu'on voit à l'écran. */
 const WRAP_W=1080, WRAP_H=1620;   // 2:3, format affiche (comme les wrapped)
 
+/* Palette : on lit les VRAIES variables CSS de ScreenPulse (thème + accent
+   choisis dans Réglages), pour que l'affiche soit dans le thème de l'app. */
+/* Correspondance thème/accent → couleurs (secours si le navigateur ne donne pas
+   les variables CSS, et garantit que l'affiche suit le thème CHOISI). */
+const WRAP_THEMES = {
+  'default': { bg:'#000000', texte:'#ffffff', muet:'#86868b' },
+  'midnight':{ bg:'#04050a', texte:'#ffffff', muet:'#7d8390' },
+  'amoled':  { bg:'#000000', texte:'#ffffff', muet:'#86868b' },
+  'slate':   { bg:'#0a0b0f', texte:'#ffffff', muet:'#86868b' },
+  'light':   { bg:'#fbfbfd', texte:'#0b0b0d', muet:'#6b6b70' },
+};
+const WRAP_ACCENTS = {
+  'default':'#4d96ff','purple':'#a855f7','green':'#30d158',
+  'orange':'#ff9f0a','pink':'#ec4899','cyan':'#06b6d4','gold':'#eab308',
+};
+
+function wrapPalette(themeId, accentId){
+  const cs = (typeof getComputedStyle!=='undefined') ? getComputedStyle(document.documentElement) : null;
+  const th = WRAP_THEMES[themeId] || WRAP_THEMES['default'];
+  const v = (nom,defaut)=> (cs ? (cs.getPropertyValue(nom)||'').trim() : '') || defaut;
+  /* les tables passent en premier : elles correspondent exactement au thème
+     sélectionné, même si getComputedStyle ne répond pas (aperçus hors-ligne) */
+  const bg  = th.bg || v('--bg-root','#000000');
+  const acc = WRAP_ACCENTS[accentId] || v('--accent','#4d96ff');
+  const clair = /^#(f|e|d)/i.test(bg) || /rgb\(2[0-5]\d/.test(bg);
+  return {
+    bg, acc, clair,
+    texte:   th.texte || v('--text-primary','#ffffff'),
+    muet:    th.muet  || v('--text-muted','#86868b'),
+    vert:    v('--accent-green','#30d158'),
+    jaune:   v('--accent-yellow','#ffd60a'),
+    rouge:   v('--accent-red','#ff453a'),
+    carte:   clair ? 'rgba(0,0,0,0.045)' : 'rgba(255,255,255,0.07)',
+    bord:    clair ? 'rgba(0,0,0,0.10)'  : 'rgba(255,255,255,0.10)',
+    etoiles: clair ? 'rgba(0,0,0,0.10)'  : 'rgba(255,255,255,0.22)',
+  };
+}
+
+/* Logo ScreenPulse : la même pastille lumineuse que dans le header de l'app,
+   avec le mot « ScreenPulse » à côté. */
+function dessinerLogo(ctx, P, x, y, r=16, avecTexte=true, tailleTexte=34){
+  const halo=ctx.createRadialGradient(x,y,1,x,y,r*3.2);
+  halo.addColorStop(0,P.acc); halo.addColorStop(0.35,'rgba(77,150,255,0.35)'); halo.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(x,y,r*3.2,0,7); ctx.fill();
+  ctx.fillStyle=P.acc; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  if(avecTexte){
+    ctx.fillStyle=P.texte; ctx.font=`700 ${tailleTexte}px "Helvetica Neue",Arial,sans-serif`;
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText('ScreenPulse', x+r*2.2, y+2);
+    ctx.textBaseline='alphabetic';
+    return x+r*2.2 + ctx.measureText('ScreenPulse').width;
+  }
+  return x+r;
+}
+
 /* ══ AFFICHE WRAPPED — une seule image, tout le plus important ═══════════════
    Règles voulues par l'utilisateur :
    · TOUTES les durées en heures (jamais « 3 j 4 h », jamais « 900 min »)
@@ -396,9 +462,11 @@ const wrapH = h => {
   return Number.isInteger(d) ? String(d) : d.toFixed(1).replace('.',',');
 };
 
-function dessinerWrapped(w, ctx, appImages={}) {
+function dessinerWrapped(w, ctx, appImages={}, palette) {
   const W=WRAP_W, H=WRAP_H, M=64;              // M = marge
-  const TXT='#ffffff', MUT='rgba(255,255,255,0.62)', ACC='#7cc4ff', GRN='#4be08a', YEL='#ffd24a', VIO='#c9a3ff';
+  const P = palette || wrapPalette();
+  // couleurs = celles du thème de l'app (thème + accent choisis dans Réglages)
+  const TXT=P.texte, MUT=P.muet, ACC=P.acc, GRN=P.vert, YEL=P.jaune, VIO=P.acc;
   const police=(px,weight='700')=>`${weight} ${Math.round(px)}px "Helvetica Neue",Arial,sans-serif`;
   const txt=(t,y,px,color,weight,align,x)=>{
     ctx.fillStyle=color||TXT; ctx.font=police(px,weight||'700');
@@ -451,16 +519,17 @@ function dessinerWrapped(w, ctx, appImages={}) {
     ctx.textBaseline='alphabetic';
   };
 
-  // ── fond dégradé (bleu nuit → violet, façon wrapped) ───────────────────────
-  const g=ctx.createLinearGradient(0,0,W*0.6,H);
-  g.addColorStop(0,'#123a8f'); g.addColorStop(0.45,'#2a2a8f'); g.addColorStop(1,'#5b1f7a');
-  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  const halo=ctx.createRadialGradient(W*0.5,H*0.12,20,W*0.5,H*0.12,W*0.95);
-  halo.addColorStop(0,'rgba(120,200,255,0.42)'); halo.addColorStop(1,'rgba(120,200,255,0)');
+  // ── fond : celui du thème de l'app + halo de l'accent (comme le header) ───
+  ctx.fillStyle=P.bg; ctx.fillRect(0,0,W,H);
+  const halo=ctx.createRadialGradient(W*0.5,H*0.10,20,W*0.5,H*0.10,W*0.95);
+  halo.addColorStop(0, ACC + (P.clair?'2e':'66'));   // plus discret sur fond clair
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle=halo; ctx.fillRect(0,0,W,H);
-  for(let i=0;i<70;i++){                       // petites étoiles
+  // le champ d'étoiles de l'app (Starfield), figé sur l'image
+  for(let i=0;i<70;i++){
     const x=(i*97.13)%W, y=(i*211.7)%H, r=(i%3)*0.8+0.6;
-    ctx.fillStyle=`rgba(255,255,255,${0.10+(i%5)*0.045})`;
+    ctx.fillStyle=`rgba(255,255,255,${0.05+(i%5)*0.035})`;
+    if(P.clair) ctx.fillStyle=`rgba(0,0,0,${0.04+(i%5)*0.02})`;
     ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
   }
 
@@ -468,15 +537,15 @@ function dessinerWrapped(w, ctx, appImages={}) {
   const top=A[0]||null;
   const totalH=w.totalH||0;
 
-  // ── en-tête ────────────────────────────────────────────────────────────────
-  txt('SCREENPULSE', 96, 30, TXT, '700', 'left');
-  txt(`${w.annee} EN REVUE`, 96, 28, TXT, '700', 'right');
-  ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.fillRect(M,124,W-2*M,3);
+  // ── en-tête : logo ScreenPulse (pastille + nom) + l'année ──────────────────
+  dessinerLogo(ctx, P, M+18, 78, 18, true, 40);
+  txt(`${w.annee} EN REVUE`, 92, 26, MUT, '700', 'right');
+  ctx.fillStyle=P.bord; ctx.fillRect(M,124,W-2*M,2);
 
   // pastille BÊTA
-  ctx.fillStyle='rgba(255,255,255,0.18)'; arrondi(M,138,104,40,20); ctx.fill();
-  ctx.fillStyle=TXT; ctx.font=police(18,'700'); ctx.textAlign='center';
-  ctx.fillText('BÊTA', M+52, 165);
+  ctx.fillStyle=P.bord; arrondi(W-M-104,138,104,40,20); ctx.fill();
+  ctx.fillStyle=MUT; ctx.font=police(18,'700'); ctx.textAlign='center';
+  ctx.fillText('BÊTA', W-M-52, 165);
 
   // ── bloc titre ─────────────────────────────────────────────────────────────
   if(top){
@@ -496,10 +565,12 @@ function dessinerWrapped(w, ctx, appImages={}) {
     {x:M,      y:y1, v:wrapH(totalH),  u:'h', l:"TEMPS D'ÉCRAN TOTAL", c:ACC},
     {x:M+tw+26,y:y1, v:wrapH(w.moyJour||0), u:'h', l:'PAR JOUR ACTIF',  c:GRN},
     {x:M,      y:y2, v:String(w.joursActifs||0), u:'', l:'JOURS SUIVIS', c:YEL},
-    {x:M+tw+26,y:y2, v:String(w.nbApps||0), u:'', l:'APPLIS DIFFÉRENTES', c:VIO},
+    {x:M+tw+26,y:y2, v:(w.meilleureSemaine?wrapH(w.meilleureSemaine.h):'—'), u:'h',
+     l:'MEILLEURE SEMAINE', c:VIO,
+     s:(w.meilleureSemaine?`du ${new Date(w.meilleureSemaine.debut+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}`:'')},
   ];
   tuiles.forEach(t=>{
-    carte(t.x,t.y,tw,th,'rgba(255,255,255,0.11)');
+    carte(t.x,t.y,tw,th,'rgba(127,127,127,0.10)');
     // valeur + unité : l'unité est plus petite et collée à droite du chiffre
     ctx.font=police(70,'700'); const wv=ctx.measureText(t.v).width;
     ctx.font=police(26,'700'); const wu=t.u?ctx.measureText(' '+t.u).width:0;
@@ -508,7 +579,8 @@ function dessinerWrapped(w, ctx, appImages={}) {
     ctx.fillText(t.v, depart, t.y+104);
     if(t.u){ ctx.fillStyle=MUT; ctx.font=police(26,'700'); ctx.fillText(' '+t.u, depart+wv, t.y+104); }
     ctx.fillStyle=MUT; ctx.font=police(20,'700'); ctx.textAlign='center';
-    ctx.fillText(t.l, t.x+tw/2, t.y+142);
+    ctx.fillText(t.l, t.x+tw/2, t.y+136);
+    if(t.s){ ctx.fillStyle=MUT; ctx.font=police(17,'400'); ctx.fillText(t.s, t.x+tw/2, t.y+158); }
   });
 
   // ── top 5 (compact : tout doit tenir au-dessus du pied de page) ────────────
@@ -519,10 +591,10 @@ function dessinerWrapped(w, ctx, appImages={}) {
   y+=22;
   A.slice(0,5).forEach((a,i)=>{
     const ry=y+i*88, hCarte=78;
-    carte(M,ry,W-2*M,hCarte, i===0?'rgba(255,255,255,0.20)':'rgba(255,255,255,0.10)');
-    ctx.fillStyle = i===0?YEL:'rgba(255,255,255,0.30)';
+    carte(M,ry,W-2*M,hCarte, i===0?P.bord:'rgba(127,127,127,0.10)');
+    ctx.fillStyle = i===0?YEL:P.muet;
     ctx.beginPath(); ctx.arc(M+40, ry+hCarte/2, 20, 0, 7); ctx.fill();
-    ctx.fillStyle= i===0?'#2b2100':'#ffffff'; ctx.font=police(22,'700');
+    ctx.fillStyle= P.clair?(i===0?'#2b2100':'#ffffff'):(i===0?'#1a1400':'#0b0b0d'); ctx.font=police(22,'700');
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(String(i+1), M+40, ry+hCarte/2+1); ctx.textBaseline='alphabetic';
     tuile(a.nom, M+72, ry+11, 56);
@@ -531,33 +603,34 @@ function dessinerWrapped(w, ctx, appImages={}) {
     ctx.fillText(`${wrapH(a.h)} h`, W-M-22, ry+48);
     // barre de proportion discrète
     const lMax=W-2*M-80, part=top&&top.h>0?a.h/top.h:0;
-    ctx.fillStyle='rgba(255,255,255,0.18)'; arrondi(M+40, ry+hCarte-8, lMax, 3, 2); ctx.fill();
-    ctx.fillStyle=i===0?YEL:'rgba(255,255,255,0.7)';
+    ctx.fillStyle=P.bord; arrondi(M+40, ry+hCarte-8, lMax, 3, 2); ctx.fill();
+    ctx.fillStyle=i===0?YEL:P.muet;
     arrondi(M+40, ry+hCarte-8, Math.max(4,lMax*part), 3, 2); ctx.fill();
   });
 
   // ── pied de page ───────────────────────────────────────────────────────────
-  ctx.fillStyle='rgba(255,255,255,0.20)'; ctx.fillRect(M,H-92,W-2*M,2);
-  txt('screenpulse', H-46, 24, TXT, '700', 'left');
-  txt(`${wrapH(totalH)} heures en ${w.annee}`, H-46, 22, MUT, '400', 'right');
+  ctx.fillStyle=P.bord; ctx.fillRect(M,H-92,W-2*M,2);
+  dessinerLogo(ctx, P, M+10, H-48, 9, true, 26);
+  txt(`${wrapH(totalH)} h en ${w.annee}`, H-46, 22, MUT, '400', 'right');
 }
 
 /* Aperçu + téléchargement : une seule image, aucun diaporama. */
-function WrappedModal({ w, onClose, appImages }) {
+function WrappedModal({ w, onClose, appImages, themeId, accentId }) {
   const cv = useRef(null);
   const [msg,setMsg]=useState('');
+  const palette = useMemo(()=>wrapPalette(themeId, accentId), [themeId, accentId]);
 
   useEffect(()=>{
     const c=cv.current; if(!c) return;
     c.width=WRAP_W; c.height=WRAP_H;
-    dessinerWrapped(w, c.getContext('2d'), appImages||{});
-  },[w]);
+    dessinerWrapped(w, c.getContext('2d'), appImages||{}, palette);
+  },[w, palette]);
 
   const telecharger = ()=>{
     try{
       const out=document.createElement('canvas');
       out.width=WRAP_W; out.height=WRAP_H;
-      dessinerWrapped(w, out.getContext('2d'), appImages||{});
+      dessinerWrapped(w, out.getContext('2d'), appImages||{}, palette);
       const a=document.createElement('a');
       a.href=out.toDataURL('image/png');
       a.download=`screenpulse-wrapped-${w.annee}.png`;
@@ -3224,7 +3297,8 @@ function App() {
         <WrappedModal
           w={wrapped}
           onClose={()=>setWrapOpen(false)}
-          appImages={wrapImgs}/>
+          appImages={wrapImgs}
+          themeId={theme} accentId={accentColor}/>
       )}
 
       {/* ─── SETTINGS VIEW ─── */}
