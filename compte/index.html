@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<title>Compte — mon argent, clair et net</title>
+
+<meta name="description" content="Suivi de budget personnel : entrées, dépenses, épargne. 100 % hors ligne, aucune donnée envoyée.">
+<meta name="theme-color" content="#0a0b0f">
+<meta name="color-scheme" content="dark light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Compte">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<!-- ------------------------------------------------------- écran de verrou -->
+<div class="lock" id="lock" hidden>
+  <form class="lock-card" id="lock-form">
+    <img class="lock-logo" src="icons/icon-192.png" alt="" width="64" height="64">
+    <h1 id="lock-title">Verrouillé</h1>
+    <p class="muted" id="lock-sub">Entre ton code pour accéder à ton compte.</p>
+    <div class="pin-row" id="pin-row">
+      <input class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Chiffre 1">
+      <input class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Chiffre 2">
+      <input class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Chiffre 3">
+      <input class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Chiffre 4">
+    </div>
+    <p class="lock-error" id="lock-error" hidden></p>
+    <button class="btn btn-primary btn-block" type="submit" id="unlock-btn">Déverrouiller</button>
+    <button class="btn-ghost btn-block" type="button" id="lock-reset" hidden>Code oublié ? Repartir de zéro</button>
+  </form>
+</div>
+
+<div class="app" id="app">
+
+  <!-- ------------------------------------------------------------ entête -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="icons/icon-192.png" alt="" width="34" height="34" class="brand-logo">
+        <span class="brand-name" id="brand-name">Compte</span>
+      </div>
+
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Navigation principale">
+        <button class="tab is-active" data-view="home" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>
+          <span>Accueil</span>
+        </button>
+        <button class="tab" data-view="ops" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3 1.4-1.4L21.8 8l-5.4 5.4L15 12l3-3H7V7Zm10 10H6l3 3-1.4 1.4L2.2 16 7.6 10.6 9 12l-3 3h11v2Z"/></svg>
+          <span>Opérations</span>
+        </button>
+        <button class="tab" data-view="plan" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2Z"/><path d="M13 2.05V11h8.95A10 10 0 0 0 13 2.05Z"/></svg>
+          <span>Analyse</span>
+        </button>
+        <button class="tab" data-view="more" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+          <span>Réglages</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="install-btn" title="Installer l'application" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.3-3.3 1.4 1.4L12 17.4l-4.7-5.7 1.4-1.4L12 13.6V3h0Z"/><path d="M5 19h14v2H5z"/></svg>
+        </button>
+        <button class="icon-btn" id="privacy-btn" title="Mode privé : masquer les montants">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c5.5 0 9.3 4.6 10 7-.7 2.4-4.5 7-10 7S2.7 14.4 2 12c.7-2.4 4.5-7 10-7Zm0 2c-4 0-7.1 3.2-8 5 .9 1.8 4 5 8 5s7.1-3.2 8-5c-.9-1.8-4-5-8-5Zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-btn" title="Thème clair / sombre" aria-label="Changer de thème">
+          <svg id="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.7-5.7 1.4-1.4M4.9 19.1l1.4-1.4m11.4 0 1.4 1.4M4.9 4.9l1.4 1.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="4.2" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ======================================================= accueil -->
+    <section class="view" id="view-home">
+
+      <div class="hero-grid">
+        <article class="balance-card">
+          <div class="balance-top">
+            <span class="eyebrow">Solde total</span>
+            <button class="chip" id="period-chip" title="Changer la période">
+              <span id="period-chip-label">30 derniers jours</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5z"/></svg>
+            </button>
+          </div>
+          <div class="balance-amount" id="hero-amount">0,00 €</div>
+          <div class="balance-delta" id="hero-delta"></div>
+          <ul class="account-chips" id="account-chips"></ul>
+        </article>
+
+        <article class="card chart-card">
+          <div class="chart-head">
+            <div>
+              <h2>Mon argent dans le temps</h2>
+              <p class="muted small" id="chart-sub">—</p>
+            </div>
+            <div class="seg" id="range-seg" role="group" aria-label="Période du graphique">
+              <button data-days="7">7 j</button>
+              <button data-days="30" class="is-active">30 j</button>
+              <button data-days="90">3 mois</button>
+              <button data-days="365">1 an</button>
+              <button data-days="0">Tout</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-wrap">
+            <svg id="chart" role="img" aria-label="Évolution du solde"></svg>
+            <div class="chart-cursor" id="chart-cursor" aria-hidden="true"></div>
+            <div class="chart-tip" id="chart-tip" hidden></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="kpi-row" id="kpi-row">
+        <article class="kpi">
+          <span class="kpi-ico in">↓</span>
+          <div>
+            <span class="kpi-label">Entrées</span>
+            <strong class="kpi-value pos" id="kpi-in">0,00 €</strong>
+            <span class="kpi-sub" id="kpi-in-sub">sur la période</span>
+          </div>
+        </article>
+        <article class="kpi">
+          <span class="kpi-ico out">↑</span>
+          <div>
+            <span class="kpi-label">Dépenses</span>
+            <strong class="kpi-value neg" id="kpi-out">0,00 €</strong>
+            <span class="kpi-sub" id="kpi-out-sub">sur la période</span>
+          </div>
+        </article>
+        <article class="kpi">
+          <span class="kpi-ico net">≈</span>
+          <div>
+            <span class="kpi-label">Disponible / jour</span>
+            <strong class="kpi-value" id="kpi-perday">0,00 €</strong>
+            <span class="kpi-sub">en gardant 30 jours de marge</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <h2>Dernières opérations</h2>
+            <button class="link" data-jump="ops">Tout voir</button>
+          </div>
+          <ul class="tx-list" id="recent-list"></ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Où part mon argent</h2>
+            <span class="muted small" id="breakdown-sub">—</span>
+          </div>
+          <ul class="breakdown" id="breakdown"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================================================== opérations -->
+    <section class="view" id="view-ops" hidden>
+      <div class="ops-grid">
+        <article class="card quick-card">
+          <div class="card-head">
+            <h2>Ajouter une opération</h2>
+            <div class="seg" id="type-seg" role="group" aria-label="Type d'opération">
+              <button data-type="out" class="is-active">Dépense</button>
+              <button data-type="in">Entrée</button>
+            </div>
+          </div>
+
+          <form id="tx-form" autocomplete="off" novalidate>
+            <div class="amount-block">
+              <label class="eyebrow" for="tx-amount">Montant</label>
+              <div class="amount-field">
+                <input id="tx-amount" type="text" inputmode="decimal" placeholder="0,00"
+                       aria-label="Montant en euros" required>
+                <span class="amount-cur">€</span>
+              </div>
+              <div class="quick-amounts">
+                <button type="button" data-add="1">+1</button>
+                <button type="button" data-add="5">+5</button>
+                <button type="button" data-add="10">+10</button>
+                <button type="button" data-add="20">+20</button>
+                <button type="button" data-add="50">+50</button>
+                <button type="button" data-add="100">+100</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="eyebrow" for="tx-cat">Catégorie</label>
+              <div class="cat-grid" id="cat-grid"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label class="eyebrow" for="tx-label">Libellé <span class="optional">facultatif</span></label>
+                <input id="tx-label" type="text" maxlength="80" placeholder="Courses, loyer, salaire…">
+              </div>
+              <div class="field">
+                <label class="eyebrow" for="tx-date">Date</label>
+                <input id="tx-date" type="date" required>
+              </div>
+            </div>
+
+            <div class="field" id="account-field">
+              <label class="eyebrow">Compte</label>
+              <div class="chips-row" id="account-chips-form"></div>
+            </div>
+
+            <button class="btn btn-primary btn-block btn-tall" type="submit" id="tx-submit">
+              Ajouter la dépense
+            </button>
+            <p class="form-msg" id="form-msg" hidden></p>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Historique</h2>
+            <div class="filters">
+              <input class="input" id="search" type="search" placeholder="Rechercher…" aria-label="Rechercher">
+              <select class="select" id="filter-type" aria-label="Filtrer par type">
+                <option value="all">Tout</option>
+                <option value="in">Entrées</option>
+                <option value="out">Dépenses</option>
+                <option value="transfer">Virements</option>
+              </select>
+            </div>
+          </div>
+          <div class="tx-grouped" id="all-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================== analyse -->
+    <section class="view" id="view-plan" hidden>
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <h2>Répartition des dépenses</h2>
+            <span class="muted small" id="donut-sub">—</span>
+          </div>
+          <div class="donut-wrap">
+            <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="Répartition par catégorie"></svg>
+            <ul class="breakdown" id="breakdown-full"></ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h2>Entrées vs dépenses</h2><span class="muted small">6 derniers mois</span></div>
+          <div class="bars-wrap">
+            <svg id="bars" role="img" aria-label="Comparaison mensuelle des entrées et dépenses"></svg>
+          </div>
+          <ul class="legend-row" id="bars-legend"></ul>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Budget <span id="budget-month"></span></h2>
+          <span class="muted small">Dépenses du mois en cours — alerte à 80 %</span>
+        </div>
+        <ul class="budget-list" id="budget-list"></ul>
+        <p class="empty" id="budget-empty" hidden>Aucun plafond défini pour l'instant.</p>
+
+        <form class="budget-add" id="budget-add-form">
+          <div class="field">
+            <label class="eyebrow" for="budget-add-cat">Suivre une catégorie</label>
+            <select class="select" id="budget-add-cat"></select>
+          </div>
+          <div class="field">
+            <label class="eyebrow" for="budget-add-amount">Plafond / mois</label>
+            <input id="budget-add-amount" type="text" inputmode="decimal" placeholder="200">
+          </div>
+          <button class="btn btn-block" type="submit">Définir le plafond</button>
+        </form>
+      </article>
+    </section>
+
+    <!-- ===================================================== réglages -->
+    <section class="view" id="view-more" hidden>
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head"><h2>Mes comptes</h2></div>
+          <ul class="account-list" id="account-list"></ul>
+
+          <form class="stack-form" id="acc-form" autocomplete="off">
+            <div class="form-row">
+              <div class="field">
+                <label class="eyebrow" for="acc-name">Nouveau compte</label>
+                <input id="acc-name" type="text" maxlength="40" placeholder="Livret A, Espèces…" required>
+              </div>
+              <div class="field">
+                <label class="eyebrow" for="acc-kind">Type</label>
+                <select class="select" id="acc-kind">
+                  <option value="courant">Courant</option>
+                  <option value="epargne">Épargne</option>
+                  <option value="cash">Espèces</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-block" type="submit">Ouvrir le compte</button>
+          </form>
+          <p class="form-msg" id="acc-msg" hidden></p>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h2>Virement entre comptes</h2></div>
+          <form class="stack-form" id="tr-form" autocomplete="off">
+            <div class="form-row">
+              <div class="field">
+                <label class="eyebrow" for="tr-from">Depuis</label>
+                <select class="select" id="tr-from"></select>
+              </div>
+              <div class="field">
+                <label class="eyebrow" for="tr-to">Vers</label>
+                <select class="select" id="tr-to"></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="eyebrow" for="tr-amount">Montant</label>
+                <input id="tr-amount" type="text" inputmode="decimal" placeholder="0,00" required>
+              </div>
+              <div class="field">
+                <label class="eyebrow" for="tr-date">Date</label>
+                <input id="tr-date" type="date" required>
+              </div>
+            </div>
+            <button class="btn btn-block" type="submit">Faire le virement</button>
+          </form>
+          <p class="form-msg" id="tr-msg" hidden></p>
+        </article>
+      </div>
+
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head"><h2>Catégories</h2></div>
+          <ul class="cat-manage" id="cat-manage"></ul>
+          <form class="stack-form" id="cat-form" autocomplete="off">
+            <div class="form-row">
+              <div class="field field-emoji">
+                <label class="eyebrow" for="cat-emoji">Icône</label>
+                <input id="cat-emoji" type="text" maxlength="4" value="🎯">
+              </div>
+              <div class="field">
+                <label class="eyebrow" for="cat-name">Nom</label>
+                <input id="cat-name" type="text" maxlength="30" placeholder="Animaux, Bricolage…" required>
+              </div>
+              <div class="field">
+                <label class="eyebrow" for="cat-kind">Type</label>
+                <select class="select" id="cat-kind">
+                  <option value="depense">Dépense</option>
+                  <option value="revenu">Revenu</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-block" type="submit">Créer la catégorie</button>
+          </form>
+          <p class="form-msg" id="cat-msg" hidden></p>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h2>Données & sécurité</h2></div>
+          <ul class="settings">
+            <li>
+              <div>
+                <strong>Sauvegarde</strong>
+                <p class="muted small">Un fichier JSON avec tout ton historique.</p>
+              </div>
+              <button class="btn btn-sm" id="export-btn">Exporter</button>
+            </li>
+            <li>
+              <div>
+                <strong>Restaurer</strong>
+                <p class="muted small">Remplace les données actuelles par une sauvegarde.</p>
+              </div>
+              <label class="btn btn-sm" for="import-file">Importer</label>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </li>
+            <li>
+              <div>
+                <strong>Code d'accès</strong>
+                <p class="muted small" id="pin-state">Aucun code défini.</p>
+              </div>
+              <button class="btn btn-sm" id="pin-btn">Définir</button>
+            </li>
+            <li>
+              <div>
+                <strong>Installer l'application</strong>
+                <p class="muted small" id="install-state">Utilise le bouton d'installation de ton navigateur.</p>
+              </div>
+              <button class="btn btn-sm" id="install-btn-2">Installer</button>
+            </li>
+            <li class="danger-row">
+              <div>
+                <strong>Repartir de zéro</strong>
+                <p class="muted small">Efface définitivement toutes les opérations.</p>
+              </div>
+              <button class="btn btn-sm btn-danger" id="reset-btn">Effacer</button>
+            </li>
+          </ul>
+          <p class="muted tiny" id="storage-info"></p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- --------------------------------------------------------- bouton + -->
+  <button class="fab" id="fab" title="Ajouter une opération" aria-label="Ajouter une opération">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
+  </button>
+
+  <!-- ------------------------------------------------------------ toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ----------------------------------------------------- feuille ajout -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-title">Nouvelle opération</h2>
+      <button class="icon-btn" id="sheet-close" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.8l3.2 4 3.2-4H18l-4.6 5.7L18.3 18h-2.8L12 13.9 8.5 18H5.7l4.9-6.3L6 6Z"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </aside>
+
+</div>
+
+<template id="tpl-tx-form">
+  <form class="sheet-form" id="sheet-tx-form" autocomplete="off" novalidate>
+    <div class="seg seg-block" id="sheet-type-seg" role="group" aria-label="Type d'opération">
+      <button type="button" data-type="out" class="is-active">Dépense</button>
+      <button type="button" data-type="in">Entrée</button>
+      <button type="button" data-type="transfer">Virement</button>
+    </div>
+
+    <div class="amount-block">
+      <label class="eyebrow" for="sheet-amount">Montant</label>
+      <div class="amount-field big">
+        <input id="sheet-amount" type="text" inputmode="decimal" placeholder="0,00" required aria-label="Montant">
+        <span class="amount-cur">€</span>
+      </div>
+      <div class="quick-amounts" id="sheet-quick">
+        <button type="button" data-add="1">+1</button>
+        <button type="button" data-add="5">+5</button>
+        <button type="button" data-add="10">+10</button>
+        <button type="button" data-add="20">+20</button>
+        <button type="button" data-add="50">+50</button>
+      </div>
+    </div>
+
+    <div class="field" id="sheet-cat-field">
+      <label class="eyebrow">Catégorie</label>
+      <div class="cat-grid" id="sheet-cat-grid"></div>
+    </div>
+
+    <div class="form-row" id="sheet-transfer-row" hidden>
+      <div class="field">
+        <label class="eyebrow" for="sheet-from">Depuis</label>
+        <select class="select" id="sheet-from"></select>
+      </div>
+      <div class="field">
+        <label class="eyebrow" for="sheet-to">Vers</label>
+        <select class="select" id="sheet-to"></select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="eyebrow" for="sheet-label">Libellé <span class="optional">facultatif</span></label>
+        <input id="sheet-label" type="text" maxlength="80" placeholder="Courses, loyer…">
+      </div>
+      <div class="field">
+        <label class="eyebrow" for="sheet-date">Date</label>
+        <input id="sheet-date" type="date" required>
+      </div>
+    </div>
+
+    <div class="field" id="sheet-account-field">
+      <label class="eyebrow">Compte</label>
+      <div class="chips-row" id="sheet-account-chips"></div>
+    </div>
+
+    <button class="btn btn-primary btn-block btn-tall" type="submit" id="sheet-submit">Ajouter la dépense</button>
+    <p class="form-msg" id="sheet-msg" hidden></p>
+  </form>
+</template>
+
+<div class="onboarding" id="onboarding" hidden>
+  <div class="onboarding-card">
+    <div class="onboarding-art">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="og" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#818cf8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="url(#og)" stroke-width="3" opacity=".55"/>
+        <path d="M34 78l16-18 12 10 22-28" fill="none" stroke="url(#og)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="84" cy="42" r="5" fill="url(#og)"/>
+      </svg>
+    </div>
+    <h1>Bienvenue 👋</h1>
+    <p class="muted">Ton compte démarre à <strong>0 €</strong>. Enregistre une entrée pour commencer, puis suis ta courbe jour après jour. Tout reste sur ton appareil.</p>
+    <button class="btn btn-primary btn-block btn-tall" id="onboarding-start">C'est parti</button>
+    <p class="muted tiny">Ajoute l'app à ton écran d'accueil pour l'utiliser comme une vraie application.</p>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
