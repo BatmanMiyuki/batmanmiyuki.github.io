@@ -154,8 +154,112 @@ let _ocrWorker = null;   // worker Tesseract réutilisé entre les captures
 let _ocrProgressCb = null;
 
 const COLORS  = ['#ff453a','#ffd60a','#30d158','#4d96ff','#c77dff','#ff9f0a','#00cec9','#fd79a8','#a29bfe','#55efc4'];
-const APP_VERSION = 'v48';   // ← un seul endroit à changer à chaque version
+const APP_VERSION = 'v49';   // ← un seul endroit à changer à chaque version
 const PRESETS = ['TikTok','Instagram','YouTube','Netflix','Snapchat','Twitter/X','WhatsApp','Spotify','Chrome','Safari','Discord','Twitch','Reddit','Pinterest','LinkedIn'];
+
+/* ── WRAPPED ────────────────────────────────────────────────────────────────
+   Bêta de fin d'année : le bouton n'existe que jusqu'au 1ᵉʳ janvier 20h00.
+   Tout est calculé à partir des données locales (aucun serveur). */
+const WRAP_END   = new Date(2027, 0, 1, 20, 0, 0);   // 1ᵉʳ janv. 2027, 20h00
+const wrappedOuvert = (now=new Date()) => now.getTime() < WRAP_END.getTime();
+/* L'année célébrée est TOUJOURS celle qui précède la date de fermeture :
+   entre le 1ᵉʳ janvier 00h et 20h, on célèbre encore 2026 (et pas 2027 vide). */
+const wrapAnnee = () => WRAP_END.getFullYear() - 1;
+const wrapDateTxt = () => WRAP_END.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const MOIS_FR = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+/* Répartition d'un total de minutes en jours / heures / minutes (jamais négatif) */
+const enJH = min => { min=Math.max(0,Math.round(min||0)); return {j:Math.floor(min/1440), h:Math.floor((min%1440)/60), m:min%60}; };
+const txtJH = min => {
+  const {j,h,m}=enJH(min);
+  if(j>0) return `${j} j ${h} h`;
+  if(h>0) return `${h} h ${String(m).padStart(2,'0')}`;
+  return `${m} min`;
+};
+
+/* Calcule toutes les statistiques du Wrapped pour une année.
+   data  : { '2026-11-09': { total: heures, apps: {Nom: heures} }, … }
+   bonus : { Nom: heures } ajoutées à la main (comptent dans le classement) */
+function calculerWrapped(data, bonus, annee) {
+  const entrees = Object.entries(data||{})
+    .filter(([k,v])=>k.startsWith(String(annee)) && v && (v.total>0 || Object.keys(v.apps||{}).length))
+    .sort((a,b)=>a[0]<b[0]?-1:1);
+  const appsT={}, moisT=Array(12).fill(0), jours={};
+  let totalH=0;
+  entrees.forEach(([k,v])=>{
+    const t=Number(v.total)||0;
+    jours[k]=t; totalH+=t;
+    const mi=Number(k.slice(5,7))-1;
+    if(mi>=0&&mi<12) moisT[mi]+=t;
+    Object.entries(v.apps||{}).forEach(([a,h])=>{
+      const hh=Number(h)||0; if(hh>0) appsT[a]=(appsT[a]||0)+hh;
+    });
+  });
+  Object.entries(bonus||{}).forEach(([a,h])=>{
+    const hh=Number(h)||0; if(hh>0) appsT[a]=(appsT[a]||0)+hh;
+  });
+  const apps = Object.entries(appsT).sort((a,b)=>b[1]-a[1]).map(([nom,h])=>({nom,h,min:Math.round(h*60)}));
+  const totalMin = Math.round(totalH*60);
+  const bonusMin = Math.round(Object.values(bonus||{}).reduce((a,h)=>a+(Number(h)||0),0)*60);
+  const joursActifs = Object.values(jours).filter(t=>t>0).length;
+  const liste = Object.entries(jours).filter(([,t])=>t>0).sort((a,b)=>b[1]-a[1]);
+  const festifs = ['01-01','12-24','12-25','12-31','06-25'];
+  // séries (jours consécutifs avec du temps écran)
+  let serie=0, serieMax=0, prev=null;
+  Object.keys(jours).sort().forEach(k=>{
+    if(!(jours[k]>0)) { serie=0; prev=k; return; }
+    if(prev){ const d=new Date(prev+'T00:00:00'); const n=new Date(d); n.setDate(d.getDate()+1); serie = toKey(n)===k ? serie+1 : 1; }
+    else serie=1;
+    serieMax=Math.max(serieMax,serie); prev=k;
+  });
+  const moisMax  = moisT.indexOf(Math.max(...moisT));
+  const moisActif= moisT.reduce((best,v,i)=> (v>0 && (best<0 || v>moisT[best])) ? i : best, -1);
+  const moisSobre= moisT.reduce((best,v,i)=> (v>0 && (best<0 || v<moisT[best])) ? i : best, -1);
+  const jourMax  = liste[0] ? {date:liste[0][0], h:liste[0][1]} : null;
+  const jourMin  = liste.length ? {date:liste[liste.length-1][0], h:liste[liste.length-1][1]} : null;
+  // app « du jour max » (celle qui pèse le plus ce jour-là)
+  let appJourMax=null;
+  if(jourMax && data[jourMax.date]){
+    const a=Object.entries(data[jourMax.date].apps||{}).sort((x,y)=>y[1]-x[1])[0];
+    if(a) appJourMax=a[0];
+  }
+  // cumul mensuel pour le graphique
+  const cumul = moisT.map((_,i)=>moisT.slice(0,i+1).reduce((a,b)=>a+b,0));
+  /* Répartition par jour de la semaine (lun→dim) : on n'a que des totaux
+     journaliers, donc pas d'heure de la journée — mais le jour, oui. */
+  const sem=[0,0,0,0,0,0,0];
+  Object.entries(jours).forEach(([k,t])=>{ if(t>0){ const d=new Date(k+'T00:00:00'); sem[(d.getDay()+6)%7]+=t; } });
+  const jourSemaineMax = sem.indexOf(Math.max(...sem));
+  return {
+    annee, totalH, totalMin, bonusMin,
+    totalJH: enJH(totalMin),
+    joursActifs,
+    moyJour: joursActifs? totalH/joursActifs : 0,
+    apps, nbApps:apps.length,
+    top: apps[0]||null, top5:apps.slice(0,5),
+    // part de la 1ʳᵉ app sur le total
+    partTop: totalH>0&&apps[0]? apps[0].h/totalH : 0,
+    moisT, moisMax, moisActif, moisSobre, cumul,
+    jourMax, jourMin, appJourMax,
+    serieMax, festifs, sem, jourSemaineMax,
+    jours:jours,
+    // « ton année en une phrase »
+    phrase: phraseWrapped(apps, totalH, joursActifs),
+  };
+}
+
+function phraseWrapped(apps, totalH, joursActifs){
+  if(!apps.length) return "Pas encore assez de données pour raconter ton année — reviens quand tu auras quelques semaines de suivi.";
+  const t=apps[0];
+  const share=totalH>0?Math.round(t.h/totalH*100):0;
+  const phrases=[
+    `${txtJH(t.min)} sur ${t.nom}, soit ${share}% de ton année.`,
+    `${joursActifs} jours suivis, et c'est encore ${t.nom} qui gagne.`,
+    `Tu as passé ${txtJH(t.h*60)} sur ${t.nom}. Aucun regret, on espère.`,
+  ];
+  return phrases[Math.abs(Math.round((totalH||1)*7))%phrases.length];
+}
+
 
 const THEMES = [
   { id:'default',  label:'Noir',     desc:'Cinématique, fond pur',   preview:['#000000','#4d96ff','#30d158'] },
@@ -273,6 +377,290 @@ function AppIcon({ name, color, size=16, appImages={} }) {
     </span>
   );
   return <span style={{width:size,height:size,borderRadius:'50%',background:color,flexShrink:0,display:'inline-block'}}/>;
+}
+
+/* ── WRAPPED : diaporama de fin d'année ───────────────────────────────────────
+   Chaque « slide » a la même taille (540×960, format story) pour que l'export
+   image soit identique à ce qu'on voit à l'écran. */
+const WRAP_W=540, WRAP_H=960;
+
+function dessinerWrapped(w, ctx, appImages={}) {
+  const W=WRAP_W, H=WRAP_H;
+  const TXT='#f5f5f7', MUT='#8b8b93', ACC='#4d96ff', GRN='#30d158', YEL='#ffd60a', RED='#ff453a';
+  const police=(px,weight='700')=>`${weight} ${px}px "Helvetica Neue",Arial,sans-serif`;
+
+  /* Écrit une ligne alignée. Signature courte : txt(t, y, px, couleur, graisse, align) */
+  const txt=(t,y,px,color,weight,align,x)=>{
+    ctx.fillStyle=color||TXT; ctx.font=police(px,weight||'700');
+    ctx.textAlign=align||'center'; ctx.textBaseline='alphabetic';
+    const px2 = x!==undefined ? x : (align==='left'?40:align==='right'?W-40:W/2);
+    ctx.fillText(String(t), px2, y);
+  };
+  /* Écrit un texte sur plusieurs lignes (coupe aux mots) — indispensable pour
+     les noms d'apps longs type « Arena AI: The Official… ». */
+  const multiligne=(t,y,px,maxLargeur,lh,color,weight,align,x0)=>{
+    ctx.font=police(px,weight||'700'); ctx.fillStyle=color||TXT;
+    ctx.textAlign=align||'center';
+    const mots=String(t).split(' '); const lignes=[]; let cur='';
+    mots.forEach(m=>{
+      const essai=cur?cur+' '+m:m;
+      if(ctx.measureText(essai).width>maxLargeur && cur){ lignes.push(cur); cur=m; }
+      else cur=essai;
+    });
+    if(cur) lignes.push(cur);
+    const x = x0!==undefined ? x0 : (align==='left'?40:align==='right'?W-40:W/2);
+    lignes.forEach((l,i)=>ctx.fillText(l, x, y+i*lh));
+    return lignes.length*lh;
+  };
+  const coupe=(t,max)=>{ t=String(t||''); return t.length>max?t.slice(0,max-1)+'…':t; };
+  const tuile=(nom,x,y,taille,align)=>{
+    const img=appImages[nom];
+    const r=taille*0.26;
+    if(align==='center') x=x-taille/2;
+    ctx.save();
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x,y,taille,taille,r); else ctx.rect(x,y,taille,taille);
+    ctx.clip();
+    if(img && (img.complete===undefined||img.complete)){
+      try{ ctx.drawImage(img,x,y,taille,taille); ctx.restore(); return; }catch(e){}
+    }
+    ctx.fillStyle=ACC; ctx.fill();
+    ctx.restore();
+    ctx.fillStyle='#fff'; ctx.font=police(Math.round(taille*0.48));
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(nom||'?').trim()[0].toUpperCase(), x+taille/2, y+taille/2+1);
+    ctx.textBaseline='alphabetic';
+  };
+
+  // fond
+  ctx.fillStyle='#0a0a0c'; ctx.fillRect(0,0,W,H);
+  const grad=ctx.createRadialGradient(W*0.5,H*0.10,10,W*0.5,H*0.10,W*0.95);
+  grad.addColorStop(0,'rgba(77,150,255,0.20)'); grad.addColorStop(1,'rgba(10,10,12,0)');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+
+  const A=w.apps||[];
+  switch(w.slide){
+    case 'intro': {
+      txt('SCREENPULSE',92,17,ACC,'700','left');
+      txt('TON ANNÉE',330,40,MUT,'700','center');
+      ctx.textAlign='center'; ctx.fillStyle=TXT; ctx.font=police(140,'700');
+      ctx.fillText(String(w.annee), W/2, 470);
+      ctx.fillStyle=ACC; ctx.fillRect(W/2-60,510,120,6);
+      txt(`${w.joursActifs} jours suivis`,600,24,TXT,'400');
+      txt(`${txtJH(w.totalMin)} d'écran`,640,24,TXT,'400');
+      txt('appuie sur → pour continuer',880,15,MUT,'400');
+      break;
+    }
+    case 'total': {
+      txt('CETTE ANNÉE, TU AS PASSÉ',200,19,MUT,'700');
+      const jh=w.totalJH;
+      if(jh.j>0){
+        ctx.textAlign='center'; ctx.fillStyle=ACC; ctx.font=police(150,'700');
+        ctx.fillText(String(jh.j), W/2, 400);
+        txt('JOURS DEVANT L\'ÉCRAN',455,22,MUT,'700');
+        txt(`et ${jh.h} heures ${jh.m} minutes`,540,22,TXT,'400');
+      } else {
+        ctx.textAlign='center'; ctx.fillStyle=ACC; ctx.font=police(150,'700');
+        ctx.fillText(String(jh.h), W/2, 400);
+        txt('HEURES DEVANT L\'ÉCRAN',455,22,MUT,'700');
+        txt(`${jh.m} minutes de plus`,540,22,TXT,'400');
+      }
+      txt(`${w.moyJour.toFixed(1)} h par jour actif`,650,26,TXT,'400');
+      txt(`${w.nbApps} applis différentes`,710,19,MUT,'400');
+      break;
+    }
+    case 'top': {
+      txt('TON APP N°1',170,19,MUT,'700');
+      if(A[0]){
+        tuile(A[0].nom,W/2,215,130,'center');
+        multiligne(A[0].nom,405,32,460,36,TXT,'700');
+        txt(txtJH(A[0].min),520,62,GRN);
+        txt(`${Math.round(w.partTop*100)}% de ton temps d'écran`,575,20,TXT,'400');
+        multiligne(w.phrase,680,17,440,26,MUT,'400');
+      } else txt('Pas encore de données',480,20,MUT,'400');
+      break;
+    }
+    case 'top5': {
+      txt('TON TOP 5',150,19,MUT,'700');
+      A.slice(0,5).forEach((a,i)=>{
+        const y=210+i*128;
+        tuile(a.nom,40,y,60,'left');
+        txt(String(i+1), y+38, 20, ACC, '700', 'left', 116);
+        multiligne(coupe(a.nom,26), y+38, 22, 230, 24, TXT, '700', 'left', 148);
+        txt(txtJH(a.min), y+38, 17, MUT, '400', 'right');
+        ctx.fillStyle='rgba(255,255,255,0.07)'; ctx.fillRect(40,y+74,W-80,2);
+      });
+      txt(`${w.nbApps} applis au total cette année`,880,15,MUT,'400');
+      break;
+    }
+    case 'jour': {
+      txt('TON PLUS GROS JOUR',170,19,MUT,'700');
+      if(w.jourMax){
+        const d=new Date(w.jourMax.date+'T00:00:00');
+        txt(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase(),225,19,ACC,'700');
+        txt(txtJH(Math.round(w.jourMax.h*60)),350,74,TXT);
+        if(w.appJourMax){
+          txt('surtout sur',440,19,MUT,'400');
+          tuile(w.appJourMax,W/2,475,80,'center');
+          multiligne(coupe(w.appJourMax,24),610,24,440,30,TXT,'700');
+        }
+        multiligne(`Ta plus grosse série : ${w.serieMax} jour${w.serieMax>1?'s':''} d'affilée`,760,19,440,28,MUT,'400');
+      }
+      break;
+    }
+    case 'mois': {
+      txt('TON MOIS LE PLUS CHARGÉ',170,19,MUT,'700');
+      if(w.moisMax>=0){
+        txt(MOIS_FR[w.moisMax].toUpperCase(),255,56,TXT);
+        txt(txtJH(Math.round(w.moisT[w.moisMax]*60)),320,32,GRN);
+        const max=Math.max(...w.moisT,0.001);
+        const bw=30, gap=9, x0=(W-(bw*12+gap*11))/2;
+        w.moisT.forEach((v,i)=>{
+          const h=Math.max(5,Math.round((v/max)*230));
+          ctx.fillStyle=i===w.moisMax?ACC:'rgba(255,255,255,0.16)';
+          ctx.fillRect(x0+i*(bw+gap),600-h,bw,h);
+          ctx.fillStyle=i===w.moisMax?ACC:MUT; ctx.font=police(12,'700'); ctx.textAlign='center';
+          ctx.fillText(MOIS_FR[i][0].toUpperCase(), x0+i*(bw+gap)+bw/2, 625);
+        });
+        if(w.moisSobre>=0) multiligne(`Mois le plus calme : ${MOIS_FR[w.moisSobre]} (${txtJH(Math.round(w.moisT[w.moisSobre]*60))})`,700,17,460,26,MUT,'400');
+        txt(`Moyenne : ${(w.totalH/12).toFixed(0)} h par mois`,800,17,MUT,'400');
+      }
+      break;
+    }
+    case 'semaine': {
+      txt('TON RYTHME',160,19,MUT,'700');
+      txt('par jour de la semaine',192,16,MUT,'400');
+      const js=['LUN','MAR','MER','JEU','VEN','SAM','DIM'];
+      const max=Math.max(...w.sem,0.001);
+      w.sem.forEach((v,i)=>{
+        const y=270+i*72, largeur=Math.round((v/max)*300);
+        txt(js[i],y,16,i===w.jourSemaineMax?TXT:MUT,'700','left');
+        ctx.fillStyle=i===w.jourSemaineMax?ACC:'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(110,y-15,Math.max(6,largeur),24,8); else ctx.rect(110,y-15,Math.max(6,largeur),24);
+        ctx.fill();
+        txt(txtJH(Math.round(v*60)), y, 15, i===w.jourSemaineMax?TXT:MUT, '400', 'right');
+      });
+      txt(`${js[w.jourSemaineMax]} est ton jour le plus chargé`,860,19,GRN,'700');
+      break;
+    }
+    case 'avis': {
+      txt('LE VERDICT',300,19,MUT,'700');
+      const moy=w.moyJour;
+      const verdict = moy>=8?['MODE AVION','Ton téléphone te connaît mieux que toi.',RED]
+                    : moy>=5?['ÉQUILIBRE FRAGILE','Un pied dans l\'écran, un pied dehors.',YEL]
+                    : moy>=2?['PLUTÔT SAIN','Tu regardes ton écran, lui ne te regarde pas.',GRN]
+                    :        ['MOINE NUMÉRIQUE','Franchement, chapeau.',GRN];
+      const hTitre=multiligne(verdict[0],400,46,460,54,verdict[2],'700');
+      const hSous=multiligne(verdict[1],400+hTitre+16,18,440,26,TXT,'400');
+      txt(`${moy.toFixed(1)} h par jour actif`, 400+hTitre+16+hSous+46, 24, MUT, '400');
+      if(w.objectif) txt(`Ton objectif : ${w.objectif} h/jour`, 400+hTitre+16+hSous+80, 16, MUT, '400');
+      txt(`${w.joursActifs} jours suivis en ${w.annee}`, 860, 16, MUT, '400');
+      break;
+    }
+    case 'fin': {
+      txt('BONNE ANNÉE',360,40,TXT,'700');
+      ctx.textAlign='center'; ctx.fillStyle=ACC; ctx.font=police(100,'700');
+      ctx.fillText(String(w.annee+1), W/2, 480);
+      txt(`${txtJH(w.totalMin)} d'écran en ${w.annee}.`,560,21,MUT,'400');
+      txt('On remet ça l\'année prochaine ?',600,17,MUT,'400');
+      txt('screenpulse',900,14,MUT,'400','left');
+      txt('wrapped bêta',900,14,MUT,'400','right');
+      break;
+    }
+  }
+
+  // pastille « bêta » commune
+  ctx.fillStyle='rgba(255,255,255,0.08)';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(W-92,30,58,24,12); else ctx.rect(W-92,30,58,24);
+  ctx.fill();
+  ctx.fillStyle=MUT; ctx.font=police(11,'700'); ctx.textAlign='center';
+  ctx.fillText('BÊTA', W-63, 46);
+}
+
+function WrappedModal({ w, slides, idx, setIdx, onClose, appImages }) {
+  const cv = useRef(null);
+  const [imgOk,setImgOk]=useState(false);
+  const [msg,setMsg]=useState('');
+  const slide = slides[idx];
+
+  // dessin de la vignette à chaque changement de slide
+  useEffect(()=>{
+    const c = cv.current; if(!c) return;
+    c.width=WRAP_W; c.height=WRAP_H;
+    dessinerWrapped({...w, slide}, c.getContext('2d'), appImages||{});
+  },[slide,idx,w]);
+
+  /* Téléchargement : on compose TOUTES les slides dans une seule image longue
+     (540 × 960 × n). Aucune bibliothèque externe, donc ça marche hors-ligne. */
+  const telecharger = ()=>{
+    try{
+      const n=slides.length;
+      const out=document.createElement('canvas');
+      out.width=WRAP_W; out.height=WRAP_H*n;
+      const o=out.getContext('2d');
+      o.fillStyle='#0a0a0c'; o.fillRect(0,0,out.width,out.height);
+      const tmp=document.createElement('canvas'); tmp.width=WRAP_W; tmp.height=WRAP_H;
+      const tc=tmp.getContext('2d');
+      slides.forEach((sl,i)=>{
+        dessinerWrapped({...w, slide:sl}, tc, appImages||{});
+        o.drawImage(tmp,0,i*WRAP_H);
+        o.fillStyle='rgba(255,255,255,0.10)'; o.fillRect(0,i*WRAP_H,WRAP_W,1);
+      });
+      const url=out.toDataURL('image/png');
+      const a=document.createElement('a');
+      a.href=url; a.download=`screenpulse-wrapped-${w.annee}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setMsg('✅ Image téléchargée !');
+      setTimeout(()=>setMsg(''),4000);
+    }catch(e){ setMsg('❌ Téléchargement impossible sur cet appareil (image trop lourde)'); }
+  };
+
+  // navigation clavier
+  useEffect(()=>{
+    const k=e=>{ if(e.key==='Escape') onClose(); if(e.key==='ArrowRight') setIdx(i=>Math.min(slides.length-1,i+1)); if(e.key==='ArrowLeft') setIdx(i=>Math.max(0,i-1)); };
+    window.addEventListener('keydown',k); return ()=>window.removeEventListener('keydown',k);
+  },[slides.length]);
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:70,background:'rgba(0,0,0,0.88)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',padding:16,overflowY:'auto'}} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:600,display:'flex',flexDirection:'column',gap:14}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+          <span style={{fontSize:11,fontWeight:700,color:'#4d96ff',letterSpacing:'0.12em'}}>WRAPPED {w.annee} · BÊTA</span>
+          <button onClick={onClose} style={{background:'transparent',border:'none',color:'#8b8b93',fontSize:22,cursor:'pointer'}}>✕</button>
+        </div>
+
+        <div style={{position:'relative',borderRadius:22,overflow:'hidden',border:'1px solid rgba(255,255,255,0.12)',boxShadow:'0 30px 90px rgba(0,0,0,0.7)'}}>
+          <canvas ref={cv} style={{width:'100%',height:'auto',display:'block'}}/>
+          {/* zones de navigation */}
+          <div onClick={()=>setIdx(i=>Math.max(0,i-1))} style={{position:'absolute',left:0,top:0,bottom:0,width:'30%',cursor:idx>0?'pointer':'default'}}/>
+          <div onClick={()=>setIdx(i=>Math.min(slides.length-1,i+1))} style={{position:'absolute',right:0,top:0,bottom:0,width:'40%',cursor:idx<slides.length-1?'pointer':'default'}}/>
+          {/* barres de progression */}
+          <div style={{position:'absolute',top:8,left:10,right:10,display:'flex',gap:4}}>
+            {slides.map((_,i)=>(
+              <div key={i} style={{flex:1,height:3,borderRadius:3,background:i<=idx?'#fff':'rgba(255,255,255,0.25)'}}/>
+            ))}
+          </div>
+        </div>
+
+        <div style={{display:'flex',gap:10}}>
+          <button onClick={()=>setIdx(i=>Math.max(0,i-1))} disabled={idx===0}
+            style={{flex:'0 0 64px',padding:'14px',borderRadius:999,border:'1px solid rgba(255,255,255,0.15)',background:'transparent',color:idx===0?'#4a4a52':'#f5f5f7',fontSize:18,cursor:idx===0?'default':'pointer'}}>←</button>
+          <button onClick={()=>setIdx(i=>Math.min(slides.length-1,i+1))} disabled={idx===slides.length-1}
+            style={{flex:'0 0 64px',padding:'14px',borderRadius:999,border:'1px solid rgba(255,255,255,0.15)',background:'transparent',color:idx===slides.length-1?'#4a4a52':'#f5f5f7',fontSize:18,cursor:idx===slides.length-1?'default':'pointer'}}>→</button>
+          <button onClick={telecharger}
+            style={{flex:1,padding:'14px',borderRadius:999,border:'none',background:'#30d158',color:'#000',fontWeight:700,fontSize:14,cursor:'pointer',fontFamily:'inherit'}}>
+            ⬇️ Télécharger le Wrapped
+          </button>
+        </div>
+        {msg&&<div style={{textAlign:'center',fontSize:12,color:msg.startsWith('✅')?'#30d158':'#ff453a',fontWeight:600}}>{msg}</div>}
+        <div style={{textAlign:'center',fontSize:11,color:'#5c5c63'}}>
+          Version bêta · {idx+1}/{slides.length} · l'image contient les {slides.length} pages
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // ── Reveal-on-scroll wrapper ──────────────────────────────────────────────────
@@ -1341,6 +1729,10 @@ function App() {
   // ── Heures « bonus » ajoutées manuellement par app ──────────────────────────
   // Comptent dans le total & le classement, mais PAS dans la moyenne/jour
   // (elles ne sont rattachées à aucune journée).
+  const [wrapOpen,setWrapOpen]     = useState(false);   // modale Wrapped
+  const [wrapIdx,setWrapIdx]       = useState(0);       // slide courante
+  const [horloge,setHorloge]       = useState(()=>Date.now()); // pour le compte à rebours
+  const [wrapImgs,setWrapImgs]     = useState({});      // icônes chargées pour le canvas
   const [bonus,setBonus]           = useState(()=>load('app_bonus',{}));
   const [bonusOpen,setBonusOpen]   = useState(false);
   const [bonusApp,setBonusApp]     = useState('');
@@ -1408,6 +1800,30 @@ function App() {
   useEffect(()=>{ save('sp_lastexport',lastExport); },[lastExport]);
   useEffect(()=>{ save('my_apps',myApps); },[myApps]);
   useEffect(()=>{ try{ localStorage.setItem('app_images',JSON.stringify(appImages)); }catch{} },[appImages]);
+
+  /* Compte à rebours du Wrapped : une seconde de précision, et on arrête le
+     minuteur dès que la date est passée (plus rien à afficher). */
+  useEffect(()=>{
+    if(!wrappedOuvert()) return;
+    const t=setInterval(()=>setHorloge(Date.now()),1000);
+    return ()=>clearInterval(t);
+  },[]);
+
+  /* Icônes des apps chargées comme objets Image pour pouvoir les dessiner
+     dans le canvas du Wrapped. */
+  const wrapped = useMemo(()=>{
+    const w = calculerWrapped(data, bonus, wrapAnnee());
+    return {...w, objectif: typeof dailyGoal==='number' ? dailyGoal : null};
+  }, [data, bonus, dailyGoal, Math.floor(horloge/60000)]);
+  useEffect(()=>{
+    const src={...appImages}; const out={}; let vivant=true;
+    Object.keys(src).forEach(nom=>{
+      const im=new Image();
+      im.onload=()=>{ if(vivant) setWrapImgs(p=>({...p,[nom]:im})); };
+      im.src=src[nom];
+    });
+    return ()=>{ vivant=false; };
+  },[appImages]);
   useEffect(()=>{ save('app_bonus',bonus); },[bonus]);
   useEffect(()=>{ save('app_signature',signature); },[signature]);
   useEffect(()=>{ save('sp_validweeks',validWeeks); },[validWeeks]);
@@ -2872,6 +3288,16 @@ function App() {
         </main>
       )}
 
+      {/* ─── WRAPPED (modale plein écran) ─── */}
+      {wrapOpen&&(
+        <WrappedModal
+          w={wrapped}
+          slides={['intro','total','top','top5','jour','mois','semaine','avis','fin']}
+          idx={wrapIdx} setIdx={setWrapIdx}
+          onClose={()=>setWrapOpen(false)}
+          appImages={wrapImgs}/>
+      )}
+
       {/* ─── SETTINGS VIEW ─── */}
       {view==='settings'&&(
         <main>
@@ -3069,6 +3495,49 @@ function App() {
                     </div>
                   )}
                 </div>
+              </div>
+
+              {/* WRAPPED */}
+              <div style={S.card} className="settings-section" style={{...S.card,position:'relative',overflow:'hidden',border:'1px solid rgba(77,150,255,0.35)',background:'linear-gradient(160deg,rgba(77,150,255,0.10),rgba(199,125,255,0.06) 60%,transparent)'}}>
+                <SectionHeader icon="🎁" title="ScreenPulse Wrapped"/>
+                {(()=>{
+                  if(!wrappedOuvert()){
+                    return (
+                      <div style={{padding:'16px',borderRadius:14,border:'1px dashed var(--border)',textAlign:'center'}}>
+                        <div style={{fontSize:13,color:'var(--text-muted)'}}>Le Wrapped {wrapAnnee()} est terminé. Rendez-vous en décembre {wrapAnnee()+1}. 🎄</div>
+                      </div>
+                    );
+                  }
+                  const reste = WRAP_END.getTime() - horloge;
+                  const sec = Math.max(0, Math.floor(reste/1000));
+                  const j = Math.floor(sec/86400), hh = Math.floor((sec%86400)/3600), mm = Math.floor((sec%3600)/60), ss = sec%60;
+                  const bloc=(v,l)=>(
+                    <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:4,flex:1}}>
+                      <div style={{fontFamily:"'Space Mono',monospace",fontSize:'clamp(20px,4vw,30px)',fontWeight:700,color:'var(--text-primary)',lineHeight:1}}>{String(v).padStart(2,'0')}</div>
+                      <div style={{fontSize:9,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:'0.1em'}}>{l}</div>
+                    </div>
+                  );
+                  const pasDeDonnees = wrapped.totalMin<=0;
+                  return (
+                    <>
+                      <div style={{fontSize:13,color:'var(--text-muted)',lineHeight:1.65,marginBottom:16}}>
+                        Ton année {wrapped.annee} en chiffres : apps, records, rythme, verdict.
+                        Disponible <strong style={{color:'var(--text-primary)'}}>jusqu'au {wrapDateTxt()} à 20h00</strong>.
+                        <span style={{display:'inline-block',marginLeft:8,padding:'2px 8px',borderRadius:999,background:'rgba(255,214,10,0.14)',color:'var(--accent-yellow)',fontSize:10,fontWeight:700,letterSpacing:'0.06em'}}>BÊTA</span>
+                      </div>
+                      <div style={{display:'flex',gap:6,padding:'14px 10px',borderRadius:14,border:'1px solid var(--border)',background:'rgba(0,0,0,0.25)',marginBottom:16}}>
+                        {bloc(j,'jours')}{bloc(hh,'heures')}{bloc(mm,'min')}{bloc(ss,'sec')}
+                      </div>
+                      <button onClick={()=>{setWrapIdx(0);setWrapOpen(true);}} disabled={pasDeDonnees}
+                        style={{width:'100%',padding:'16px',borderRadius:999,border:'none',cursor:pasDeDonnees?'not-allowed':'pointer',fontFamily:'inherit',fontWeight:700,fontSize:15,letterSpacing:'0.03em',color:pasDeDonnees?'var(--text-faint)':'#000',background:pasDeDonnees?'var(--border)':'linear-gradient(90deg,var(--accent),#c77dff)',boxShadow:pasDeDonnees?'none':'0 10px 40px rgba(77,150,255,0.35)',transition:'transform .15s'}}>
+                        {pasDeDonnees ? 'Pas encore de données' : `🎁 Voir mon Wrapped ${wrapped.annee}`}
+                      </button>
+                      <div style={{fontSize:11,color:'var(--text-faint)',marginTop:10,lineHeight:1.5,textAlign:'center'}}>
+                        {wrapped.joursActifs} jour{wrapped.joursActifs>1?'s':''} suivi{wrapped.joursActifs>1?'s':''} · {txtJH(wrapped.totalMin)} d'écran · image téléchargeable
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {/* PWA */}
