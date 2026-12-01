@@ -154,7 +154,7 @@ let _ocrWorker = null;   // worker Tesseract réutilisé entre les captures
 let _ocrProgressCb = null;
 
 const COLORS  = ['#ff453a','#ffd60a','#30d158','#4d96ff','#c77dff','#ff9f0a','#00cec9','#fd79a8','#a29bfe','#55efc4'];
-const APP_VERSION = 'v47';   // ← un seul endroit à changer à chaque version
+const APP_VERSION = 'v48';   // ← un seul endroit à changer à chaque version
 const PRESETS = ['TikTok','Instagram','YouTube','Netflix','Snapchat','Twitter/X','WhatsApp','Spotify','Chrome','Safari','Discord','Twitch','Reddit','Pinterest','LinkedIn'];
 
 const THEMES = [
@@ -682,9 +682,18 @@ function ocrCleanName(s) {
   v = v.replace(/^[\[(]?[\p{L}\p{N}]{0,2}[)\]]\s*(?=\p{L}{3,})/u, '');
   // lettre seule + parenthèse : « A) Astiquomètre » (mais on garde « WPS Office »)
   v = v.replace(/^[\p{L}][)\].,:;]\s+(?=\p{L}{3,})/u, '');
-  // miette d'icône de 1-2 lettres : « Pa Pydroid », « Cr Pydroid »
-  //   (sauf les codes connus BR/YT/BX/EX, qui font partie de vrais noms)
-  v = v.replace(/^(?!(?:BR|YT|BX|EX)\s)\p{L}{1,2}\s+(?=\p{L}{4,})/u, '');
+  /* Deux miettes d'icône collées avant le nom : « z—z © BatmanBot 3.6 » */
+  v = v.replace(/^[^\p{L}\p{N}]{0,3}\p{Ll}{1,2}[^\p{L}\p{N}]{1,3}[^\p{L}\p{N}]{0,3}\s+(?=\p{L}{3,})/u, '');
+
+  /* Miette d'icône de 1-2 lettres : « Pa Pydroid », « Cr Pydroid ».
+     On ne touche JAMAIS à un sigle de deux MAJUSCULES : « PS Remote Play »,
+     « TV », « HD »… font partie du vrai nom. */
+  v = v.replace(/^(?!(?:BR|YT|BX|EX)\s)\p{Lu}\p{Ll}\s+(?=\p{L}{4,})/u, '');
+  v = v.replace(/^\p{Ll}{1,2}\s+(?=\p{Lu}\p{L}{3,})/u, '');
+  /* « G Lichess », « D Discord », « A Arena » : une seule MAJUSCULE devant le
+     nom. On la retire sauf si le nom n'a pas d'autre majuscule (sinon « A »
+     pourrait être le vrai début du nom). */
+  v = v.replace(/^(?!(?:BR|YT|BX|EX|PS|TV|HD|AI|VPN)\b)\p{Lu}\s+(?=\p{Lu}\p{L}{2,})/u, '');
   // préfixe d'icône en majuscules, uniquement s'il est court, collé et non
   // suivi d'un mot qui commence pareil (« WPS Office » est conservé)
   v = v.replace(/^(BR|BX|EX)\s+(?=\p{Lu}\p{Ll})/u, ' ');   // code d'icône en tête (« YT Music ReVanced » est un vrai nom : conservé)
@@ -700,6 +709,19 @@ function ocrCleanName(s) {
   return v.replace(/\s+/g, ' ').trim();
 }
 
+/* Un nom « propre » : pas de symbole parasite ni de miette isolée devant.
+   Sert à décider s'il faut relire la ligne en haute résolution. */
+function ocrNamePropre(s) {
+  const v = String(s || '').trim();
+  if (!v) return false;
+  if (/[©®™€¥|<>{}\[\]°^~`_=+*]/.test(v)) return false;          // symboles parasites
+  if (/\s[—–]\s/.test(v)) return false;                           // tiret isolé
+  if (/^(?:BR|YT|BX|EX|PS|TV|HD|AI|VPN|PDF|OK|XL)\b/u.test(v)) return true;  // sigles légitimes
+  if (/^\p{L}{1,2}\s+\p{Lu}/u.test(v)) return false;              // « G Lichess »
+  if (/\s\p{L}$/u.test(v)) return false;                           // miette en fin
+  return true;
+}
+
 function ocrUsableName(s) {
   if (!s) return false;
   if (s.length < 2 || s.length > 60) return false;
@@ -709,6 +731,8 @@ function ocrUsableName(s) {
      vraie app dans la liste Android. */
   const n = ocrNorm(s);
   if (OCR_STOPWORDS.test(n) && !/^(parametres|reglages|settings)$/.test(n)) return false;
+  // un sigle seul (« VPN », « PS ») est presque toujours un nom tronqué
+  if (/^[A-Z]{1,4}$/.test(s.trim())) return false;
   if (/\d+\s*%/.test(s)) return false;
   // bruit d'interface OCR : barre de tâches, heure seule, symboles
   if (/^\d{1,2}[:h]\d{2}\s*$/.test(s)) return false;
@@ -784,6 +808,13 @@ function ocrCanonical(rawName, known, aliases) {
   let hit = known.find((a) => vars.includes(ocrNorm(a)));
   if (hit) return { app: hit, unknown: false, matched: 'exact' };
 
+  /* Un nom très court (≤ 4 caractères) ou un sigle ne doit JAMAIS être rapproché
+     par ressemblance : « VPN » n'est pas « Play Store ». On le signale comme
+     incomplet pour que l'utilisateur donne le nom exact. */
+  if (cleaned.replace(/[^\p{L}\p{N}]/gu, '').length <= 4) {
+    return { app: ocrPretty(cleaned), unknown: true, matched: 'court' };
+  }
+
   // même app écrite sans espace / avec une lettre mal lue
   const k = ocrKey(cleaned);
   if (k.length >= 3) {
@@ -831,6 +862,17 @@ function ocrCanonical(rawName, known, aliases) {
       if (d < bestD) { bestD = d; best = a; }
     });
     if (best && bestD <= maxD) return { app: best, unknown: false, matched: 'faute' };
+  }
+
+  /* Nom tronqué : « Proton » lu au lieu de « Proton VPN », « PS Remote » au lieu
+     de « PS Remote Play ». Si le nom lu est le DÉBUT d'une seule app connue, on
+     le complète (jamais si plusieurs apps commencent pareil : trop risqué). */
+  if (n.length >= 3) {
+    const debuts = known.filter((a) => {
+      const na = ocrNorm(a);
+      return na !== n && na.startsWith(n + ' ');
+    });
+    if (debuts.length === 1) return { app: debuts[0], unknown: false, matched: 'complété' };
   }
 
   /* Reste d'icône collé en tête : « Cr Pydroid » → « Pydroid ». On ne retire des
@@ -1468,8 +1510,11 @@ function App() {
       const W=img.width, H=img.height;
       // colonne gauche uniquement : noms + durées (l'icône sablier est à droite)
       const sx=0, sy=Math.round(H*0.05), sw=Math.round(W*0.58), sh=Math.round(H*0.90);
-      const MAXW=3600;
-      let scale=3;
+      /* ×2 pour les captures de téléphone (texte déjà grand) : mesuré aussi
+         précis que ×3 et deux fois plus rapide. ×3 pour les captures d'écran
+         d'ordinateur, plus larges, où le texte est plus fin. */
+      const MAXW=sw>1400?3600:2400;
+      let scale=sw>1400?3:2;
       if(sw*scale>MAXW) scale=MAXW/sw;
       const c=document.createElement('canvas');
       c.width=Math.round(sw*scale); c.height=Math.round(sh*scale);
@@ -1554,9 +1599,13 @@ function App() {
         /* Chaque mode de segmentation « voit » des lignes différentes. Au lieu
            de n'en garder qu'un, on lit les 3 et on FUSIONNE les apps trouvées
            (une entrée par app, durée maximale — comme le veut l'utilisateur). */
+        /* Une seule lecture (psm 6) suffit dans presque tous les cas : c'est
+           ~3× plus rapide. On ne relance une 2ᵉ lecture (psm 3) que si la
+           première laisse un doute : apps non reconnues, ou lignes de durée
+           sans nom. Les deux lectures sont alors fusionnées. */
         const lire=(blob)=>new Promise(async(ok)=>{
           const passes=[]; let t0='', w0=[];
-          for(const psm of ['6','4','3']){
+          const unePasse=async(psm)=>{
             try{ await _ocrWorker.setParameters({tessedit_pageseg_mode:psm}); }catch(e){}
             const res=await _ocrWorker.recognize(blob, {}, {text:true, tsv:true});
             const t=(res&&res.data&&res.data.text)||'';
@@ -1565,24 +1614,56 @@ function App() {
             const r=analyser(t,tsv);
             passes.push(r.items);
             if(!w0.length) w0=r.warnings||[];
+            return {items:r.items, texte:t};
+          };
+          const a=await unePasse('6');
+          const durees=(a.texte.match(/\d+\s*(?:min|h\b|heure)/gi)||[]).length;
+          /* Quand relancer une lecture ? Seulement s'il y a un vrai doute :
+             une app non reconnue, une ligne de durée sans nom, ou un nom
+             manifestement mal lu (« G Lichess », « z—z © BatmanBot »). */
+          const sale = a.items.some(it=>!ocrNamePropre(it.rawName||it.app));
+          const douteux = a.items.some(it=>it.unknown) || a.items.length < durees || sale;
+          let items=a.items;
+          if(douteux && a.items.length < 40){
+            const b=await unePasse('3');
+            /* La 2ᵉ lecture sert à NETTOYER : pour chaque ligne douteuse, si la
+               seconde lecture donne un nom propre sur la même position, on le
+               prend. La fusion normale est jouée ensuite pour les lignes
+               manquantes. */
+            const propre=(n)=>typeof ocrNamePropre==='function' ? ocrNamePropre(n) : true;
+            const propres=b.items.filter(o=>propre(o.rawName||o.app));
+            items=a.items.map((it,idx)=>{
+              if(propre(it.rawName||it.app)) return it;
+              /* appariement par POSITION si les deux lectures en ont, sinon par
+                 ORDRE (les lectures recadrées n'ont pas toujours de coordonnées
+                 exploitables pour un nom seul) */
+              let voisin=null;
+              if(typeof it.top==='number'){
+                voisin=propres.filter(o=>typeof o.top==='number'&&Math.abs(o.top-it.top)<=60)
+                              .sort((x,y)=>Math.abs(x.top-it.top)-Math.abs(y.top-it.top))[0]||null;
+              }
+              if(!voisin && propres.length===a.items.length) voisin=propres[idx]||null;
+              if(!voisin){
+                // dernier recours : même durée
+                voisin=propres.find(o=>o.minutes===it.minutes)||null;
+              }
+              return voisin ? {...it, app:voisin.app, rawName:voisin.rawName, brut:voisin.brut, unknown:voisin.unknown} : it;
+            });
+            items=ocrFusionPasses([items, b.items], {known, sansAjout:true});
           }
-          // vote par ligne entre les 3 lectures : moins d'apps fantômes
-          const items=ocrFusionPasses(passes,{known});
           ok({text:t0,tsv:'',items,passes,warnings:w0,score:items.length});
         });
         let r=await lire(img);
-        /* On lit AUSSI la capture d'origine (non recadrée) : si le recadrage a
-           coupé une ligne, la lecture pleine page la retrouve. Les deux sont
-           fusionnées SANS ajouter d'apps non confirmées (sinon la barre des
-           tâches de la capture pleine page ajouterait de faux noms). */
-        try{
-          const brut=await ocrPrepare(files[i], true);
-          const r2=await lire(brut);
-          if(r2.items.length){
-            const fusionnes=ocrFusionPasses([r.items, r2.items], {known, sansAjout:true});
-            if(fusionnes.length>r.items.length) r={...r, items:fusionnes};
-          }
-        }catch(e){ /* pas bloquant */ }
+        /* Secours uniquement si le recadrage n'a rien donné (capture d'un autre
+           format, thème clair…) : on relit la capture entière. Sinon on ne paie
+           pas une lecture supplémentaire. */
+        if(!r.items.length){
+          try{
+            const brut=await ocrPrepare(files[i], true);
+            const r2=await lire(brut);
+            if(r2.items.length) r={...r, items:r2.items, text:r2.text||r.text};
+          }catch(e){ /* pas bloquant */ }
+        }
         text=r.text; items=r.items; warnings=r.warnings; tsvGardé=r.tsv||''; passesGardées=r.passes||[];
         out.push({ name:files[i].name, text, texteOriginal:text, tsv:tsvGardé, passes:passesGardées, items, warnings });
         setOcrResults([...prevResults, ...out]);
