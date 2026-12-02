@@ -49,25 +49,6 @@
         <span class="brand-name" id="brand-name">Compte</span>
       </div>
 
-      <nav class="tabs" id="tabs" role="tablist" aria-label="Navigation principale">
-        <button class="tab is-active" data-view="home" role="tab" aria-selected="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>
-          <span>Accueil</span>
-        </button>
-        <button class="tab" data-view="ops" role="tab" aria-selected="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3 1.4-1.4L21.8 8l-5.4 5.4L15 12l3-3H7V7Zm10 10H6l3 3-1.4 1.4L2.2 16 7.6 10.6 9 12l-3 3h11v2Z"/></svg>
-          <span>Opérations</span>
-        </button>
-        <button class="tab" data-view="plan" role="tab" aria-selected="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2Z"/><path d="M13 2.05V11h8.95A10 10 0 0 0 13 2.05Z"/></svg>
-          <span>Analyse</span>
-        </button>
-        <button class="tab" data-view="more" role="tab" aria-selected="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
-          <span>Réglages</span>
-        </button>
-      </nav>
-
       <div class="topbar-actions">
         <button class="icon-btn" id="install-btn" title="Installer l'application" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.3-3.3 1.4 1.4L12 17.4l-4.7-5.7 1.4-1.4L12 13.6V3h0Z"/><path d="M5 19h14v2H5z"/></svg>
@@ -87,41 +68,87 @@
     <!-- ======================================================= accueil -->
     <section class="view" id="view-home">
 
-      <div class="hero-grid">
-        <article class="balance-card">
-          <div class="balance-top">
-            <span class="eyebrow">Solde total</span>
-            <button class="chip" id="period-chip" title="Changer la période">
-              <span id="period-chip-label">30 derniers jours</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5z"/></svg>
-            </button>
+      <!-- carte + espèces -->
+      <div class="hero-duo">
+        <article class="credit-card" id="credit-card" aria-label="Solde de mes comptes">
+          <div class="cc-shine" aria-hidden="true"></div>
+          <header class="cc-top">
+            <span class="cc-label">Solde total</span>
+            <span class="cc-brand" aria-hidden="true">
+              <i></i><i></i>
+            </span>
+          </header>
+
+          <div class="cc-amount" id="card-amount">0,00 €</div>
+          <div class="cc-delta" id="card-delta"></div>
+
+          <div class="cc-bottom">
+            <div class="cc-chip" aria-hidden="true">
+              <svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".65"/><path d="M12 1v24M22 1v24M1 9h32M1 17h32" stroke="currentColor" stroke-width="1.3" opacity=".5"/></svg>
+            </div>
+            <div class="cc-number" aria-hidden="true">•••• •••• •••• ••••</div>
+            <div class="cc-meta">
+              <span id="card-holder">MES COMPTES</span>
+              <span id="card-period">30 derniers jours</span>
+            </div>
           </div>
-          <div class="balance-amount" id="hero-amount">0,00 €</div>
-          <div class="balance-delta" id="hero-delta"></div>
-          <ul class="account-chips" id="account-chips"></ul>
         </article>
 
-        <article class="card chart-card">
-          <div class="chart-head">
-            <div>
-              <h2>Mon argent dans le temps</h2>
-              <p class="muted small" id="chart-sub">—</p>
-            </div>
-            <div class="seg" id="range-seg" role="group" aria-label="Période du graphique">
-              <button data-days="7">7 j</button>
-              <button data-days="30" class="is-active">30 j</button>
-              <button data-days="90">3 mois</button>
-              <button data-days="365">1 an</button>
-              <button data-days="0">Tout</button>
-            </div>
+        <article class="wallet-card" id="wallet-card" aria-label="Argent en espèces">
+          <span class="eyebrow">Espèces</span>
+          <div class="wallet-art">
+            <svg viewBox="0 0 200 148" aria-hidden="true">
+              <defs>
+                <linearGradient id="wal-body" x1="0" y1="0" x2=".3" y2="1">
+                  <stop offset="0" stop-color="#434c63"/>
+                  <stop offset="1" stop-color="#191d27"/>
+                </linearGradient>
+                <linearGradient id="wal-rim" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8b9dff"/>
+                  <stop offset="1" stop-color="#5eead4"/>
+                </linearGradient>
+              </defs>
+              <!-- corps du portefeuille -->
+              <rect x="16" y="46" width="168" height="84" rx="20"
+                    fill="url(#wal-body)" stroke="url(#wal-rim)" stroke-width="2.5"/>
+              <!-- rabat supérieur -->
+              <path d="M24 50V40c0-11 9-20 20-20h112c11 0 20 9 20 20v10"
+                    fill="none" stroke="url(#wal-rim)" stroke-width="2.5" opacity=".55"/>
+              <path d="M16 62h168" stroke="url(#wal-rim)" stroke-width="1.6" opacity=".28"/>
+              <!-- fermoir -->
+              <rect x="86" y="38" width="28" height="16" rx="8" fill="#0e1016"
+                    stroke="url(#wal-rim)" stroke-width="2.2"/>
+              <!-- reflet -->
+              <path d="M30 96h140" stroke="#fff" stroke-width="1.2" opacity=".1"/>
+            </svg>
+            <div class="wallet-amount" id="cash-amount">0,00 €</div>
           </div>
-          <div class="chart-wrap" id="chart-wrap">
-            <svg id="chart" role="img" aria-label="Évolution du solde"></svg>
-            <div class="chart-cursor" id="chart-cursor" aria-hidden="true"></div>
-            <div class="chart-tip" id="chart-tip" hidden></div>
-          </div>
+          <p class="wallet-sub" id="cash-sub">dans mon portefeuille</p>
         </article>
       </div>
+
+      <ul class="account-strip" id="account-chips"></ul>
+
+      <article class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h2>Mon argent dans le temps</h2>
+            <p class="muted small" id="chart-sub">—</p>
+          </div>
+          <div class="seg" id="range-seg" role="group" aria-label="Période du graphique">
+            <button data-days="7">7 j</button>
+            <button data-days="30" class="is-active">30 j</button>
+            <button data-days="90">3 mois</button>
+            <button data-days="365">1 an</button>
+            <button data-days="0">Tout</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" role="img" aria-label="Évolution du solde"></svg>
+          <div class="chart-cursor" id="chart-cursor" aria-hidden="true"></div>
+          <div class="chart-tip" id="chart-tip" hidden></div>
+        </div>
+      </article>
 
       <div class="kpi-row" id="kpi-row">
         <article class="kpi">
@@ -425,6 +452,27 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
   </button>
 
+
+  <!-- ------------------------------------------------- navigation en bas -->
+  <nav class="tabbar" id="tabs" role="tablist" aria-label="Navigation principale">
+    <button class="tab is-active" data-view="home" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button class="tab" data-view="ops" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3 1.4-1.4L21.8 8l-5.4 5.4L15 12l3-3H7V7Zm10 10H6l3 3-1.4 1.4L2.2 16 7.6 10.6 9 12l-3 3h11v2Z"/></svg>
+      <span>Opérations</span>
+    </button>
+    <button class="tab" data-view="plan" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2Z"/><path d="M13 2.05V11h8.95A10 10 0 0 0 13 2.05Z"/></svg>
+      <span>Analyse</span>
+    </button>
+    <button class="tab" data-view="more" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+      <span>Réglages</span>
+    </button>
+  </nav>
+
   <!-- ------------------------------------------------------------ toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -525,5 +573,5 @@
 </div>
 
 <script src="assets/app.js"></script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a638cf60ab51bccd',t:'MTc5NjE5ODU1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a638cf60ab51bccd',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
