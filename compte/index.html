@@ -384,6 +384,33 @@
         </article>
       </div>
 
+      <article class="card wrapped-card" id="wrapped-card">
+        <div class="wrapped-head">
+          <div>
+            <h2>🎁 Mon année <span id="wrapped-year">2026</span></h2>
+            <p class="muted small" id="wrapped-soon">Ton année financière en une image.</p>
+          </div>
+          <span class="wrapped-badge" id="wrapped-badge">bêta</span>
+        </div>
+
+        <div class="wrapped-open" id="wrapped-open">
+          <button class="btn btn-primary btn-block btn-tall wrapped-btn" id="wrapped-open-btn">
+            <span>Ouvrir mon Wrapped</span>
+            <span class="chrono" id="wrapped-chrono">—</span>
+          </button>
+          <p class="wrapped-deadline">
+            Disponible jusqu'au <b id="wrapped-end-date">1er janvier 2027 à 20h00</b>
+          </p>
+        </div>
+
+        <div class="wrapped-closed" id="wrapped-closed" hidden>
+          <p class="muted small">
+            Le Wrapped <span id="wrapped-year-off">2026</span> n'est plus disponible.
+            Rendez-vous fin 2027 pour le suivant !
+          </p>
+        </div>
+      </article>
+
       <div class="two-col">
         <article class="card">
           <div class="card-head"><h2>Données & sécurité</h2></div>
@@ -459,6 +486,22 @@
   </nav>
 
   <!-- ------------------------------------------------------------ toast -->
+  <div class="sheet-backdrop" id="wrapped-backdrop" hidden></div>
+  <aside class="sheet wrapped-sheet" id="wrapped-sheet" role="dialog" aria-modal="true"
+         aria-labelledby="wrapped-title" hidden>
+    <header class="sheet-head">
+      <h2 id="wrapped-title">Mon Wrapped <span id="wrapped-year-2">2026</span></h2>
+      <button class="icon-btn" id="wrapped-close" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </header>
+    <div class="sheet-body wrapped-body" id="wrapped-body"></div>
+    <div class="wrapped-actions">
+      <button class="btn btn-primary btn-block btn-tall" id="wrapped-download">⬇ Télécharger l'image (PNG)</button>
+      <button class="btn btn-block" id="wrapped-share" hidden>Partager…</button>
+    </div>
+  </aside>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- ----------------------------------------------------- feuille ajout -->

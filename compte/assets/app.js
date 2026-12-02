@@ -1968,6 +1968,7 @@ async function boot() {
 
   setView('home');
   renderChrome();
+  initWrapped();
 
   /* raccourci PWA : ./?action=add ouvre directement la saisie */
   const action = new URLSearchParams(location.search).get('action');
@@ -1980,3 +1981,417 @@ boot().catch((err) => {
   console.error(err);
   toast('Impossible de charger les données : ' + err.message, true);
 });
+
+/* ============================================================ 11. WRAPPED
+   Le Wrapped de fin d'année : bilan de l'année civile en une image.
+   Comme sur ScreenPulse et l'Astiquomètre, il n'est disponible que jusqu'au
+   1ᵉʳ janvier 20h00 — après, le bouton disparaît et le décompte s'arrête.
+   Tout est calculé en local, rien ne sort de l'appareil. */
+
+const WRAP_END = new Date(2027, 0, 1, 20, 0, 0);   // 1er janvier 2027, 20h00
+/** L'année célébrée est celle qui précède la fermeture : entre 00h et 20h le
+    1er janvier, on fête encore 2026 (et pas une année 2027 vide). */
+const wrapYear = () => WRAP_END.getFullYear() - 1;
+const wrapOpen = () => Date.now() < WRAP_END.getTime();
+
+/** « 12 j 04 h 33 min » — décompte lisible. */
+function wrapCountdown(msLeft) {
+  if (msLeft <= 0) return 'terminé';
+  const s = Math.floor(msLeft / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (d > 0) return `${d} j ${h} h ${String(m).padStart(2, '0')} min`;
+  if (h > 0) return `${h} h ${String(m).padStart(2, '0')} min ${String(sec).padStart(2, '0')} s`;
+  return `${m} min ${String(sec).padStart(2, '0')} s`;
+}
+
+/** Toutes les statistiques de l'année, calculées depuis les données locales. */
+function computeWrapped(year = wrapYear()) {
+  const from = `${year}-01-01`;
+  const to = `${year}-12-31`;
+  const list = TXS().filter((t) => t.date >= from && t.date <= to);
+  const cashIds = new Set(ACCS().filter((a) => a.kind === 'cash').map((a) => a.id));
+
+  let income = 0;
+  let expenses = 0;
+  let biggest = null;
+  let cashSpent = 0;
+  let cardSpent = 0;
+  const byMonth = Array.from({ length: 12 }, () => ({ income: 0, expenses: 0 }));
+  const byLabel = new Map();
+  const spendDays = new Set();
+
+  for (const t of list) {
+    if (t.type === 'transfer_in' || t.type === 'transfer_out') continue;
+    const mi = Number(t.date.slice(5, 7)) - 1;
+    if (t.type === 'in') {
+      income += t.amount;
+      byMonth[mi].income += t.amount;
+    } else {
+      expenses += t.amount;
+      byMonth[mi].expenses += t.amount;
+      spendDays.add(t.date);
+      const isCash = cashIds.has(t.account_id);
+      if (isCash) cashSpent += t.amount; else cardSpent += t.amount;
+      const name = (t.label || '').trim() || 'Sans libellé';
+      const key = labelKey(name);
+      const e = byLabel.get(key) || { name, total: 0, n: 0 };
+      e.total += t.amount;
+      e.n += 1;
+      byLabel.set(key, e);
+      if (!biggest || t.amount > biggest.amount) biggest = t;
+    }
+  }
+
+  const labels = [...byLabel.values()].sort((a, b) => b.total - a.total);
+  const bestMonth = byMonth.reduce((best, m, i) =>
+    (m.income - m.expenses) > (byMonth[best].income - byMonth[best].expenses) ? i : best, 0);
+  const worstMonthIdx = byMonth.reduce((w, m, i) => (m.expenses > byMonth[w].expenses ? i : w), 0);
+  const monthlyMax = Math.max(1, ...byMonth.map((m) => m.expenses));
+
+  return {
+    year,
+    count: list.filter((t) => t.type === 'in' || t.type === 'out').length,
+    income: Math.round(income * 100) / 100,
+    expenses: Math.round(expenses * 100) / 100,
+    net: Math.round((income - expenses) * 100) / 100,
+    savingsRate: income > 0 ? Math.round(((income - expenses) / income) * 100) : 0,
+    cashSpent: Math.round(cashSpent * 100) / 100,
+    cardSpent: Math.round(cardSpent * 100) / 100,
+    labels,
+    top: labels.slice(0, 5),
+    byMonth,
+    monthlyMax,
+    spendDays: spendDays.size,
+    bestMonth,
+    worstMonthIdx,
+    worstMonth: byMonth[worstMonthIdx].expenses,
+    biggest,
+    balance: totalBalance(),
+    accounts: ACCS().length,
+  };
+}
+
+const MOIS_COURT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+/** Remplit le panneau du Wrapped avec les vrais chiffres. */
+function renderWrapped() {
+  const w = computeWrapped();
+  const body = $('#wrapped-body');
+  if (!body) return;
+
+  const money0 = (v) => money(Math.abs(v) < 0.005 ? 0 : v);
+  const bestMonthName = `${MOIS_COURT[w.bestMonth]} ${w.year}`;
+  const worstName = `${MOIS_COURT[w.worstMonthIdx]} ${w.year}`;
+
+  const cards = [
+    ['📥', 'Entrées', money0(w.income), `${w.count} opération${w.count > 1 ? 's' : ''} en ${w.year}`],
+    ['📤', 'Dépenses', money0(w.expenses), `soit ${money0(w.expenses / 12)} par mois`],
+    ['🪙', 'Mis de côté', money0(w.net), w.savingsRate >= 0
+      ? `${w.savingsRate} % de tes entrées` : 'tu as puisé dans ton épargne'],
+    ['💶', 'Payé en espèces', money0(w.cashSpent), w.expenses > 0
+      ? `${Math.round((w.cashSpent / w.expenses) * 100)} % de tes dépenses` : '—'],
+    ['💳', 'Payé par carte', money0(w.cardSpent), w.expenses > 0
+      ? `${Math.round((w.cardSpent / w.expenses) * 100)} % de tes dépenses` : '—'],
+    ['📅', 'Jours avec dépense', String(w.spendDays), 'sur 365 jours'],
+    ['🏆', 'Meilleur mois', bestMonthName, `+${money0(w.byMonth[w.bestMonth].income - w.byMonth[w.bestMonth].expenses)} net`],
+    ['🔥', 'Mois le plus cher', worstName, money0(w.worstMonth) + ' de dépenses'],
+  ];
+
+  const biggestTxt = w.biggest
+    ? `${money0(w.biggest.amount)}`
+    : '—';
+  const biggestSub = w.biggest
+    ? `${(w.biggest.label || 'Sans libellé')} · ${fmtDate(w.biggest.date)}`
+    : 'aucune dépense cette année';
+
+  body.innerHTML = `
+    <div class="wrap-hero">
+      <div class="wrap-over">Compte · Wrapped</div>
+      <div class="wrap-big">${money0(w.expenses)}</div>
+      <div class="wrap-cap">dépensés en ${w.year}</div>
+      <div class="wrap-line">${w.count} opérations · ${w.accounts} compte${w.accounts > 1 ? 's' : ''}</div>
+    </div>
+
+    <h3 class="wrap-title">📊 Ton année mois par mois</h3>
+    <div class="wrap-months">
+      ${w.byMonth.map((m, i) => `
+        <div class="wrap-month${m.expenses === w.monthlyMax && m.expenses > 0 ? ' is-best' : ''}"
+             title="${MOIS_COURT[i]} : ${money0(m.expenses)} de dépenses">
+          <div class="wrap-bar" style="height:${Math.max(4, Math.round((m.expenses / w.monthlyMax) * 100))}%"></div>
+          <span>${MOIS_COURT[i].slice(0, 1)}</span>
+        </div>`).join('')}
+    </div>
+
+    <h3 class="wrap-title">✨ Tes chiffres clés</h3>
+    <div class="wrap-grid">
+      ${cards.map(([ic, k, v, sub]) => `
+        <div class="wrap-card">
+          <span class="wrap-k">${ic} ${esc(k)}</span>
+          <strong class="wrap-v">${esc(v)}</strong>
+          <span class="wrap-s">${esc(sub)}</span>
+        </div>`).join('')}
+    </div>
+
+    <h3 class="wrap-title">🏷️ Tes 5 plus gros postes</h3>
+    <ul class="wrap-top">
+      ${w.top.length ? w.top.map((l, i) => `
+        <li>
+          <span class="wrap-rank">${i + 1}</span>
+          <span class="wrap-dot" style="background:${labelColor(l.name)}"></span>
+          <span class="wrap-name">${esc(l.name)}</span>
+          <b>${money0(l.total)}</b>
+          <span class="wrap-pct">${Math.round((l.total / w.expenses) * 100)} %</span>
+        </li>`).join('')
+        : '<li class="muted small">Aucune dépense enregistrée cette année.</li>'}
+    </ul>
+
+    <h3 class="wrap-title">💥 Le plus gros coup</h3>
+    <div class="wrap-biggest">
+      <strong>${esc(biggestTxt)}</strong>
+      <span>${esc(biggestSub)}</span>
+    </div>
+
+    <p class="wrap-foot">Généré le ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} · tes données ne quittent pas ton appareil.</p>
+  `;
+}
+
+/* ------------------------------------------------- export PNG (canvas) */
+
+function drawWrappedImage(w) {
+  const W = 1080;
+  const H = 1620;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d');
+  const money0 = (v) => money(Math.abs(v) < 0.005 ? 0 : v);
+  const pad = 78;
+
+  /* fond : même dégradé que la carte de l'app */
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#4f57cf');
+  bg.addColorStop(0.5, '#6f56d8');
+  bg.addColorStop(1, '#20b3a6');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+
+  /* décor : cercles translucides + halo */
+  g.fillStyle = 'rgba(255,255,255,0.08)';
+  g.beginPath(); g.arc(W * 0.9, H * 0.05, 300, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(W * 0.06, H * 0.92, 240, 0, Math.PI * 2); g.fill();
+  const halo = g.createRadialGradient(W * 0.8, H * 0.15, 20, W * 0.8, H * 0.15, 420);
+  halo.addColorStop(0, 'rgba(255,255,255,0.22)');
+  halo.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = halo;
+  g.fillRect(0, 0, W, H * 0.6);
+
+  g.textBaseline = 'alphabetic';
+
+  /* en-tête */
+  g.fillStyle = 'rgba(255,255,255,0.78)';
+  g.font = '600 34px system-ui, -apple-system, Segoe UI, sans-serif';
+  g.fillText('COMPTE · WRAPPED', pad, 132);
+
+  /* chiffre héros */
+  g.fillStyle = '#ffffff';
+  g.font = '800 130px system-ui, -apple-system, Segoe UI, sans-serif';
+  const mainTxt = money0(w.expenses);
+  g.fillText(mainTxt, pad, 268);
+
+  g.font = '600 46px system-ui, -apple-system, Segoe UI, sans-serif';
+  g.fillStyle = 'rgba(255,255,255,0.92)';
+  g.fillText(`dépensés en ${w.year}`, pad, 330);
+
+  g.font = '500 30px system-ui, -apple-system, Segoe UI, sans-serif';
+  g.fillStyle = 'rgba(255,255,255,0.72)';
+  g.fillText(`${w.count} opérations · ${w.accounts} compte${w.accounts > 1 ? 's' : ''}`, pad, 382);
+
+  /* 4 grands chiffres en deux colonnes */
+  const pills = [
+    ['ENTRÉES', money0(w.income)],
+    ['MIS DE CÔTÉ', money0(w.net)],
+    ['EN ESPÈCES', money0(w.cashSpent)],
+    ['PAR CARTE', money0(w.cardSpent)],
+  ];
+  const colW = (W - pad * 2 - 26) / 2;
+  pills.forEach(([k, v], i) => {
+    const x = pad + (i % 2) * (colW + 26);
+    const y = 440 + Math.floor(i / 2) * 148;
+    g.fillStyle = 'rgba(255,255,255,0.14)';
+    roundRect(g, x, y, colW, 126, 26);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.72)';
+    g.font = '600 24px system-ui, -apple-system, Segoe UI, sans-serif';
+    g.fillText(k, x + 26, y + 44);
+    g.fillStyle = '#ffffff';
+    g.font = '700 46px system-ui, -apple-system, Segoe UI, sans-serif';
+    g.fillText(v, x + 26, y + 98);
+  });
+
+  /* mois par mois */
+  g.fillStyle = 'rgba(255,255,255,0.85)';
+  g.font = '600 32px system-ui, -apple-system, Segoe UI, sans-serif';
+  g.fillText('Mois par mois', pad, 790);
+
+  const chartTop = 820;
+  const chartH = 240;
+  const barW = (W - pad * 2) / 12;
+  /* les 12 mois restent visibles même à zéro, sinon le graphique paraît vide */
+  const peak = Math.max(1, ...w.byMonth.map((m) => m.expenses));
+  w.byMonth.forEach((m, i) => {
+    const hRatio = m.expenses / peak;
+    const bh = m.expenses > 0 ? Math.max(18, hRatio * chartH) : 8;
+    const x = pad + i * barW + barW * 0.22;
+    const bw = barW * 0.56;
+    g.fillStyle = m.expenses > 0
+      ? 'rgba(255,255,255,' + (0.42 + hRatio * 0.5) + ')'
+      : 'rgba(255,255,255,0.22)';
+    roundRect(g, x, chartTop + chartH - bh, bw, bh, 8);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.72)';
+    g.font = '600 24px system-ui, -apple-system, Segoe UI, sans-serif';
+    g.textAlign = 'center';
+    g.fillText(MOIS_COURT[i].slice(0, 1).toUpperCase(), x + bw / 2, chartTop + chartH + 36);
+    g.textAlign = 'left';
+  });
+
+  /* top 5 des postes */
+  g.fillStyle = 'rgba(255,255,255,0.85)';
+  g.font = '600 32px system-ui, -apple-system, Segoe UI, sans-serif';
+  g.fillText('Tes 5 plus gros postes', pad, 1160);
+
+  const rows = w.top.slice(0, 5);
+  rows.forEach((l, i) => {
+    const y = 1210 + i * 62;
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.font = '600 32px system-ui, -apple-system, Segoe UI, sans-serif';
+    const name = l.name.length > 22 ? l.name.slice(0, 21) + '…' : l.name;
+    g.fillText(`${i + 1}. ${name}`, pad, y);
+    g.textAlign = 'right';
+    g.fillStyle = '#ffffff';
+    g.fillText(money0(l.total), W - pad, y);
+    g.textAlign = 'left';
+  });
+
+  /* pied */
+  g.fillStyle = 'rgba(255,255,255,0.6)';
+  g.font = '500 26px system-ui, -apple-system, Segoe UI, sans-serif';
+  g.fillText(`Meilleur mois : ${MOIS_COURT[w.bestMonth]} ${w.year}`, pad, H - 78);
+  g.textAlign = 'right';
+  g.fillText('batmanmiyuki.github.io/compte', W - pad, H - 78);
+  g.textAlign = 'left';
+
+  return cv;
+}
+
+function roundRect(g, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + rr, y);
+  g.arcTo(x + w, y, x + w, y + h, rr);
+  g.arcTo(x + w, y + h, x, y + h, rr);
+  g.arcTo(x, y + h, x, y, rr);
+  g.arcTo(x, y, x + w, y, rr);
+  g.closePath();
+}
+
+function downloadWrapped() {
+  const w = computeWrapped();
+  const cv = drawWrappedImage(w);
+  cv.toBlob((blob) => {
+    if (!blob) { toast('Export impossible sur cet appareil.', true); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `compte-wrapped-${w.year}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('Image téléchargée ✓');
+  }, 'image/png');
+}
+
+/** Partage natif si le navigateur le propose (téléphone). */
+async function shareWrapped() {
+  const w = computeWrapped();
+  const cv = drawWrappedImage(w);
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], `compte-wrapped-${w.year}.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: `Mon Wrapped ${w.year}`,
+        text: `Mon année financière ${w.year} — ${money(computeWrapped().expenses)} de dépenses.`,
+      });
+    } catch { /* annulé par l'utilisateur */ }
+  }
+}
+
+/* ---------------------------------------------------- état du bouton */
+
+function refreshWrappedButton() {
+  const year = wrapYear();
+  const open = wrapOpen();
+  const chrono = $('#wrapped-chrono');
+  const yr = $('#wrapped-year');
+  const yr2 = $('#wrapped-year-2');
+  const yrOff = $('#wrapped-year-off');
+  const endDate = $('#wrapped-end-date');
+
+  [yr, yr2, yrOff].forEach((el) => { if (el) el.textContent = String(year); });
+  if (endDate) {
+    endDate.textContent = WRAP_END.toLocaleDateString('fr-FR', {
+      day: 'numeric', month: 'long', year: 'numeric',
+    }) + ' à 20h00';
+  }
+
+  $('#wrapped-open').hidden = !open;
+  $('#wrapped-closed').hidden = open;
+  $('#wrapped-badge').hidden = !open;
+
+  if (open && chrono) chrono.textContent = wrapCountdown(WRAP_END.getTime() - Date.now());
+  if (!open) closeWrapped();
+}
+
+function openWrapped() {
+  if (!wrapOpen()) { toast('Le Wrapped est terminé.', true); return; }
+  renderWrapped();
+  const backdrop = $('#wrapped-backdrop');
+  const sheet = $('#wrapped-sheet');
+  backdrop.hidden = false;
+  sheet.hidden = false;
+  document.body.classList.add('sheet-open');
+  document.body.style.overflow = 'hidden';
+  const share = $('#wrapped-share');
+  if (share) share.hidden = !navigator.canShare;
+}
+
+function closeWrapped() {
+  const backdrop = $('#wrapped-backdrop');
+  const sheet = $('#wrapped-sheet');
+  if (!sheet || sheet.hidden) return;
+  sheet.hidden = true;
+  backdrop.hidden = true;
+  document.body.classList.remove('sheet-open');
+  document.body.style.overflow = '';
+}
+
+function initWrapped() {
+  refreshWrappedButton();
+  setInterval(refreshWrappedButton, 1000);
+
+  $('#wrapped-open-btn')?.addEventListener('click', openWrapped);
+  $('#wrapped-close')?.addEventListener('click', closeWrapped);
+  $('#wrapped-backdrop')?.addEventListener('click', closeWrapped);
+  $('#wrapped-download')?.addEventListener('click', downloadWrapped);
+  $('#wrapped-share')?.addEventListener('click', shareWrapped);
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') closeWrapped();
+  });
+}
