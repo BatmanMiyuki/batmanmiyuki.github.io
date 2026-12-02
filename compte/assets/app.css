@@ -1264,3 +1264,14 @@ body.is-private .balance-delta {
 @media (min-width: 480px) {
   .wrap-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* bascule Solde / Flux */
+#chart-mode-seg { margin-left: auto; }
+.chart-legend .lg-bar { width: 10px; height: 10px; border-radius: 3px; }
+.chart-legend .lg-bar.is-in { background: #5eead4; }
+.chart-legend .lg-bar.is-out { background: #f87171; }
+.chart-tip .tip-in { color: #5eead4; font-variant-numeric: tabular-nums; }
+.chart-tip .tip-out { color: #f87171; font-variant-numeric: tabular-nums; }
+@media (max-width: 620px) {
+  #chart-mode-seg button { padding: 6px 10px; font-size: .74rem; }
+}

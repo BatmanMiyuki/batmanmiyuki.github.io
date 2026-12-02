@@ -67,6 +67,7 @@ installés téléchargeront la nouvelle version au lancement suivant.
 
 ### Réglages
 - Plusieurs **comptes** (courant / épargne / espèces) avec leur solde réel
+- **Graphique à deux lectures** : *Solde* (le cumul, qui peut rester plat quand les mouvements s'annulent) et *Flux* (les entrées et dépenses de chaque jour / semaine / mois — c'est là qu'on voit toute l'activité).
 - **Robustesse des données** : un montant stocké en texte (`"120,50"`, `"1 234,56 €"`) ou une date au format `05/03/2026` sont convertis automatiquement — ils n'étaient avant ramenés à 0 € et disparaissaient des totaux et du graphique. Les opérations vraiment illisibles sont signalées dans Réglages avec un bouton **Réparer**.
 - **Wrapped de fin d'année** (Réglages) : bilan de l'année en une image PNG 1080×1620 — entrées, dépenses, espèces vs carte, mois par mois, top 5 des libellés, plus gros poste. Compte à rebours en direct, bouton disponible jusqu'au **1er janvier 2027 à 20h00** (il disparaît ensuite tout seul), tout calculé en local.
 - **Pas de catégories imposées** : le libellé de chaque opération *est* la catégorie, et les libellés déjà utilisés sont proposés en un tap
