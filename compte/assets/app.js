@@ -281,6 +281,52 @@ function normalizeType(type) {
   return ['in', 'out', 'transfer_in', 'transfer_out'].includes(v) ? v : 'out';
 }
 
+/**
+ * Convertit un montant stocké en nombre, quel que soit son format d'origine.
+ * Les anciennes sauvegardes (ou un import JSON édité à la main) peuvent
+ * contenir "120,50", "1 234,56 €", "1.234,56" ou "12.5" : on les accepte tous
+ * au lieu de les ramener silencieusement à 0 — c'est ce qui faisait disparaître
+ * des opérations du graphique et des totaux.
+ */
+function toAmountNumber(raw) {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
+  if (raw == null) return 0;
+  let t = String(raw).trim().replace(/[^\d,.-]/g, '');
+  if (!t) return 0;
+
+  /* format français : 1.234,56 → on retire les points, la virgule devient décimale */
+  if (t.includes(',')) {
+    const neg = t.trim().startsWith('-');
+    t = t.replace(/-/g, '').replace(/\./g, '').replace(',', '.');
+    return (neg ? -1 : 1) * (Number.parseFloat(t) || 0);
+  }
+
+  /* format anglo-saxon : 1,234.56 est déjà couvert (virgule = milliers retirée) */
+  t = t.replace(/,/g, '');
+  const n = Number.parseFloat(t);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Ramène une date au format ISO `AAAA-MM-JJ`. Accepte aussi `05/03/2026`,
+ * `5/3/2026` et `2026/03/05` — formats qu'on trouve dans les vieux imports.
+ * Renvoie une chaîne vide si vraiment illisible.
+ */
+function toIsoDate(raw) {
+  const v = String(raw ?? '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  let m = v.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);          // 05/03/2026
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  m = v.match(/^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})$/);              // 2026/03/05
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  return '';
+}
+
+/** Une opération est-elle inutilisable (montant nul ou date illisible) ? */
+function isBrokenTx(t) {
+  return !(t.amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(t.date || ''));
+}
+
 /* --------------------------------------------------------- état mémoire */
 
 /* Couleurs assignées aux libellés, dans l'ordre d'apparition. */
@@ -359,9 +405,11 @@ function txInRange(fromIso, toIso) {
 
 function periodRange(days) {
   const to = today();
+  /* une date illisible ne doit pas tirer toute la période vers l'arrière */
+  const dates = TXS().map((t) => String(t.date || '')).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
   if (!days) {
-    const first = TXS().reduce((min, t) => (t.date < min ? t.date : min), to);
-    return { from: first, to };
+    const first = dates.length ? dates.reduce((min, d) => (d < min ? d : min), to) : to;
+    return { from: first < to ? first : to, to };
   }
   return { from: addDays(to, -days + 1), to };
 }
@@ -543,6 +591,7 @@ function renderAll() {
   renderHome();                 // les chiffres d'accueil restent toujours à jour
   if (app.ui.view !== 'home') VIEWS[app.ui.view].render();
   renderChrome();
+  renderRepairNote();
 }
 
 function applyTheme() {
@@ -944,6 +993,7 @@ function renderBudgets() {
 function renderMore() {
   renderAccountList();
   renderTransferSelects();
+  renderRepairNote();
   const pinState = $('#pin-state');
   pinState.textContent = app.meta.pin ? 'Code actif : demandé à chaque ouverture.' : 'Aucun code défini.';
   $('#pin-btn').textContent = app.meta.pin ? 'Modifier' : 'Définir';
@@ -1271,7 +1321,8 @@ async function initData() {
   app.transactions = (await dbGetAll('transactions')).map((t) => ({
     ...t,
     type: normalizeType(t.type),
-    amount: Number(t.amount) || 0,
+    amount: toAmountNumber(t.amount),
+    date: toIsoDate(t.date),
   }));
   app.meta.lastAccount = app.meta.lastAccount || app.accounts[0].id;
   app.ready = true;
@@ -1283,7 +1334,7 @@ async function addTransaction({ type, amount, label, date, account_id }) {
   const record = {
     id: uid(),
     type,
-    amount: Math.round(amount * 100) / 100,
+    amount: Math.round(toAmountNumber(amount) * 100) / 100,
     label: (label || '').trim().replace(/\s+/g, ' ').slice(0, 80),
     date,
     account_id,
@@ -1297,7 +1348,7 @@ async function addTransaction({ type, amount, label, date, account_id }) {
 async function addTransfer({ from, to, amount, date, label }) {
   if (from === to) throw new Error('Choisis deux comptes différents.');
   const base = {
-    amount: Math.round(amount * 100) / 100,
+    amount: Math.round(toAmountNumber(amount) * 100) / 100,
     label: (label || 'Virement').trim().slice(0, 80),
     date,
     created_at: Date.now(),
@@ -1547,6 +1598,51 @@ async function submitTransfer(ev) {
 }
 
 
+/** --------------------------------------------------- réparation
+   Des opérations dont le montant vaut 0 (ou dont la date est illisible)
+   n'apparaissent nulle part : ni totaux, ni graphique. On les signale au lieu
+   de les laisser invisibles, et on peut les corriger d'un coup. */
+
+function brokenTransactions() {
+  return TXS().filter((t) => isBrokenTx(t));
+}
+
+function renderRepairNote() {
+  const note = $('#repair-note');
+  const btn = $('#repair-btn');
+  if (!note || !btn) return;
+  const n = brokenTransactions().length;
+  note.hidden = n === 0;
+  btn.hidden = n === 0;
+  if (n > 0) {
+    note.textContent = `${n} opération${n > 1 ? 's' : ''} sans montant ou sans date lisible `
+      + `n'apparaisse${n > 1 ? 'nt' : ''} pas dans les totaux ni le graphique. `
+      + '« Réparer » les remet à 1 € et à la date du jour pour les faire réapparaître.';
+  }
+}
+
+/** Remet les opérations illisibles dans le circuit (jamais à 0). */
+async function repairBrokenTransactions() {
+  const broken = brokenTransactions();
+  if (!broken.length) return;
+  const ok = confirm(
+    `${broken.length} opération(s) ont un montant ou une date illisible.\n\n`
+    + 'Les remettre à 1 € (et à la date du jour) pour les faire réapparaître, '
+    + 'puis corriger les montants dans Opérations ?'
+  );
+  if (!ok) return;
+
+  for (const t of broken) {
+    const fixed = { ...t, amount: t.amount > 0 ? t.amount : 1 };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fixed.date))) fixed.date = today();
+    await dbPut('transactions', fixed);
+    const i = app.transactions.findIndex((x) => x.id === t.id);
+    if (i >= 0) app.transactions[i] = fixed;
+  }
+  toast(`${broken.length} opération(s) réparée(s) ✓`);
+  renderAll();
+}
+
 /* --------------------------------------------------------- budgets */
 
 function budgetKeyFromInput(value) {
@@ -1598,7 +1694,12 @@ async function importData(file) {
     await dbBulkPut('transactions', data.transactions);
 
     app.accounts = await dbGetAll('accounts');
-    app.transactions = await dbGetAll('transactions');
+    app.transactions = (await dbGetAll('transactions')).map((t) => ({
+      ...t,
+      type: normalizeType(t.type),
+      amount: toAmountNumber(t.amount),
+      date: toIsoDate(t.date),
+    }));
     app.meta.lastAccount = app.accounts[0]?.id ?? null;
     await saveMeta();
     toast('Sauvegarde restaurée ✓');
@@ -2386,6 +2487,7 @@ function initWrapped() {
   refreshWrappedButton();
   setInterval(refreshWrappedButton, 1000);
 
+  $('#repair-btn')?.addEventListener('click', repairBrokenTransactions);
   $('#wrapped-open-btn')?.addEventListener('click', openWrapped);
   $('#wrapped-close')?.addEventListener('click', closeWrapped);
   $('#wrapped-backdrop')?.addEventListener('click', closeWrapped);
