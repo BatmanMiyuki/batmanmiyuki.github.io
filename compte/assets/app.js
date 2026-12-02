@@ -362,7 +362,6 @@ const app = {
   ui: {
     view: 'home',
     days: 30,
-    chartMode: 'balance',
     txType: 'out',
     sheetType: 'out',
     filter: 'all',
@@ -500,42 +499,21 @@ function periodStats(fromIso, toIso) {
   };
 }
 
-/** Entrées / dépenses jour par jour (ou par semaine si la période est longue). */
-function flowSeries(fromIso, toIso) {
-  const days = daysBetween(fromIso, toIso) + 1;
-  const bucketDays = days <= 100 ? 1 : days <= 400 ? 7 : 30;
-  const buckets = [];
-  const index = new Map();
-
-  let cursor = fromIso;
-  let guard = 0;
-  while (cursor <= toIso && guard++ < 4000) {
-    const entry = { date: cursor, income: 0, expenses: 0, from: cursor, to: cursor };
-    buckets.push(entry);
-    index.set(cursor, entry);
-    for (let i = 0; i < bucketDays; i++) {
-      const d = addDays(cursor, i);
-      index.set(d, entry);
-      entry.to = d;
-    }
-    cursor = addDays(cursor, bucketDays);
-  }
-
+/** Entrées / dépenses de chaque jour de la série (même grille que la courbe). */
+function flowByDay(fromIso, toIso) {
+  const map = new Map();
   for (const t of TXS()) {
     if (t.date < fromIso || t.date > toIso) continue;
     if (t.type === 'transfer_in' || t.type === 'transfer_out') continue;
-    const bucket = index.get(t.date);
-    if (!bucket) continue;
-    if (t.type === 'in') bucket.income += t.amount;
-    else bucket.expenses += t.amount;
+    const e = map.get(t.date) || { date: t.date, income: 0, expenses: 0 };
+    if (t.type === 'in') e.income += t.amount;
+    else e.expenses += t.amount;
+    map.set(t.date, e);
   }
-
-  return buckets.map((b) => ({
-    ...b,
-    income: Math.round(b.income * 100) / 100,
-    expenses: Math.round(b.expenses * 100) / 100,
-  }));
+  return map;
 }
+
+/** Entrées / dépenses jour par jour (ou par semaine si la période est longue). */
 
 /** Entrées / dépenses des 6 derniers mois. */
 function monthlyTotals() {
@@ -717,9 +695,7 @@ function renderHome() {
     </li>`).join('');
 
   /* ---- graphique + KPI ---- */
-  if (app.ui.chartMode !== 'spend') {
-    $('#chart-sub').textContent = `du ${fmtDate(from)} au ${fmtDate(to)}`;
-  }
+  $('#chart-sub').textContent = `du ${fmtDate(from)} au ${fmtDate(to)}`;
 
   $('#kpi-in').textContent = app.meta.private ? hiddenMoney : money(stats.income);
   $('#kpi-out').textContent = app.meta.private ? hiddenMoney : money(stats.expenses);
@@ -729,22 +705,10 @@ function renderHome() {
   $('#kpi-perday').textContent = app.meta.private ? hiddenMoney : money(perDay);
   $('#kpi-perday').classList.toggle('pos', perDay > 0);
 
-  const flow = app.ui.chartMode === 'spend';
-  const legend = $('#chart-legend');
-  const flowLegend = $('#flow-legend');
-  if (legend) legend.hidden = flow || !series.some((pt) => pt.cash !== 0);
-  if (flowLegend) flowLegend.hidden = !flow;
-  $$('#chart-mode-seg button').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === app.ui.chartMode));
-
-  if (flow) {
-    const data = flowSeries(from, to);
-    const label = data.length && daysBetween(data[0].from, data[0].to) > 1
-      ? (daysBetween(from, to) > 300 ? 'par mois' : 'par semaine') : 'par jour';
-    $('#chart-sub').textContent = `${label} · du ${fmtDate(from)} au ${fmtDate(to)}`;
-    drawFlowChart(data);
-  } else {
-    drawLineChart(series);
-  }
+  /* une seule vue : la courbe du solde + les opérations du jour en barres */
+  const cashLegend = $('#lg-cash');
+  if (cashLegend) cashLegend.hidden = !series.some((pt) => pt.cash !== 0);
+  drawLineChart(series, flowByDay(from, to));
   renderRecent();
   renderBreakdown($('#breakdown'), stats.byLabel, stats.expenses, 5);
   $('#breakdown-sub').textContent = `du ${fmtDate(from)} au ${fmtDate(to)}`;
@@ -1088,113 +1052,8 @@ function niceStep(range, target) {
   return mult * mag;
 }
 
-function drawFlowChart(data) {
-  const svg = $('#chart');
-  const wrap = $('#chart-wrap');
-  const cursor = $('#chart-cursor');
-  const tip = $('#chart-tip');
-  if (!svg || !wrap) return;
 
-  const W = Math.max(260, Math.round(wrap.clientWidth || 640));
-  const H = Math.max(200, Math.round(wrap.clientHeight || 240));
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = '';
-  tip.hidden = true;
-  cursor.classList.remove('is-visible');
-
-  const maxVal = Math.max(1, ...data.map((d) => Math.max(d.income, d.expenses)));
-  const narrow = W < 520;
-  const pad = { t: 14, r: narrow ? 52 : 68, b: 26, l: 4 };
-  const iw = W - pad.l - pad.r;
-  const ih = H - pad.t - pad.b;
-
-  const stepV = niceStep(maxVal, narrow ? 3 : 4);
-  const top = Math.ceil(maxVal / stepV) * stepV;
-
-  /* grille + axe Y */
-  for (let v = 0; v <= top + 0.001; v += stepV) {
-    const yy = pad.t + ih - (v / top) * ih;
-    svg.appendChild(el('line', {
-      x1: pad.l, x2: pad.l + iw, y1: yy, y2: yy,
-      stroke: 'var(--line)', 'stroke-width': 1, 'stroke-dasharray': v === 0 ? '0' : '3 5',
-    }));
-    const t = el('text', {
-      x: W - pad.r + 8, y: yy + 4, fill: 'var(--text-faint)',
-      'font-size': narrow ? 10 : 11, 'font-family': 'inherit',
-    });
-    t.textContent = eur0.format(v);
-    svg.appendChild(t);
-  }
-
-  /* axe X */
-  const ticks = Math.min(narrow ? 3 : 6, data.length);
-  for (let i = 0; i < ticks; i++) {
-    const idx = Math.round((i / Math.max(1, ticks - 1)) * (data.length - 1));
-    const t = el('text', {
-      x: pad.l + (idx / Math.max(1, data.length - 1)) * iw, y: H - 8,
-      fill: 'var(--text-faint)', 'font-size': narrow ? 10 : 11, 'font-family': 'inherit',
-      'text-anchor': i === 0 ? 'start' : i === ticks - 1 ? 'end' : 'middle',
-    });
-    t.textContent = fmtDate(data[idx].date).slice(0, 5);
-    svg.appendChild(t);
-  }
-
-  const slot = iw / Math.max(1, data.length);
-  /* barres groupées au centre de leur intervalle, jamais collées à la suivante */
-  const barW = Math.max(1.5, Math.min(11, slot * 0.34));
-
-  data.forEach((d, i) => {
-    const cx = pad.l + slot * (i + 0.5) + (data.length <= 20 ? 0 : 0);
-    const hIn = (d.income / top) * ih;
-    const hOut = (d.expenses / top) * ih;
-    if (hIn > 0.4) {
-      svg.appendChild(el('rect', {
-        x: cx - barW - 0.8, y: pad.t + ih - hIn, width: barW, height: Math.max(1, hIn),
-        rx: Math.min(2.5, barW / 2), fill: '#5eead4', opacity: .92,
-      }));
-    }
-    if (hOut > 0.4) {
-      svg.appendChild(el('rect', {
-        x: cx + 0.8, y: pad.t + ih - hOut, width: barW, height: Math.max(1, hOut),
-        rx: Math.min(2.5, barW / 2), fill: '#f87171', opacity: .92,
-      }));
-    }
-  });
-
-  /* interaction */
-  const hit = el('rect', { x: pad.l, y: pad.t, width: iw, height: ih, fill: 'transparent' });
-  svg.appendChild(hit);
-
-  const showAt = (clientX) => {
-    const rect = svg.getBoundingClientRect();
-    const wrapRect = wrap.getBoundingClientRect();
-    const px = ((clientX - rect.left) / rect.width) * W;
-    const idx = Math.min(data.length - 1, Math.max(0, Math.floor((px - pad.l) / slot)));
-    const d = data[idx];
-    const pxX = ((pad.l + slot * (idx + 0.5)) / W) * rect.width;
-
-    cursor.style.left = `${pxX}px`;
-    cursor.style.top = `${rect.top - wrapRect.top}px`;
-    cursor.style.height = `${rect.height}px`;
-    cursor.classList.add('is-visible');
-
-    const span = d.from === d.to ? fmtDate(d.date) : `${fmtDate(d.from)} → ${fmtDate(d.to)}`;
-    const net = d.income - d.expenses;
-    tip.hidden = false;
-    tip.innerHTML = `${span}<br><span class="tip-in">+${money(d.income)}</span> entrées`
-      + `<br><span class="tip-out">−${money(d.expenses)}</span> dépenses`
-      + `<br><b>${net >= 0 ? '+' : '−'}${money(Math.abs(net))}</b> net`;
-    tip.style.left = `${Math.min(wrapRect.width - 60, Math.max(60, pxX))}px`;
-    tip.style.top = `${Math.max(30, (rect.top - wrapRect.top) + 40)}px`;
-  };
-  hit.addEventListener('mousemove', (ev) => showAt(ev.clientX));
-  hit.addEventListener('mouseleave', () => { cursor.classList.remove('is-visible'); tip.hidden = true; });
-  hit.addEventListener('touchstart', (ev) => showAt(ev.touches[0].clientX), { passive: true });
-  hit.addEventListener('touchmove', (ev) => showAt(ev.touches[0].clientX), { passive: true });
-  hit.addEventListener('touchend', () => { cursor.classList.remove('is-visible'); tip.hidden = true; });
-}
-
-function drawLineChart(series) {
+function drawLineChart(series, dailyFlows) {
   const svg = $('#chart');
   const wrap = $('#chart-wrap');
   const cursor = $('#chart-cursor');
@@ -1239,7 +1098,13 @@ function drawLineChart(series) {
     return;
   }
   const iw = W - pad.l - pad.r;
-  const ih = H - pad.t - pad.b;
+  const ihTotal = H - pad.t - pad.b;
+  /* la bande du bas est réservée aux opérations du jour, avec sa propre échelle :
+     une entrée de 267 € ne doit ni écraser la courbe, ni sortir du cadre */
+  const hasFlows = Boolean(dailyFlows && dailyFlows.size);
+  const bandH = hasFlows ? Math.round(ihTotal * 0.3) : 0;
+  const gapBand = hasFlows ? 16 : 0;          /* sépare la courbe de la bande */
+  const ih = ihTotal - bandH - gapBand;
 
   const hasCash = series.some((p) => p.cash !== 0);
   const values = series.map((p) => p.balance);
@@ -1291,6 +1156,52 @@ function drawLineChart(series) {
     });
     t.textContent = fmtDate(series[idx].date).slice(0, 5);
     svg.appendChild(t);
+  }
+
+  /* ---- opérations : barres dans leur bande, visibles même quand le solde ne bouge pas ----
+     Sur une longue période, des barres quotidiennes seraient invisibles : on les
+     regroupe par semaine puis par mois, pour que toute l'année reste lisible. */
+
+  if (hasFlows) {
+    const n = series.length;
+    const bucketSize = n <= 130 ? 1 : n <= 420 ? 7 : 30;
+    const buckets = [];
+
+    series.forEach((pt, i) => {
+      const f = dailyFlows.get(pt.date);
+      if (!f || (f.income <= 0 && f.expenses <= 0)) return;
+      const b = Math.floor(i / bucketSize);
+      const e = buckets[b] || (buckets[b] = { i0: b * bucketSize, i1: b * bucketSize, income: 0, expenses: 0, n: 0 });
+      e.income += f.income;
+      e.expenses += f.expenses;
+      e.n += 1;
+      e.i1 = Math.max(e.i1, i);
+    });
+
+    const present = buckets.filter(Boolean);
+    const maxBucket = Math.max(1, ...present.map((b) => Math.max(b.income, b.expenses)));
+    const slot = iw / Math.max(1, n - 1);
+    const barW = Math.max(2.5, Math.min(bucketSize > 1 ? slot * bucketSize * 0.34 : slot * 0.3, 12));
+    const base = pad.t + ihTotal;
+
+    for (const b of present) {
+      const mid = (b.i0 + b.i1) / 2;
+      const cx = pad.l + (mid / Math.max(1, n - 1)) * iw;
+      const hIn = (b.income / maxBucket) * bandH;
+      const hOut = (b.expenses / maxBucket) * bandH;
+      if (hIn > 0) {
+        svg.appendChild(el('rect', {
+          x: cx - barW - 0.6, y: base - Math.max(2, hIn), width: barW, height: Math.max(2, hIn),
+          rx: Math.min(2, barW / 2), fill: '#5eead4', opacity: .9,
+        }));
+      }
+      if (hOut > 0) {
+        svg.appendChild(el('rect', {
+          x: cx + 0.6, y: base - Math.max(2, hOut), width: barW, height: Math.max(2, hOut),
+          rx: Math.min(2, barW / 2), fill: '#f87171', opacity: .9,
+        }));
+      }
+    }
   }
 
   /* dégradé + aire */
@@ -1356,7 +1267,12 @@ function drawLineChart(series) {
     cursor.classList.add('is-visible');
 
     tip.hidden = false;
+    const f = dailyFlows?.get(p.date);
+    const flowTxt = f && (f.income > 0 || f.expenses > 0)
+      ? `<br><span class="tip-in">+${money(f.income)}</span> entrées · <span class="tip-out">−${money(f.expenses)}</span> dépenses`
+      : '';
     tip.innerHTML = `${fmtDate(p.date, 'long').replace(/^\w/, (m) => m.toUpperCase())}<br><b>${money(p.balance)}</b> au total`
+      + flowTxt
       + (hasCash
         ? `<br><span class="tip-cash">${money(p.cash)}</span> en espèces<br><span class="tip-card">${money(p.card)}</span> carte &amp; comptes`
         : '');
@@ -2008,13 +1924,6 @@ function bindEvents() {
     renderHome();
   });
 
-  /* solde cumulé ou flux de la période */
-  $('#chart-mode-seg').addEventListener('click', (ev) => {
-    const btn = ev.target.closest('button');
-    if (!btn) return;
-    app.ui.chartMode = btn.dataset.mode;
-    renderHome();
-  });
 
   /* la carte bancaire ouvre la saisie rapide */
   $('#credit-card').addEventListener('click', () => openSheet('tx'));

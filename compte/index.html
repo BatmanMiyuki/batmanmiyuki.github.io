@@ -139,10 +139,6 @@
             <h2>Mon argent dans le temps</h2>
             <p class="muted small" id="chart-sub">—</p>
           </div>
-          <div class="seg" id="chart-mode-seg" role="group" aria-label="Ce que montre le graphique">
-            <button data-mode="balance" class="is-active">Solde</button>
-            <button data-mode="spend">Flux</button>
-          </div>
           <div class="seg" id="range-seg" role="group" aria-label="Période du graphique">
             <button data-days="7">7 j</button>
             <button data-days="30" class="is-active">30 j</button>
@@ -151,14 +147,11 @@
             <button data-days="0">Tout</button>
           </div>
         </div>
-        <div class="chart-legend" id="flow-legend" hidden>
+        <div class="chart-legend" id="chart-legend">
+          <span class="lg"><i class="lg-line"></i>Solde</span>
+          <span class="lg" id="lg-cash" hidden><i class="lg-line is-cash"></i>Espèces</span>
           <span class="lg"><i class="lg-bar is-in"></i>Entrées</span>
           <span class="lg"><i class="lg-bar is-out"></i>Dépenses</span>
-        </div>
-        <div class="chart-legend" id="chart-legend" hidden>
-          <span class="lg"><i class="lg-line"></i>Total</span>
-          <span class="lg"><i class="lg-line is-cash"></i>Espèces</span>
-          <span class="lg"><i class="lg-line is-card"></i>Carte &amp; comptes</span>
         </div>
         <div class="chart-wrap" id="chart-wrap">
           <svg id="chart" role="img" aria-label="Évolution du solde"></svg>
