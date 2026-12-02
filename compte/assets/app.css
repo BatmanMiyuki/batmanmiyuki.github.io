@@ -1275,3 +1275,7 @@ body.is-private .balance-delta {
 @media (max-width: 620px) {
   #chart-mode-seg button { padding: 6px 10px; font-size: .74rem; }
 }
+.chart-legend .lg-dot {
+  width: 9px; height: 9px; background: var(--accent);
+  transform: rotate(45deg); border-radius: 1px;
+}

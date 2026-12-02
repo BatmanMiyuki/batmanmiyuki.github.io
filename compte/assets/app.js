@@ -515,6 +515,25 @@ function flowByDay(fromIso, toIso) {
 
 /** Entrées / dépenses jour par jour (ou par semaine si la période est longue). */
 
+/**
+ * Construit une série « riche » : à chaque date, le solde cumulé ET le montant
+ * des opérations du jour. Permet de dessiner une seule courbe qui montre aussi
+ * les mouvements invisibles (deux opérations qui s'annulent le même jour).
+ */
+function activitySeries(fromIso, toIso) {
+  const base = balanceSeries(fromIso, toIso);
+  const byDay = flowByDay(fromIso, toIso);
+  return base.map((pt) => {
+    const f = byDay.get(pt.date);
+    return {
+      ...pt,
+      income: f ? f.income : 0,
+      expenses: f ? f.expenses : 0,
+      activity: f ? f.income + f.expenses : 0,
+    };
+  });
+}
+
 /** Entrées / dépenses des 6 derniers mois. */
 function monthlyTotals() {
   const months = [];
@@ -1102,9 +1121,7 @@ function drawLineChart(series, dailyFlows) {
   /* la bande du bas est réservée aux opérations du jour, avec sa propre échelle :
      une entrée de 267 € ne doit ni écraser la courbe, ni sortir du cadre */
   const hasFlows = Boolean(dailyFlows && dailyFlows.size);
-  const bandH = hasFlows ? Math.round(ihTotal * 0.3) : 0;
-  const gapBand = hasFlows ? 16 : 0;          /* sépare la courbe de la bande */
-  const ih = ihTotal - bandH - gapBand;
+  const ih = ihTotal;
 
   const hasCash = series.some((p) => p.cash !== 0);
   const values = series.map((p) => p.balance);
@@ -1158,52 +1175,6 @@ function drawLineChart(series, dailyFlows) {
     svg.appendChild(t);
   }
 
-  /* ---- opérations : barres dans leur bande, visibles même quand le solde ne bouge pas ----
-     Sur une longue période, des barres quotidiennes seraient invisibles : on les
-     regroupe par semaine puis par mois, pour que toute l'année reste lisible. */
-
-  if (hasFlows) {
-    const n = series.length;
-    const bucketSize = n <= 130 ? 1 : n <= 420 ? 7 : 30;
-    const buckets = [];
-
-    series.forEach((pt, i) => {
-      const f = dailyFlows.get(pt.date);
-      if (!f || (f.income <= 0 && f.expenses <= 0)) return;
-      const b = Math.floor(i / bucketSize);
-      const e = buckets[b] || (buckets[b] = { i0: b * bucketSize, i1: b * bucketSize, income: 0, expenses: 0, n: 0 });
-      e.income += f.income;
-      e.expenses += f.expenses;
-      e.n += 1;
-      e.i1 = Math.max(e.i1, i);
-    });
-
-    const present = buckets.filter(Boolean);
-    const maxBucket = Math.max(1, ...present.map((b) => Math.max(b.income, b.expenses)));
-    const slot = iw / Math.max(1, n - 1);
-    const barW = Math.max(2.5, Math.min(bucketSize > 1 ? slot * bucketSize * 0.34 : slot * 0.3, 12));
-    const base = pad.t + ihTotal;
-
-    for (const b of present) {
-      const mid = (b.i0 + b.i1) / 2;
-      const cx = pad.l + (mid / Math.max(1, n - 1)) * iw;
-      const hIn = (b.income / maxBucket) * bandH;
-      const hOut = (b.expenses / maxBucket) * bandH;
-      if (hIn > 0) {
-        svg.appendChild(el('rect', {
-          x: cx - barW - 0.6, y: base - Math.max(2, hIn), width: barW, height: Math.max(2, hIn),
-          rx: Math.min(2, barW / 2), fill: '#5eead4', opacity: .9,
-        }));
-      }
-      if (hOut > 0) {
-        svg.appendChild(el('rect', {
-          x: cx + 0.6, y: base - Math.max(2, hOut), width: barW, height: Math.max(2, hOut),
-          rx: Math.min(2, barW / 2), fill: '#f87171', opacity: .9,
-        }));
-      }
-    }
-  }
-
   /* dégradé + aire */
   const defs = el('defs');
   const grad = el('linearGradient', { id: 'grad-line', x1: 0, y1: 0, x2: 0, y2: 1 });
@@ -1212,6 +1183,55 @@ function drawLineChart(series, dailyFlows) {
   grad.appendChild(el('stop', { offset: '100%', 'stop-color': 'var(--accent)', 'stop-opacity': 0 }));
   defs.appendChild(grad);
   svg.appendChild(defs);
+
+  /* ---- marqueurs d'activité ----
+     Une opération sans effet sur le solde (deux mouvements qui s'annulent le
+     même jour) laissait la courbe parfaitement plate. On pose donc un losange
+     violet SUR la ligne à chaque date où il se passe quelque chose, avec une
+     tige vers le bas dont la longueur traduit le volume. Un seul graphique,
+     rien d'autre à côté. */
+  const activityMarks = [];
+  if (dailyFlows && dailyFlows.size) {
+    const n = series.length;
+    const bucketSize = n <= 130 ? 1 : n <= 420 ? 7 : 30;
+    const buckets = [];
+
+    series.forEach((pt, i) => {
+      const f = dailyFlows.get(pt.date);
+      if (!f || (f.income <= 0 && f.expenses <= 0)) return;
+      const b = Math.floor(i / bucketSize);
+      const e = buckets[b] || (buckets[b] = { i0: b * bucketSize, i1: b * bucketSize, activity: 0, income: 0, expenses: 0, dates: 0 });
+      e.activity += f.income + f.expenses;
+      e.income += f.income;
+      e.expenses += f.expenses;
+      e.dates += 1;
+      e.i1 = Math.max(e.i1, i);
+    });
+
+    const present = buckets.filter(Boolean);
+    const maxAct = Math.max(1, ...present.map((b) => b.activity));
+    const bottom = pad.t + ih;
+
+    for (const b of present) {
+      const mid = (b.i0 + b.i1) / 2;
+      const idx = Math.min(series.length - 1, Math.round(mid));
+      const cx = x(idx);
+      const cy = y(series[idx].balance);
+      const strength = 0.4 + 0.6 * Math.sqrt(b.activity / maxAct);
+      /* taille franchement lisible : même une petite opération se voit */
+      const r = 4 + 7 * strength;
+      activityMarks.push({ cx, cy, r, strength, bottom, b });
+    }
+  }
+
+  /* tiges sous la courbe, avant l'aire */
+  for (const m of activityMarks) {
+    svg.appendChild(el('line', {
+      x1: m.cx, x2: m.cx, y1: m.cy, y2: m.bottom,
+      stroke: 'var(--accent)', 'stroke-width': 1.6,
+      opacity: .3 + 0.4 * m.strength, 'stroke-dasharray': '3 4',
+    }));
+  }
 
   const line = series.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(p.balance).toFixed(2)}`).join(' ');
   svg.appendChild(el('path', {
@@ -1223,6 +1243,19 @@ function drawLineChart(series, dailyFlows) {
     d: line, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.4,
     'stroke-linejoin': 'round', 'stroke-linecap': 'round',
   }));
+
+  /* losanges par-dessus la ligne */
+  for (const m of activityMarks) {
+    svg.appendChild(el('path', {
+      d: `M${m.cx},${m.cy - m.r} L${m.cx + m.r},${m.cy} L${m.cx},${m.cy + m.r} L${m.cx - m.r},${m.cy} Z`,
+      fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2,
+    }));
+    /* une seconde ligne pointillée au centre du losange, pour le relief */
+    svg.appendChild(el('path', {
+      d: `M${m.cx},${m.cy - m.r * 0.5} L${m.cx + m.r * 0.5},${m.cy} L${m.cx},${m.cy + m.r * 0.5} L${m.cx - m.r * 0.5},${m.cy} Z`,
+      fill: 'var(--surface)', opacity: .35,
+    }));
+  }
 
   /* ---- couche espèces : la bourse, distincte du reste ---- */
   if (hasCash) {
