@@ -55,7 +55,7 @@ installés téléchargeront la nouvelle version au lancement suivant.
 - Bouton **œil** : masque tous les montants d'un coup (métro, bureau, écran partagé)
 
 ### Opérations
-- Ajout d'une **dépense** ou d'une **entrée** : montant (clavier numérique, boutons +1 → +100), catégorie en un tap, libellé, date, compte
+- Ajout d'une **dépense** ou d'une **entrée** : montant (clavier numérique, boutons +1 → +100), **libellé** (facultatif — c'est lui qui sert de catégorie), date, compte
 - **Feuille d'ajout rapide** (bouton + ou touche `N`) accessible depuis n'importe quel écran
 - **Virement entre comptes** (ne compte ni en entrée ni en dépense)
 - Historique groupé par jour avec le net du jour, recherche et filtres
@@ -63,11 +63,11 @@ installés téléchargeront la nouvelle version au lancement suivant.
 ### Analyse
 - **Donut** de répartition des dépenses
 - **Barres** entrées vs dépenses sur 6 mois
-- **Budgets par catégorie** : plafond mensuel, barre de progression, alerte orange à 80 %, rouge au dépassement
+- **Budgets par libellé** : plafond mensuel, barre de progression, alerte orange à 80 %, rouge au dépassement
 
 ### Réglages
 - Plusieurs **comptes** (courant / épargne / espèces) avec leur solde réel
-- **Catégories** personnalisées (emoji + nom + type)
+- **Pas de catégories imposées** : le libellé de chaque opération *est* la catégorie, et les libellés déjà utilisés sont proposés en un tap
 - **Mode privé**, **thème clair / sombre / automatique**
 - **Sauvegarde JSON** (export / import), **réinitialisation**
 - **Code d'accès à 4 chiffres** (haché en SHA-256, jamais stocké en clair)
@@ -94,7 +94,7 @@ banque/
 
 ```
 accounts      { id, name, kind: courant|epargne|cash, created_at }
-categories    { id, name, emoji, color, kind: revenu|depense, budget }
+meta          { key: 'app', ..., budgets: { "libellé": plafond } }
 transactions  { id, type: in|out|transfer_in|transfer_out,
                 amount, category_id, label, date, account_id, pair? }
 meta          { key: 'app', onboarded, pin, theme, private, lastAccount }

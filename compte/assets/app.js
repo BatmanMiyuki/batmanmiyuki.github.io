@@ -99,17 +99,11 @@ function toast(message, isError = false) {
   }, 2800);
 }
 
-const CAT_COLORS = [
-  '#8b9dff', '#5eead4', '#fbbf24', '#f472b6', '#60a5fa',
-  '#a78bfa', '#34d399', '#fb923c', '#e879f9', '#4ade80',
-  '#f87171', '#38bdf8', '#c084fc', '#facc15', '#2dd4bf',
-];
-
 /* ============================================================ 2. STORE === */
 
 const DB_NAME = 'compte-db';
-const DB_VERSION = 1;
-const STORES = ['accounts', 'categories', 'transactions', 'meta'];
+const DB_VERSION = 2;
+const STORES = ['accounts', 'transactions', 'meta'];
 
 let dbHandle = null;
 let storageMode = 'indexeddb';
@@ -126,15 +120,15 @@ function openIndexedDB() {
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains('accounts')) db.createObjectStore('accounts', { keyPath: 'id' });
-      if (!db.objectStoreNames.contains('categories')) {
-        db.createObjectStore('categories', { keyPath: 'id' }).createIndex('kind', 'kind');
-      }
       if (!db.objectStoreNames.contains('transactions')) {
         const st = db.createObjectStore('transactions', { keyPath: 'id' });
         st.createIndex('date', 'date');
         st.createIndex('account_id', 'account_id');
       }
       if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+      /* ancien magasin « categories » : on le supprime (les libellés font office
+         de catégories). Les opérations, elles, ne sont pas touchées. */
+      if (db.objectStoreNames.contains('categories')) db.deleteObjectStore('categories');
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -289,27 +283,28 @@ function normalizeType(type) {
 
 /* --------------------------------------------------------- état mémoire */
 
-const DEFAULT_CATEGORIES = [
-  { name: 'Salaire',        emoji: '💼', kind: 'revenu',  color: '#34d399' },
-  { name: 'Freelance',      emoji: '🧑‍💻', kind: 'revenu',  color: '#2dd4bf' },
-  { name: 'Cadeau',         emoji: '🎁', kind: 'revenu',  color: '#4ade80' },
-  { name: 'Autre revenu',   emoji: '➕', kind: 'revenu',  color: '#38bdf8' },
-  { name: 'Courses',        emoji: '🛒', kind: 'depense', color: '#8b9dff' },
-  { name: 'Restos',         emoji: '🍜', kind: 'depense', color: '#fbbf24' },
-  { name: 'Loyer',          emoji: '🏠', kind: 'depense', color: '#f472b6' },
-  { name: 'Transport',      emoji: '🚌', kind: 'depense', color: '#60a5fa' },
-  { name: 'Abonnements',    emoji: '📱', kind: 'depense', color: '#a78bfa' },
-  { name: 'Shopping',       emoji: '👕', kind: 'depense', color: '#e879f9' },
-  { name: 'Santé',          emoji: '💊', kind: 'depense', color: '#f87171' },
-  { name: 'Loisirs',        emoji: '🎬', kind: 'depense', color: '#fb923c' },
-  { name: 'Épargne',        emoji: '🏦', kind: 'depense', color: '#5eead4' },
-  { name: 'Autre dépense',  emoji: '🧾', kind: 'depense', color: '#94a3b8' },
+/* Couleurs assignées aux libellés, dans l'ordre d'apparition. */
+const CAT_COLORS = [
+  '#8b9dff', '#5eead4', '#fbbf24', '#f472b6', '#60a5fa',
+  '#a78bfa', '#34d399', '#fb923c', '#e879f9', '#4ade80',
+  '#f87171', '#38bdf8', '#c084fc', '#facc15', '#2dd4bf',
 ];
+
+/** Clé de regroupement d'un libellé (« Courses », "courses " → « courses »). */
+const labelKey = (label) => (label || '').trim().toLowerCase();
+
+/** Couleur stable pour un libellé : dépend du texte, pas de l'ordre. */
+function labelColor(label) {
+  const key = labelKey(label);
+  if (!key) return 'var(--text-faint)';
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) % 997;
+  return CAT_COLORS[hash % CAT_COLORS.length];
+}
 
 const app = {
   ready: false,
   accounts: [],
-  categories: [],
   transactions: [],
   meta: {
     onboarded: false,
@@ -329,11 +324,9 @@ const app = {
   },
 };
 
-const CATS = () => app.categories;
 const ACCS = () => app.accounts;
 const TXS = () => app.transactions;
 
-const catById = (id) => CATS().find((c) => c.id === id);
 const accById = (id) => ACCS().find((a) => a.id === id);
 
 /** Solde d'un compte : la somme des mouvements (aucun solde stocké). */
@@ -397,32 +390,30 @@ function periodStats(fromIso, toIso) {
   const list = txInRange(fromIso, toIso);
   let income = 0;
   let expenses = 0;
-  const byCategory = new Map();
+  const byLabel = new Map();
 
   for (const t of list) {
     if (t.type === 'in') income += t.amount;
     if (t.type === 'out') {
       expenses += t.amount;
-      const key = t.category_id || '__none';
-      const entry = byCategory.get(key) || { id: key, total: 0, n: 0 };
+      /* le libellé EST la catégorie ; sans libellé → « Sans libellé » */
+      const name = (t.label || '').trim() || 'Sans libellé';
+      const key = labelKey(name);
+      const entry = byLabel.get(key) || { key, name, total: 0, n: 0 };
       entry.total += t.amount;
       entry.n += 1;
-      byCategory.set(key, entry);
+      byLabel.set(key, entry);
     }
   }
 
-  const categoryBreakdown = [...byCategory.values()]
-    .map((e) => {
-      const c = catById(e.id);
-      return {
-        id: e.id,
-        name: c?.name ?? 'Sans catégorie',
-        emoji: c?.emoji ?? '🧾',
-        color: c?.color ?? '#94a3b8',
-        total: Math.round(e.total * 100) / 100,
-        n: e.n,
-      };
-    })
+  const labelBreakdown = [...byLabel.values()]
+    .map((e) => ({
+      id: e.key,
+      name: e.name,
+      color: labelColor(e.name),
+      total: Math.round(e.total * 100) / 100,
+      n: e.n,
+    }))
     .sort((a, b) => b.total - a.total);
 
   const days = Math.max(1, daysBetween(fromIso, toIso) + 1);
@@ -435,7 +426,7 @@ function periodStats(fromIso, toIso) {
     expenses: Math.round(expenses * 100) / 100,
     net: Math.round((income - expenses) * 100) / 100,
     count: list.length,
-    byCategory: categoryBreakdown,
+    byLabel: labelBreakdown,
   };
 }
 
@@ -465,15 +456,41 @@ function monthlyTotals() {
   return months;
 }
 
-/** Dépenses du mois en cours par catégorie (pour les budgets). */
-function monthSpendingByCategory() {
+/** Dépenses du mois en cours, regroupées par libellé (pour les budgets). */
+function monthSpendingByLabel() {
   const ym = today().slice(0, 7);
   const map = new Map();
   for (const t of TXS()) {
     if (t.type !== 'out' || t.date.slice(0, 7) !== ym) continue;
-    map.set(t.category_id, (map.get(t.category_id) || 0) + t.amount);
+    const key = labelKey(t.label || 'Sans libellé');
+    map.set(key, (map.get(key) || 0) + t.amount);
   }
   return map;
+}
+
+/** Tous les libellés connus, du plus utilisé au moins utilisé. */
+function knownLabels() {
+  const map = new Map();
+  for (const t of TXS()) {
+    const name = (t.label || '').trim();
+    if (!name) continue;
+    const key = labelKey(name);
+    const e = map.get(key) || { key, name, n: 0, last: '' };
+    e.n += 1;
+    if (t.date > e.last) e.last = t.date;
+    map.set(key, e);
+  }
+  return [...map.values()].sort((a, b) => b.n - a.n || b.last.localeCompare(a.last));
+}
+
+/** Plafonds mensuels : stockés dans meta (clé « budgets »), par libellé. */
+function budgets() {
+  return app.meta.budgets || {};
+}
+
+async function persistBudgets(next) {
+  app.meta.budgets = next;
+  await saveMeta();
 }
 
 /* ============================================================ 4. RENDU === */
@@ -543,33 +560,57 @@ function renderHome() {
   const series = balanceSeries(from, to);
   const balance = totalBalance();
 
-  /* solde */
-  const amountEl = $('#hero-amount');
-  amountEl.textContent = app.meta.private ? hiddenMoney : money(balance);
-  amountEl.classList.toggle('is-negative', balance < 0);
+  /* ---- carte de crédit : le solde de tous les comptes ---- */
+  const cardAmount = $('#card-amount');
+  if (cardAmount) {
+    cardAmount.textContent = app.meta.private ? hiddenMoney : money(balance);
+    $('#credit-card').classList.toggle('is-negative', balance < 0);
+  }
 
   /* variation sur la période */
-  const deltaEl = $('#hero-delta');
   const first = series[0]?.balance ?? 0;
   const last = series.at(-1)?.balance ?? 0;
   const variation = Math.round((last - first) * 100) / 100;
-  deltaEl.className = 'balance-delta ' + (variation > 0 ? 'pos' : variation < 0 ? 'neg' : '');
-  deltaEl.innerHTML = stats.count
-    ? `${variation >= 0 ? '↗' : '↘'} <b>${app.meta.private ? hiddenMoney : signed(variation)}</b> sur la période`
-    : 'Aucune opération sur la période';
+  const deltaEl = $('#card-delta');
+  if (deltaEl) {
+    const sign = variation > 0 ? '↗' : variation < 0 ? '↘' : '→';
+    deltaEl.innerHTML = stats.count
+      ? `${sign} <b>${app.meta.private ? '•••' : signed(variation)}</b> sur la période`
+      : 'Aucune opération sur la période';
+  }
+  const holder = $('#card-holder');
+  if (holder) holder.textContent = ACCS().length > 1 ? `${ACCS().length} COMPTES` : (ACCS()[0]?.name ?? 'MON COMPTE').toUpperCase();
+  const period = $('#card-period');
+  if (period) period.textContent = app.ui.days ? `${app.ui.days} derniers jours` : 'depuis le début';
 
-  /* chips de comptes */
+  /* ---- bourse : l'argent en espèces ---- */
+  const cashAccounts = ACCS().filter((a) => a.kind === 'cash');
+  const cash = cashAccounts.reduce((s, a) => s + accountBalance(a.id), 0);
+  const cashEl = $('#cash-amount');
+  if (cashEl) {
+    cashEl.textContent = app.meta.private ? '•••' : money(cash);
+    cashEl.classList.toggle('is-negative', cash < 0);
+  }
+  const cashSub = $('#cash-sub');
+  if (cashSub) {
+    if (!cashAccounts.length) cashSub.textContent = 'aucun compte espèces';
+    else {
+      const n = TXS().filter((t) => cashAccounts.some((a) => a.id === t.account_id)).length;
+      cashSub.textContent = n ? `${n} opération${n > 1 ? 's' : ''} en espèces` : 'dans mon portefeuille';
+    }
+  }
+
+  /* ---- frise des comptes ---- */
   $('#account-chips').innerHTML = ACCS().map((a) => `
     <li>
-      <span class="muted">${esc(a.name)}</span>
+      <span>${esc(a.name)}</span>
       <b class="${accountBalance(a.id) < 0 ? 'neg' : ''}">${app.meta.private ? '•••' : money(accountBalance(a.id))}</b>
+      <span class="acc-kind">${esc(a.kind)}</span>
     </li>`).join('');
 
-  /* période */
-  $('#period-chip-label').textContent = app.ui.days ? `${app.ui.days} derniers jours` : 'Depuis le début';
+  /* ---- graphique + KPI ---- */
   $('#chart-sub').textContent = `du ${fmtDate(from)} au ${fmtDate(to)}`;
 
-  /* KPI */
   $('#kpi-in').textContent = app.meta.private ? hiddenMoney : money(stats.income);
   $('#kpi-out').textContent = app.meta.private ? hiddenMoney : money(stats.expenses);
   $('#kpi-in-sub').textContent = `${stats.count} opération${stats.count > 1 ? 's' : ''}`;
@@ -580,7 +621,7 @@ function renderHome() {
 
   drawLineChart(series);
   renderRecent();
-  renderBreakdown($('#breakdown'), stats.byCategory, stats.expenses, 5);
+  renderBreakdown($('#breakdown'), stats.byLabel, stats.expenses, 5);
   $('#breakdown-sub').textContent = `du ${fmtDate(from)} au ${fmtDate(to)}`;
 }
 
@@ -595,21 +636,24 @@ function renderRecent() {
 }
 
 function txRow(t) {
-  const cat = catById(t.category_id);
   const isIn = t.type === 'in' || t.type === 'transfer_in';
   const isTransfer = t.type === 'transfer_in' || t.type === 'transfer_out';
   const acc = accById(t.account_id);
-  const emoji = isTransfer ? (isIn ? '↙' : '↗') : (cat?.emoji ?? '🧾');
-  const catName = isTransfer ? 'Virement' : (cat?.name ?? 'Sans catégorie');
-  const title = t.label || catName;
+  const label = (t.label || '').trim();
+  const color = isTransfer ? 'var(--accent)' : labelColor(label);
+
+  /* pastille colorée = identité visuelle du libellé (= la catégorie) */
+  const dot = `<span class="tx-dot" style="background:${color}"></span>`;
+  const title = label || (isTransfer ? 'Virement' : 'Sans libellé');
 
   return `
     <li class="tx" data-id="${t.id}">
-      <span class="tx-ico">${esc(emoji)}</span>
+      ${dot}
       <div class="tx-main">
         <div class="tx-label">${esc(title)}</div>
         <div class="tx-meta">
-          <span>${esc(catName)}</span><span>·</span><span>${fmtDate(t.date)}</span>
+          ${isTransfer ? '<span>Virement interne</span><span>·</span>' : ''}
+          <span>${fmtDate(t.date)}</span>
           ${acc && ACCS().length > 1 ? `<span>·</span><span>${esc(acc.name)}</span>` : ''}
         </div>
       </div>
@@ -628,7 +672,7 @@ function renderBreakdown(listEl, items, total, max) {
     return `
       <li>
         <div class="bd-head">
-          <span>${esc(c.emoji)}</span>
+          <span class="tx-dot" style="background:${c.color}"></span>
           <span class="bd-name">${esc(c.name)}</span>
         </div>
         <span class="bd-val">${app.meta.private ? '•••' : money(c.total)}
@@ -640,16 +684,14 @@ function renderBreakdown(listEl, items, total, max) {
 
 /* --------------------------------------------------------- opérations */
 
-/** Type d'opération du formulaire, traduit en type de catégorie. */
-function currentFormType() {
-  return app.ui.txType === 'in' ? 'revenu' : 'depense';
-}
-
 function renderOps() {
-  renderCategoryGrid($('#cat-grid'), currentFormType(), app.ui.pendingCategory, (id) => {
-    app.ui.pendingCategory = id;
-    renderOps();
-  });
+  renderLabelChips($('#label-chips'), $('#tx-label'), app.ui.txType);
+  const list = $('#label-suggestions');
+  if (list) {
+    list.innerHTML = knownLabels().slice(0, 40)
+      .map((l) => `<option value="${esc(l.name)}"></option>`).join('');
+  }
+
   renderAccountChips($('#account-chips-form'), app.meta.lastAccount, (id) => {
     app.meta.lastAccount = id;
     saveMeta();
@@ -660,24 +702,34 @@ function renderOps() {
   btn.textContent = app.ui.txType === 'in' ? "Ajouter l'entrée" : 'Ajouter la dépense';
 
   renderHistory();
-  renderCatManage();
   renderAccountList();
   renderTransferSelects();
   renderSheetForm();
 }
 
-function renderCategoryGrid(container, kind, selectedId, onPick) {
+/** Propose les libellés déjà utilisés : un tap et c'est rempli. */
+function renderLabelChips(container, input, kind) {
   if (!container) return;
-  const cats = CATS().filter((c) => c.kind === kind);
-  container.innerHTML = cats.map((c) => `
-    <button type="button" class="cat-btn ${c.id === selectedId ? 'is-active' : ''}" data-cat="${c.id}">
-      <span>${esc(c.emoji)}</span>
-      <span>${esc(c.name)}</span>
-    </button>`).join('') || `<p class="muted small">Aucune catégorie : crée-en une dans Réglages.</p>`;
+  const txs = TXS().filter((t) => t.type === (kind === 'in' ? 'in' : 'out') && (t.label || '').trim());
+  const seen = new Map();
+  for (const t of txs) {
+    const key = labelKey(t.label);
+    seen.set(key, (seen.get(key) || 0) + 1);
+  }
+  const chips = [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (!chips.length) { container.innerHTML = ''; return; }
+
+  const names = new Map(txs.map((t) => [labelKey(t.label), t.label.trim()]));
+  container.innerHTML = chips.map(([key, n]) => `
+    <button type="button" class="label-chip" data-label="${esc(names.get(key))}">
+      <span class="tx-dot" style="background:${labelColor(names.get(key))}"></span>${esc(names.get(key))}
+    </button>`).join('');
 
   container.onclick = (ev) => {
-    const btn = ev.target.closest('[data-cat]');
-    if (btn) onPick(btn.dataset.cat);
+    const chip = ev.target.closest('[data-label]');
+    if (!chip || !input) return;
+    input.value = chip.dataset.label;
+    input.focus();
   };
 }
 
@@ -702,8 +754,7 @@ function renderHistory() {
     if (filter === 'in' && t.type !== 'in') return false;
     if (filter === 'out' && t.type !== 'out') return false;
     if (!q) return true;
-    const cat = catById(t.category_id);
-    return `${t.label} ${cat?.name ?? ''}`.toLowerCase().includes(q);
+    return (t.label || '').toLowerCase().includes(q);
   });
 
   if (!items.length) {
@@ -731,16 +782,6 @@ function renderHistory() {
         <ul class="tx-list">${list.map((t) => txRow(t)).join('')}</ul>
       </div>`;
   }).join('');
-}
-
-function renderCatManage() {
-  $('#cat-manage').innerHTML = CATS().map((c) => `
-    <li>
-      <span>${esc(c.emoji)}</span>
-      <span>${esc(c.name)}</span>
-      <span class="cm-kind">${c.kind === 'revenu' ? 'revenu' : 'dépense'}</span>
-      <button class="cm-del" data-del-cat="${c.id}" title="Supprimer" aria-label="Supprimer ${esc(c.name)}">✕</button>
-    </li>`).join('');
 }
 
 function renderAccountList() {
@@ -789,8 +830,8 @@ function renderPlan() {
   const { from, to } = periodRange(app.ui.days);
   const stats = periodStats(from, to);
   $('#donut-sub').textContent = `du ${fmtDate(from)} au ${fmtDate(to)}`;
-  drawDonut(stats.byCategory, stats.expenses);
-  renderBreakdown($('#breakdown-full'), stats.byCategory, stats.expenses, 20);
+  drawDonut(stats.byLabel, stats.expenses);
+  renderBreakdown($('#breakdown-full'), stats.byLabel, stats.expenses, 20);
   drawBars(monthlyTotals());
   renderBudgets();
 }
@@ -801,65 +842,76 @@ function renderBudgets() {
     const m = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     label.textContent = `de ${m}`;
   }
+
   const list = $('#budget-list');
   const empty = $('#budget-empty');
-  const spending = monthSpendingByCategory();
-  const depenses = CATS().filter((c) => c.kind === 'depense');
-  const withBudget = depenses.filter((c) => c.budget > 0);
+  const spending = monthSpendingByLabel();
+  const map = budgets();
 
-  /* sélecteur des catégories encore sans plafond */
-  const select = $('#budget-add-cat');
-  const without = depenses.filter((c) => !c.budget);
-  select.innerHTML = without.length
-    ? without.map((c) => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('')
-    : `<option value="">Toutes les catégories ont un plafond</option>`;
-  select.disabled = !without.length;
-  $('#budget-add-amount').disabled = !without.length;
-  $('#budget-add-form').querySelector('button').disabled = !without.length;
+  /* les libellés suivis, puis ceux qui ont des dépenses ce mois-ci */
+  const tracked = Object.keys(map)
+    .map((key) => ({ key, limit: map[key], name: (knownLabels().find((l) => l.key === key)?.name) ?? key }))
+    .sort((a, b) => b.limit - a.limit);
 
-  empty.hidden = withBudget.length > 0;
-  list.innerHTML = withBudget.map((c) => {
-    const spent = spending.get(c.id) || 0;
-    const pct = Math.min(100, (spent / c.budget) * 100);
-    const over = spent > c.budget;
+  empty.hidden = tracked.length > 0;
+
+  list.innerHTML = tracked.map(({ key, limit, name }) => {
+    const spent = spending.get(key) || 0;
+    const pct = Math.min(100, (spent / limit) * 100);
+    const over = spent > limit;
     const warn = !over && pct >= 80;
-    const color = over ? 'var(--neg)' : warn ? '#fbbf24' : c.color;
+    const color = over ? 'var(--neg)' : warn ? '#fbbf24' : labelColor(name);
     return `
-      <li class="budget-row">
+      <li class="budget-row" data-budget-row="${esc(key)}">
         <div class="budget-name">
-          <span>${esc(c.emoji)}</span>
-          <span>${esc(c.name)}</span>
+          <span class="tx-dot" style="background:${labelColor(name)}"></span>
+          <span>${esc(name)}</span>
         </div>
         <div class="budget-edit">
           <span class="budget-pct" style="color:${color}">${app.meta.private ? '•••' : money(spent)}</span>
-          <span class="muted small">/ ${money(c.budget)}</span>
-          <button class="btn btn-sm" data-edit-budget="${c.id}">Modifier</button>
+          <span class="muted small">/ ${money(limit)}</span>
+          <button class="btn btn-sm" data-edit-budget="${esc(key)}">Modifier</button>
         </div>
         <div class="budget-bar"><i style="width:${Math.max(2, pct).toFixed(1)}%;background:${color}"></i></div>
       </li>`;
   }).join('');
 
+  /* édition en place */
   if (app.ui.editingBudget) {
-    const c = catById(app.ui.editingBudget);
-    if (c) {
-      const row = list.querySelector(`[data-edit-budget="${c.id}"]`);
-      if (row) {
-        row.outerHTML = `
-          <form class="budget-edit" data-budget-form="${c.id}">
-            <input type="text" inputmode="decimal" value="${c.budget}" aria-label="Plafond mensuel">
+    const row = list.querySelector(`[data-budget-row="${CSS.escape(app.ui.editingBudget)}"]`);
+    if (row) {
+      const value = map[app.ui.editingBudget] ?? 0;
+      row.outerHTML = `
+        <li class="budget-row">
+          <form class="budget-edit budget-edit-inline" data-budget-form="${esc(app.ui.editingBudget)}">
+            <span>${esc(app.ui.editingBudget)}</span>
+            <input type="text" inputmode="decimal" value="${value}" aria-label="Plafond mensuel">
             <button class="btn btn-sm btn-primary" type="submit">OK</button>
-          </form>`;
-      }
+            <button class="btn btn-sm" type="button" data-budget-cancel="1">Annuler</button>
+          </form>
+        </li>`;
     }
   }
 
+  /* sélecteur : libellés connus sans plafond */
+  const select = $('#budget-add-cat');
+  if (select) {
+    const available = knownLabels().filter((l) => !map[l.key]);
+    select.innerHTML = available.length
+      ? available.map((l) => `<option value="${esc(l.name)}">${esc(l.name)} (${l.n})</option>`).join('')
+      : `<option value="">Aucun libellé disponible</option>`;
+    select.disabled = !available.length;
+    const amountInput = $('#budget-add-amount');
+    const submit = $('#budget-add-form')?.querySelector('button');
+    if (amountInput) amountInput.disabled = !available.length;
+    if (submit) submit.disabled = !available.length;
+  }
 }
 
 /* ----------------------------------------------------------- réglages */
 
 function renderMore() {
   renderAccountList();
-  renderCatManage();
   renderTransferSelects();
   const pinState = $('#pin-state');
   pinState.textContent = app.meta.pin ? 'Code actif : demandé à chaque ouverture.' : 'Aucun code défini.';
@@ -880,7 +932,7 @@ function renderMore() {
       const mb = (usage / 1048576).toFixed(1);
       const label = { indexeddb: 'IndexedDB', localstorage: 'localStorage', memory: 'mémoire (non persistant)' }[storageMode];
       $('#storage-info').textContent =
-        `${TXS().length} opérations · ${ACCS().length} comptes · ${CATS().length} catégories · ${mb} Mo · stockage : ${label}.`;
+        `${TXS().length} opérations · ${ACCS().length} comptes · ${knownLabels().length} libellés · ${mb} Mo · stockage : ${label}.`;
     });
   }
 }
@@ -1159,20 +1211,12 @@ async function initData() {
   if (meta) Object.assign(app.meta, meta);
 
   let accounts = await dbGetAll('accounts');
-  let categories = await dbGetAll('categories');
 
   if (!accounts.length) {
     accounts = [{ id: uid(), name: 'Compte courant', kind: 'courant', created_at: Date.now() }];
     await dbBulkPut('accounts', accounts);
   }
-  if (!categories.length) {
-    categories = DEFAULT_CATEGORIES.map((c) => ({ id: uid(), budget: 0, ...c }));
-    await dbBulkPut('categories', categories);
-  }
-
-  categories = categories.map((c) => ({ ...c, kind: normalizeKind(c.kind), budget: Number(c.budget) || 0 }));
   app.accounts = accounts;
-  app.categories = categories.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   app.transactions = (await dbGetAll('transactions')).map((t) => ({
     ...t,
     type: normalizeType(t.type),
@@ -1184,13 +1228,12 @@ async function initData() {
 
 /* ------------------------------------------------------- opérations */
 
-async function addTransaction({ type, amount, category_id, label, date, account_id }) {
+async function addTransaction({ type, amount, label, date, account_id }) {
   const record = {
     id: uid(),
     type,
     amount: Math.round(amount * 100) / 100,
-    category_id: category_id ?? null,
-    label: (label || '').trim().slice(0, 80),
+    label: (label || '').trim().replace(/\s+/g, ' ').slice(0, 80),
     date,
     account_id,
     created_at: Date.now(),
@@ -1204,7 +1247,6 @@ async function addTransfer({ from, to, amount, date, label }) {
   if (from === to) throw new Error('Choisis deux comptes différents.');
   const base = {
     amount: Math.round(amount * 100) / 100,
-    category_id: null,
     label: (label || 'Virement').trim().slice(0, 80),
     date,
     created_at: Date.now(),
@@ -1250,14 +1292,9 @@ async function submitTxForm(ev) {
 
   try {
     validateTx({ amount, date, account_id });
-    const catId = app.ui.pendingCategory
-      || CATS().find((c) => c.kind === (app.ui.txType === 'in' ? 'revenu' : 'depense'))?.id
-      || null;
-
     await addTransaction({
       type: app.ui.txType,
       amount,
-      category_id: catId,
       label: $('#tx-label').value,
       date,
       account_id,
@@ -1283,12 +1320,12 @@ function openSheet(kind = 'tx') {
   backdrop.hidden = false;
   sheet.hidden = false;
   document.body.style.overflow = 'hidden';
+  document.body.classList.add('sheet-open');
 
   if (kind === 'tx') {
     const tpl = $('#tpl-tx-form');
     $('#sheet-body').replaceChildren(tpl.content.cloneNode(true));
     app.ui.sheetType = app.ui.txType;
-    app.ui.sheetCategory = null;
     app.ui.sheetAccount = app.meta.lastAccount;
     syncSheetType();
     $('#sheet-date').value = today();
@@ -1304,12 +1341,14 @@ function closeSheet() {
   sheet.hidden = true;
   backdrop.hidden = true;
   document.body.style.overflow = '';
+  document.body.classList.remove('sheet-open');
 }
 
 function syncSheetType() {
   const t = app.ui.sheetType;
   $$('#sheet-type-seg button').forEach((b) => b.classList.toggle('is-active', b.dataset.type === t));
-  $('#sheet-cat-field').hidden = t === 'transfer';
+  const labelField = $('#sheet-label')?.closest('.field');
+  if (labelField) labelField.hidden = t === 'transfer';
   $('#sheet-account-field').hidden = t === 'transfer';
   $('#sheet-transfer-row').hidden = t !== 'transfer';
   const submit = $('#sheet-submit');
@@ -1320,14 +1359,13 @@ function syncSheetType() {
 
 function renderSheetForm() {
   if ($('#sheet').hidden) return;
-  const kind = app.ui.sheetType === 'in' ? 'revenu' : 'depense';
   if (app.ui.sheetType !== 'transfer') {
-    renderCategoryGrid($('#sheet-cat-grid'), kind, app.ui.sheetCategory, (id) => {
-      app.ui.sheetCategory = id;
-      renderSheetForm();
-    });
-  }
-  if (app.ui.sheetType !== 'transfer') {
+    renderLabelChips($('#sheet-label-chips'), $('#sheet-label'), app.ui.sheetType);
+    const list = $('#sheet-label-suggestions');
+    if (list) {
+      list.innerHTML = knownLabels().slice(0, 40)
+        .map((l) => `<option value="${esc(l.name)}"></option>`).join('');
+    }
     renderAccountChips($('#sheet-account-chips'), app.ui.sheetAccount, (id) => {
       app.ui.sheetAccount = id;
       renderSheetForm();
@@ -1365,9 +1403,7 @@ async function submitSheet(ev) {
     } else {
       const account_id = app.ui.sheetAccount;
       validateTx({ amount, date, account_id });
-      const kind = app.ui.sheetType === 'in' ? 'revenu' : 'depense';
-      const catId = app.ui.sheetCategory || CATS().find((c) => c.kind === kind)?.id || null;
-      await addTransaction({ type: app.ui.sheetType, amount, category_id: catId, label, date, account_id });
+      await addTransaction({ type: app.ui.sheetType, amount, label, date, account_id });
       toast(app.ui.sheetType === 'in' ? 'Entrée enregistrée ✓' : 'Dépense enregistrée ✓');
     }
     closeSheet();
@@ -1437,58 +1473,21 @@ async function submitTransfer(ev) {
   }
 }
 
-/* -------------------------------------------------------- catégories */
-
-async function submitCategory(ev) {
-  ev.preventDefault();
-  const msg = $('#cat-msg');
-  const name = $('#cat-name').value.trim();
-  const emoji = $('#cat-emoji').value.trim() || '🎯';
-  const kind = $('#cat-kind').value;
-  try {
-    if (!name) throw new Error('Donne un nom à la catégorie.');
-    if (CATS().some((c) => c.name.toLowerCase() === name.toLowerCase())) {
-      throw new Error('Cette catégorie existe déjà.');
-    }
-    const color = CAT_COLORS[CATS().length % CAT_COLORS.length];
-    const cat = { id: uid(), name, emoji, kind: normalizeKind(kind), color, budget: 0 };
-    await dbPut('categories', cat);
-    app.categories.push(cat);
-    app.categories.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-    $('#cat-name').value = '';
-    msg.hidden = true;
-    toast('Catégorie créée ✓');
-    renderAll();
-  } catch (err) {
-    msg.hidden = false;
-    msg.textContent = err.message;
-    msg.classList.add('is-error');
-  }
-}
-
-async function deleteCategory(id) {
-  const used = TXS().filter((t) => t.category_id === id).length;
-  if (!confirm(used
-    ? `${used} opération(s) utilisent cette catégorie. Les supprimer aussi ?`
-    : 'Supprimer cette catégorie ?')) return;
-
-  for (const t of TXS().filter((t) => t.category_id === id)) await dbDelete('transactions', t.id);
-  await dbDelete('categories', id);
-  app.transactions = TXS().filter((t) => t.category_id !== id);
-  app.categories = CATS().filter((c) => c.id !== id);
-  toast('Catégorie supprimée');
-  renderAll();
-}
 
 /* --------------------------------------------------------- budgets */
 
-async function saveBudget(catId, value) {
-  const cat = catById(catId);
-  if (!cat) return;
-  cat.budget = Math.max(0, Number(value) || 0);
-  await dbPut('categories', cat);
+function budgetKeyFromInput(value) {
+  return labelKey(value);
+}
+
+async function saveBudget(key, value) {
+  const next = { ...budgets() };
+  const limit = Math.max(0, Number(value) || 0);
+  if (limit > 0) next[key] = limit;
+  else delete next[key];
+  await persistBudgets(next);
   app.ui.editingBudget = null;
-  toast(cat.budget ? 'Plafond enregistré ✓' : 'Plafond retiré');
+  toast(limit > 0 ? 'Plafond enregistré ✓' : 'Plafond retiré');
   renderPlan();
 }
 
@@ -1500,7 +1499,6 @@ async function exportData() {
     version: 1,
     exported_at: new Date().toISOString(),
     accounts: app.accounts,
-    categories: app.categories,
     transactions: app.transactions,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1517,20 +1515,16 @@ async function importData(file) {
   try {
     const text = await file.text();
     const data = JSON.parse(text);
-    if (!Array.isArray(data.transactions) || !Array.isArray(data.categories)) {
+    if (!Array.isArray(data.transactions)) {
       throw new Error('Ce fichier ne ressemble pas à une sauvegarde Compte.');
     }
     if (!confirm(`Remplacer tes données actuelles par cette sauvegarde (${data.transactions.length} opérations) ?`)) return;
 
-    await Promise.all(['transactions', 'accounts', 'categories'].map(dbClear));
+    await Promise.all(['transactions', 'accounts'].map(dbClear));
     await dbBulkPut('accounts', data.accounts ?? []);
-    await dbBulkPut('categories', data.categories);
     await dbBulkPut('transactions', data.transactions);
 
     app.accounts = await dbGetAll('accounts');
-    app.categories = (await dbGetAll('categories'))
-      .map((c) => ({ ...c, kind: normalizeKind(c.kind) }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     app.transactions = await dbGetAll('transactions');
     app.meta.lastAccount = app.accounts[0]?.id ?? null;
     await saveMeta();
@@ -1681,15 +1675,8 @@ function bindEvents() {
     renderHome();
   });
 
-  /* chip de période sur la carte solde */
-  $('#period-chip').addEventListener('click', () => {
-    const values = [7, 30, 90, 365, 0];
-    const next = values[(values.indexOf(app.ui.days) + 1) % values.length];
-    app.ui.days = next;
-    const btn = $(`#range-seg button[data-days="${next}"]`);
-    if (btn) $$('#range-seg button').forEach((b) => b.classList.toggle('is-active', b === btn));
-    renderHome();
-  });
+  /* la carte bancaire ouvre la saisie rapide */
+  $('#credit-card').addEventListener('click', () => openSheet('tx'));
 
   /* thème */
   $('#theme-btn').addEventListener('click', cycleTheme);
@@ -1710,22 +1697,20 @@ function bindEvents() {
     const btn = ev.target.closest('button');
     if (!btn) return;
     app.ui.txType = btn.dataset.type;
-    app.ui.pendingCategory = null;
     renderOps();
   });
 
   $('#tx-form').addEventListener('submit', submitTxForm);
   $('#acc-form').addEventListener('submit', submitAccount);
   $('#tr-form').addEventListener('submit', submitTransfer);
-  $('#cat-form').addEventListener('submit', submitCategory);
   $('#budget-add-form').addEventListener('submit', (ev) => {
     ev.preventDefault();
-    const catId = $('#budget-add-cat').value;
+    const labelName = $('#budget-add-cat').value;
     const value = parseAmount($('#budget-add-amount').value);
-    if (!catId) return;
+    if (!labelName) return;
     if (!Number.isFinite(value) || value <= 0) { toast('Entre un plafond supérieur à zéro.', true); return; }
     $('#budget-add-amount').value = '';
-    saveBudget(catId, value);
+    saveBudget(budgetKeyFromInput(labelName), value);
   });
 
   /* boutons de montant rapide (page) */
@@ -1752,9 +1737,6 @@ function bindEvents() {
   document.addEventListener('click', (ev) => {
     const del = ev.target.closest('[data-del]');
     if (del) { confirmDeleteTx(del.dataset.del); return; }
-
-    const delCat = ev.target.closest('[data-del-cat]');
-    if (delCat) { deleteCategory(delCat.dataset.delCat); return; }
 
     const delAcc = ev.target.closest('[data-del-acc]');
     if (delAcc) { deleteAccount(delAcc.dataset.delAcc); return; }
@@ -1790,8 +1772,7 @@ function bindEvents() {
     const typeBtn = ev.target.closest('#sheet-type-seg button');
     if (typeBtn) {
       app.ui.sheetType = typeBtn.dataset.type;
-      app.ui.sheetCategory = null;
-      syncSheetType();
+        syncSheetType();
       renderSheetForm();
       return;
     }
@@ -1822,7 +1803,7 @@ function bindEvents() {
   $('#lock-form').addEventListener('submit', handleUnlock);
   $('#lock-reset').addEventListener('click', async () => {
     if (!confirm('Effacer toutes les données et repartir de zéro ? Cette action est définitive.')) return;
-    await Promise.all(['transactions', 'accounts', 'categories'].map(dbClear));
+    await Promise.all(['transactions', 'accounts'].map(dbClear));
     app.meta.pin = null;
     app.meta.onboarded = true;
     await saveMeta();
@@ -1877,7 +1858,7 @@ function listBudgetFocus() {
 function confirmDeleteTx(id) {
   const t = TXS().find((x) => x.id === id);
   if (!t) return;
-  const label = t.label || catById(t.category_id)?.name || 'cette opération';
+  const label = t.label || 'cette opération';
   if (!confirm(`Supprimer « ${label} » ?`)) return;
   deleteTransaction(id);
 }

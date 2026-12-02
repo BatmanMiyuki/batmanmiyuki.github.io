@@ -2,7 +2,7 @@
    Stratégie : "cache d'abord" pour le shell, réseau ensuite.
    Aucune requête ne sort de l'application : il n'y a pas d'API distante. */
 
-const VERSION = 'compte-v9';
+const VERSION = 'compte-v16';
 const SHELL = [
   './',
   './index.html',

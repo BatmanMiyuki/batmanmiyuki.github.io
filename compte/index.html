@@ -227,15 +227,16 @@
             </div>
 
             <div class="field">
-              <label class="eyebrow" for="tx-cat">Catégorie</label>
-              <div class="cat-grid" id="cat-grid"></div>
+              <label class="eyebrow" for="tx-label">
+                Libellé <span class="optional">c'est ta catégorie</span>
+              </label>
+              <input id="tx-label" type="text" maxlength="80" list="label-suggestions"
+                     placeholder="Courses, loyer, salaire…" autocomplete="off">
+              <datalist id="label-suggestions"></datalist>
+              <div class="label-chips" id="label-chips"></div>
             </div>
 
             <div class="form-row">
-              <div class="field">
-                <label class="eyebrow" for="tx-label">Libellé <span class="optional">facultatif</span></label>
-                <input id="tx-label" type="text" maxlength="80" placeholder="Courses, loyer, salaire…">
-              </div>
               <div class="field">
                 <label class="eyebrow" for="tx-date">Date</label>
                 <input id="tx-date" type="date" required>
@@ -277,11 +278,11 @@
       <div class="two-col">
         <article class="card">
           <div class="card-head">
-            <h2>Répartition des dépenses</h2>
+            <h2>Répartition par libellé</h2>
             <span class="muted small" id="donut-sub">—</span>
           </div>
           <div class="donut-wrap">
-            <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="Répartition par catégorie"></svg>
+            <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="Répartition par libellé"></svg>
             <ul class="breakdown" id="breakdown-full"></ul>
           </div>
         </article>
@@ -298,14 +299,14 @@
       <article class="card">
         <div class="card-head">
           <h2>Budget <span id="budget-month"></span></h2>
-          <span class="muted small">Dépenses du mois en cours — alerte à 80 %</span>
+          <span class="muted small">Un plafond par libellé — alerte à 80 %</span>
         </div>
         <ul class="budget-list" id="budget-list"></ul>
         <p class="empty" id="budget-empty" hidden>Aucun plafond défini pour l'instant.</p>
 
         <form class="budget-add" id="budget-add-form">
           <div class="field">
-            <label class="eyebrow" for="budget-add-cat">Suivre une catégorie</label>
+            <label class="eyebrow" for="budget-add-cat">Suivre un libellé</label>
             <select class="select" id="budget-add-cat"></select>
           </div>
           <div class="field">
@@ -374,32 +375,6 @@
       </div>
 
       <div class="two-col">
-        <article class="card">
-          <div class="card-head"><h2>Catégories</h2></div>
-          <ul class="cat-manage" id="cat-manage"></ul>
-          <form class="stack-form" id="cat-form" autocomplete="off">
-            <div class="form-row">
-              <div class="field field-emoji">
-                <label class="eyebrow" for="cat-emoji">Icône</label>
-                <input id="cat-emoji" type="text" maxlength="4" value="🎯">
-              </div>
-              <div class="field">
-                <label class="eyebrow" for="cat-name">Nom</label>
-                <input id="cat-name" type="text" maxlength="30" placeholder="Animaux, Bricolage…" required>
-              </div>
-              <div class="field">
-                <label class="eyebrow" for="cat-kind">Type</label>
-                <select class="select" id="cat-kind">
-                  <option value="depense">Dépense</option>
-                  <option value="revenu">Revenu</option>
-                </select>
-              </div>
-            </div>
-            <button class="btn btn-block" type="submit">Créer la catégorie</button>
-          </form>
-          <p class="form-msg" id="cat-msg" hidden></p>
-        </article>
-
         <article class="card">
           <div class="card-head"><h2>Données & sécurité</h2></div>
           <ul class="settings">
@@ -514,9 +489,12 @@
       </div>
     </div>
 
-    <div class="field" id="sheet-cat-field">
-      <label class="eyebrow">Catégorie</label>
-      <div class="cat-grid" id="sheet-cat-grid"></div>
+    <div class="field">
+      <label class="eyebrow" for="sheet-label">Libellé <span class="optional">ta catégorie</span></label>
+      <input id="sheet-label" type="text" maxlength="80" list="sheet-label-suggestions"
+             placeholder="Courses, loyer…" autocomplete="off">
+      <datalist id="sheet-label-suggestions"></datalist>
+      <div class="label-chips" id="sheet-label-chips"></div>
     </div>
 
     <div class="form-row" id="sheet-transfer-row" hidden>
@@ -531,10 +509,6 @@
     </div>
 
     <div class="form-row">
-      <div class="field">
-        <label class="eyebrow" for="sheet-label">Libellé <span class="optional">facultatif</span></label>
-        <input id="sheet-label" type="text" maxlength="80" placeholder="Courses, loyer…">
-      </div>
       <div class="field">
         <label class="eyebrow" for="sheet-date">Date</label>
         <input id="sheet-date" type="date" required>
@@ -573,5 +547,5 @@
 </div>
 
 <script src="assets/app.js"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a638cf60ab51bccd',t:'MTc5NjE5ODU1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a638cf60ab51bccd',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
