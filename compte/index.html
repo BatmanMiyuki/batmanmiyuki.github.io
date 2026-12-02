@@ -124,6 +124,10 @@
             <div class="wallet-amount" id="cash-amount">0,00 €</div>
           </div>
           <p class="wallet-sub" id="cash-sub">dans mon portefeuille</p>
+          <div class="wallet-actions">
+            <button class="btn btn-sm" type="button" data-cash="in">＋ Ajouter</button>
+            <button class="btn btn-sm" type="button" data-cash="out">− Retirer</button>
+          </div>
         </article>
       </div>
 
@@ -142,6 +146,11 @@
             <button data-days="365">1 an</button>
             <button data-days="0">Tout</button>
           </div>
+        </div>
+        <div class="chart-legend" id="chart-legend" hidden>
+          <span class="lg"><i class="lg-line"></i>Total</span>
+          <span class="lg"><i class="lg-line is-cash"></i>Espèces</span>
+          <span class="lg"><i class="lg-line is-card"></i>Carte &amp; comptes</span>
         </div>
         <div class="chart-wrap" id="chart-wrap">
           <svg id="chart" role="img" aria-label="Évolution du solde"></svg>
@@ -244,8 +253,9 @@
             </div>
 
             <div class="field" id="account-field">
-              <label class="eyebrow">Compte</label>
-              <div class="chips-row" id="account-chips-form"></div>
+              <label class="eyebrow" id="account-label">Payé avec quoi ?</label>
+              <div class="chips-row pay-row" id="account-chips-form"></div>
+              <p class="field-hint">Carte ou espèces — c'est le compte qui le dit.</p>
             </div>
 
             <button class="btn btn-primary btn-block btn-tall" type="submit" id="tx-submit">

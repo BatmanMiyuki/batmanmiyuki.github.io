@@ -329,6 +329,10 @@ const TXS = () => app.transactions;
 
 const accById = (id) => ACCS().find((a) => a.id === id);
 
+/** Nom lisible d'un type de compte. */
+const KIND_LABEL = { courant: 'carte', epargne: 'épargne', cash: 'espèces' };
+const kindLabel = (k) => KIND_LABEL[k] || k;
+
 /** Solde d'un compte : la somme des mouvements (aucun solde stocké). */
 function accountBalance(accountId) {
   let total = 0;
@@ -364,23 +368,40 @@ function periodRange(days) {
 
 /** Solde cumulé jour par jour sur une période. */
 function balanceSeries(fromIso, toIso) {
-  let running = 0;
-  for (const t of TXS()) {
-    if (t.date < fromIso) running += (t.type === 'in' || t.type === 'transfer_in') ? t.amount : -t.amount;
-  }
+  const cashIds = new Set(ACCS().filter((a) => a.kind === 'cash').map((a) => a.id));
+  const running = { total: 0, cash: 0 };
   const deltas = new Map();
+
   for (const t of TXS()) {
-    if (t.date < fromIso || t.date > toIso) continue;
     const d = (t.type === 'in' || t.type === 'transfer_in') ? t.amount : -t.amount;
-    deltas.set(t.date, (deltas.get(t.date) || 0) + d);
+    const isCash = cashIds.has(t.account_id);
+    if (t.date < fromIso) {
+      running.total += d;
+      if (isCash) running.cash += d;
+      continue;
+    }
+    if (t.date > toIso) continue;
+    const entry = deltas.get(t.date) || { total: 0, cash: 0 };
+    entry.total += d;
+    if (isCash) entry.cash += d;
+    deltas.set(t.date, entry);
   }
 
   const series = [];
   let cursor = fromIso;
   let guard = 0;
   while (cursor <= toIso && guard++ < 4000) {
-    running += deltas.get(cursor) || 0;
-    series.push({ date: cursor, balance: Math.round(running * 100) / 100 });
+    const day = deltas.get(cursor);
+    if (day) {
+      running.total += day.total;
+      running.cash += day.cash;
+    }
+    series.push({
+      date: cursor,
+      balance: Math.round(running.total * 100) / 100,
+      cash: Math.round(running.cash * 100) / 100,
+      card: Math.round((running.total - running.cash) * 100) / 100,
+    });
     cursor = addDays(cursor, 1);
   }
   return series;
@@ -605,7 +626,7 @@ function renderHome() {
     <li>
       <span>${esc(a.name)}</span>
       <b class="${accountBalance(a.id) < 0 ? 'neg' : ''}">${app.meta.private ? '•••' : money(accountBalance(a.id))}</b>
-      <span class="acc-kind">${esc(a.kind)}</span>
+      <span class="acc-kind">${esc(kindLabel(a.kind))}</span>
     </li>`).join('');
 
   /* ---- graphique + KPI ---- */
@@ -619,6 +640,8 @@ function renderHome() {
   $('#kpi-perday').textContent = app.meta.private ? hiddenMoney : money(perDay);
   $('#kpi-perday').classList.toggle('pos', perDay > 0);
 
+  const legend = $('#chart-legend');
+  if (legend) legend.hidden = !series.some((pt) => pt.cash !== 0);
   drawLineChart(series);
   renderRecent();
   renderBreakdown($('#breakdown'), stats.byLabel, stats.expenses, 5);
@@ -698,6 +721,10 @@ function renderOps() {
     renderOps();
   });
   $$('#type-seg button').forEach((b) => b.classList.toggle('is-active', b.dataset.type === app.ui.txType));
+  const accLabel = $('#account-label');
+  if (accLabel) {
+    accLabel.textContent = app.ui.txType === 'in' ? 'Reçu sur quel compte ?' : 'Payé avec quoi ?';
+  }
   const btn = $('#tx-submit');
   btn.textContent = app.ui.txType === 'in' ? "Ajouter l'entrée" : 'Ajouter la dépense';
 
@@ -736,7 +763,11 @@ function renderLabelChips(container, input, kind) {
 function renderAccountChips(container, selectedId, onPick) {
   if (!container) return;
   container.innerHTML = ACCS().map((a) => `
-    <button type="button" class="${a.id === selectedId ? 'is-active' : ''}" data-acc="${a.id}">${esc(a.name)}</button>
+    <button type="button" class="pay-chip ${a.id === selectedId ? 'is-active' : ''}"
+            data-acc="${a.id}" data-kind="${esc(a.kind)}">
+      <span class="pay-ico" aria-hidden="true">${a.kind === 'cash' ? '💶' : a.kind === 'epargne' ? '🏦' : '💳'}</span>
+      <span>${esc(a.name)}</span>
+    </button>
   `).join('');
   container.onclick = (ev) => {
     const btn = ev.target.closest('[data-acc]');
@@ -1001,7 +1032,9 @@ function drawLineChart(series) {
   const iw = W - pad.l - pad.r;
   const ih = H - pad.t - pad.b;
 
+  const hasCash = series.some((p) => p.cash !== 0);
   const values = series.map((p) => p.balance);
+  if (hasCash) values.push(...series.map((p) => p.cash));
   let min = Math.min(...values, 0);
   let max = Math.max(...values, 0);
   if (max - min < 1) { max += 1; min -= 1; }
@@ -1071,6 +1104,21 @@ function drawLineChart(series) {
     'stroke-linejoin': 'round', 'stroke-linecap': 'round',
   }));
 
+  /* ---- couche espèces : la bourse, distincte du reste ---- */
+  if (hasCash) {
+    const cashLine = series.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(p.cash).toFixed(2)}`).join(' ');
+    svg.appendChild(el('path', {
+      d: cashLine, fill: 'none', stroke: '#fbbf24', 'stroke-width': 1.9,
+      'stroke-dasharray': '5 4', 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+      opacity: .95,
+    }));
+    const lastIdx = series.length - 1;
+    svg.appendChild(el('circle', {
+      cx: x(lastIdx), cy: y(series[lastIdx].cash), r: 3.4,
+      fill: '#fbbf24', stroke: 'var(--surface)', 'stroke-width': 2,
+    }));
+  }
+
   const last = series.length - 1;
   svg.appendChild(el('circle', {
     cx: x(last), cy: y(series[last].balance), r: 4.5,
@@ -1099,7 +1147,10 @@ function drawLineChart(series) {
     cursor.classList.add('is-visible');
 
     tip.hidden = false;
-    tip.innerHTML = `${fmtDate(p.date, 'long').replace(/^\w/, (m) => m.toUpperCase())}<br><b>${money(p.balance)}</b>`;
+    tip.innerHTML = `${fmtDate(p.date, 'long').replace(/^\w/, (m) => m.toUpperCase())}<br><b>${money(p.balance)}</b> au total`
+      + (hasCash
+        ? `<br><span class="tip-cash">${money(p.cash)}</span> en espèces<br><span class="tip-card">${money(p.card)}</span> carte &amp; comptes`
+        : '');
     tip.style.left = `${Math.min(wrapRect.width - 60, Math.max(60, pxX))}px`;
     tip.style.top = `${Math.max(30, pxY)}px`;
   };
@@ -1313,6 +1364,28 @@ async function submitTxForm(ev) {
 }
 
 /* --------------------------------------------------- feuille modale */
+
+/** Le compte espèces, créé à la demande si l'utilisateur n'en a pas. */
+async function ensureCashAccount() {
+  const found = ACCS().find((a) => a.kind === 'cash');
+  if (found) return found;
+  const account = { id: uid(), name: 'Espèces', kind: 'cash', created_at: Date.now() };
+  await dbPut('accounts', account);
+  app.accounts.push(account);
+  if (!app.meta.lastAccount) app.meta.lastAccount = account.id;
+  return account;
+}
+
+/** Ouvre la saisie rapide déjà réglée sur le compte espèces. */
+async function openCashSheet(type = 'in') {
+  const cash = await ensureCashAccount();
+  openSheet('tx');
+  app.ui.sheetType = type;
+  app.ui.sheetAccount = cash.id;
+  syncSheetType();
+  renderSheetForm();
+  setTimeout(() => $('#sheet-amount')?.focus(), 220);
+}
 
 function openSheet(kind = 'tx') {
   const backdrop = $('#sheet-backdrop');
@@ -1760,6 +1833,12 @@ function bindEvents() {
 
   /* feuille modale */
   $('#fab').addEventListener('click', () => openSheet('tx'));
+  $('#wallet-card')?.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-cash]');
+    if (!btn) return;
+    ev.stopPropagation();
+    openCashSheet(btn.dataset.cash === 'out' ? 'out' : 'in');
+  });
   $('#sheet-close').addEventListener('click', closeSheet);
   $('#sheet-backdrop').addEventListener('click', closeSheet);
 
