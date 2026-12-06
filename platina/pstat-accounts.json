@@ -6,7 +6,7 @@
       "label": "BATMAN_Miyukii",
       "version": 1,
       "locale": "fr-FR",
-      "generatedAt": "2026-11-29T14:14:48.662Z",
+      "generatedAt": "2026-12-06T14:24:19.394Z",
       "profile": {
         "onlineId": "BATMAN_Miyukii",
         "avatarUrl": "",
@@ -14,8 +14,8 @@
       },
       "playStats": {
         "totalTitles": 223,
-        "totalDurationSeconds": 22556574,
-        "totalPlayCount": 5525,
+        "totalDurationSeconds": 22677728,
+        "totalPlayCount": 5560,
         "games": [
           {
             "titleId": "PPSA22327_00",
@@ -26,26 +26,11 @@
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 15,
-            "playDuration": "PT20H1M45S",
-            "durationSeconds": 72105,
+            "playCount": 22,
+            "playDuration": "PT27H9M19S",
+            "durationSeconds": 97759,
             "firstPlayedDateTime": "2026-10-18T15:06:50.850000Z",
-            "lastPlayedDateTime": "2026-11-29T12:38:35.290000Z"
-          },
-          {
-            "titleId": "PPSA10990_00",
-            "conceptId": 223118,
-            "name": "Roblox",
-            "originalName": "Roblox",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202604/0801/f2bdf0b6807d0e43c432e4de00f444df6c97732065904006.png",
-            "platform": "PS5",
-            "category": "ps5_native_game",
-            "service": "none(purchased)",
-            "playCount": 338,
-            "playDuration": "PT677H47M38S",
-            "durationSeconds": 2440058,
-            "firstPlayedDateTime": "2026-04-17T11:18:57.630000Z",
-            "lastPlayedDateTime": "2026-11-29T07:03:01.780000Z"
+            "lastPlayedDateTime": "2026-12-06T13:18:44.640000Z"
           },
           {
             "titleId": "PPSA01923_00",
@@ -56,11 +41,71 @@
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 935,
-            "playDuration": "PT928H8M1S",
-            "durationSeconds": 3341281,
+            "playCount": 942,
+            "playDuration": "PT934H23M53S",
+            "durationSeconds": 3363833,
             "firstPlayedDateTime": "2023-09-03T12:13:55.000000Z",
-            "lastPlayedDateTime": "2026-11-28T21:57:00.980000Z"
+            "lastPlayedDateTime": "2026-12-06T13:18:38.910000Z"
+          },
+          {
+            "titleId": "PPSA10990_00",
+            "conceptId": 223118,
+            "name": "Roblox",
+            "originalName": "Roblox",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202604/0801/f2bdf0b6807d0e43c432e4de00f444df6c97732065904006.png",
+            "platform": "PS5",
+            "category": "ps5_native_game",
+            "service": "none(purchased)",
+            "playCount": 347,
+            "playDuration": "PT685H46M25S",
+            "durationSeconds": 2468785,
+            "firstPlayedDateTime": "2026-04-17T11:18:57.630000Z",
+            "lastPlayedDateTime": "2026-12-06T00:31:56.820000Z"
+          },
+          {
+            "titleId": "PPSA05688_00",
+            "conceptId": 203946,
+            "name": "Spotify",
+            "originalName": "Spotify",
+            "coverUrl": "https://image.api.playstation.com/vulcan/img/rnd/202010/0105/nkAJcbaKJ1N0YP7JuRd3DdTc.png",
+            "platform": "PS5",
+            "category": "ps5_web_based_media_app",
+            "service": "other",
+            "playCount": 39,
+            "playDuration": "PT14H43M9S",
+            "durationSeconds": 52989,
+            "firstPlayedDateTime": "2023-12-20T17:09:10.930000Z",
+            "lastPlayedDateTime": "2026-12-06T00:31:52.140000Z"
+          },
+          {
+            "titleId": "PPSA01651_00",
+            "conceptId": 205453,
+            "name": "YouTube",
+            "originalName": "YouTube",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202009/3017/wYAvR9akyRjDjy75S4zCLAGi.png",
+            "platform": "PS5",
+            "category": "ps5_native_media_app",
+            "service": "other",
+            "playCount": 83,
+            "playDuration": "PT42H30M58S",
+            "durationSeconds": 153058,
+            "firstPlayedDateTime": "2023-12-24T20:30:53.780000Z",
+            "lastPlayedDateTime": "2026-12-05T23:15:32.100000Z"
+          },
+          {
+            "titleId": "PPSA01615_00",
+            "conceptId": 203054,
+            "name": "Netflix",
+            "originalName": "Netflix",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202010/1422/i0AxG1FE1AMNq0KrcXepdYrd.png",
+            "platform": "PS5",
+            "category": "ps5_native_media_app",
+            "service": "other",
+            "playCount": 23,
+            "playDuration": "PT24H11M52S",
+            "durationSeconds": 87112,
+            "firstPlayedDateTime": "2024-05-29T16:44:39.660000Z",
+            "lastPlayedDateTime": "2026-12-05T22:55:21.950000Z"
           },
           {
             "titleId": "CUSA04099_00",
@@ -198,21 +243,6 @@
             "lastPlayedDateTime": "2026-10-18T13:44:26.780000Z"
           },
           {
-            "titleId": "PPSA01651_00",
-            "conceptId": 205453,
-            "name": "YouTube",
-            "originalName": "YouTube",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202009/3017/wYAvR9akyRjDjy75S4zCLAGi.png",
-            "platform": "PS5",
-            "category": "ps5_native_media_app",
-            "service": "other",
-            "playCount": 82,
-            "playDuration": "PT42H18M1S",
-            "durationSeconds": 152281,
-            "firstPlayedDateTime": "2023-12-24T20:30:53.780000Z",
-            "lastPlayedDateTime": "2026-08-17T18:38:33.040000Z"
-          },
-          {
             "titleId": "PPSA33809_00",
             "conceptId": 228902,
             "name": "ADN",
@@ -241,21 +271,6 @@
             "durationSeconds": 390,
             "firstPlayedDateTime": "2026-08-16T22:05:57.070000Z",
             "lastPlayedDateTime": "2026-08-17T17:43:19.890000Z"
-          },
-          {
-            "titleId": "PPSA01615_00",
-            "conceptId": 203054,
-            "name": "Netflix",
-            "originalName": "Netflix",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202010/1422/i0AxG1FE1AMNq0KrcXepdYrd.png",
-            "platform": "PS5",
-            "category": "ps5_native_media_app",
-            "service": "other",
-            "playCount": 22,
-            "playDuration": "PT24H11M33S",
-            "durationSeconds": 87093,
-            "firstPlayedDateTime": "2024-05-29T16:44:39.660000Z",
-            "lastPlayedDateTime": "2026-08-17T17:39:43.720000Z"
           },
           {
             "titleId": "CUSA02779_00",
@@ -721,21 +736,6 @@
             "durationSeconds": 21,
             "firstPlayedDateTime": "2026-07-04T17:57:07.590000Z",
             "lastPlayedDateTime": "2026-07-04T17:57:34.810000Z"
-          },
-          {
-            "titleId": "PPSA05688_00",
-            "conceptId": 203946,
-            "name": "Spotify",
-            "originalName": "Spotify",
-            "coverUrl": "https://image.api.playstation.com/vulcan/img/rnd/202010/0105/nkAJcbaKJ1N0YP7JuRd3DdTc.png",
-            "platform": "PS5",
-            "category": "ps5_web_based_media_app",
-            "service": "other",
-            "playCount": 29,
-            "playDuration": "PT2H39M24S",
-            "durationSeconds": 9564,
-            "firstPlayedDateTime": "2023-12-20T17:09:10.930000Z",
-            "lastPlayedDateTime": "2026-07-04T03:11:10.590000Z"
           },
           {
             "titleId": "PPSA17296_00",
@@ -1312,7 +1312,7 @@
             "conceptId": 10000248,
             "name": "HITMAN World of Assassination",
             "originalName": "HITMAN World of Assassination",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202610/2311/b8eef1ed41e1a72df5174894082790fd23a115e6fe73eaf2.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202611/2614/d79922bcdf7d61a61b9016568b4d09ff28bd36edf382d832.png",
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
@@ -1762,7 +1762,7 @@
             "conceptId": 10009763,
             "name": "Zenless Zone Zero",
             "originalName": "Zenless Zone Zero",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202610/1406/d49402c271539cba203f446395138d5f3689647e2fc30abd.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202611/2508/12fdd5933639cedaab9b7045fa3d4bcf811354e7cac90501.png",
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
@@ -3378,5 +3378,5 @@
       "errors": []
     }
   ],
-  "generatedAt": "2026-11-29T14:14:48.663Z"
+  "generatedAt": "2026-12-06T14:24:19.395Z"
 }
