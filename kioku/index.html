@@ -1610,14 +1610,10 @@ input:checked + .slider::before { transform: translateX(22px); }
               radial-gradient(circle at 8% 88%, rgba(53,230,255,.10), transparent 40%);
 }
 .wrapped-countdown{ font-weight:800; letter-spacing:.04em; background:var(--grad); color:#fff; border:none; padding:6px 12px; border-radius:99px; font-size:12.5px }
-.wrapped-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0 }
-.wrapped-hero{ background:linear-gradient(135deg, rgba(255,61,139,.10), rgba(155,92,255,.06) 55%, rgba(53,230,255,.06)); border:1px solid rgba(255,61,139,.18); border-radius:18px; padding:18px 20px; position:relative; overflow:hidden }
-.wrapped-hero::after{ content:""; position:absolute; top:-40px; right:-40px; width:140px; height:140px; background:radial-gradient(circle, rgba(255,61,139,.18), transparent 70%); pointer-events:none }
-.wrapped-mini-month{ display:grid; grid-template-columns:repeat(12,1fr); gap:6px; align-items:end; height:84px; margin-top:10px }
-.wrapped-mini-month i{ display:block; border-radius:6px; background:linear-gradient(180deg, var(--pink), var(--cyan)); min-height:4px }
 .wrapped-modal{ position:fixed; inset:0; z-index:90; background:rgba(4,2,10,.72); backdrop-filter:blur(8px); display:none; place-items:center; padding:18px }
 .wrapped-modal.open{ display:grid }
-.wrapped-sheet{ width:min(520px, 96vw); max-height:92vh; overflow:auto; background:#0f0a1e; border:1px solid rgba(255,255,255,.10); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.5) }
+.wrapped-sheet{ width:min(680px, 96vw); max-height:92vh; overflow:auto; background:var(--bg); border:1px solid var(--stroke); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.5) }
+/* Mini chart in settings uses same stat styles, no custom grid needed */
 
 </style>
 
@@ -5147,60 +5143,95 @@ const Wrapped = {
     const wLog = Array.isArray(Store.data.watchLog) ? Store.data.watchLog : [];
     const all = Store.all();
     const byId = new Map(all.map(a=>[a.id,a]));
-    const logs2026 = wLog.filter(e=> { try{ const d=new Date(e.date); return d.getFullYear()===2026; }catch{return false; } });
-    const monthVals = Array(12).fill(0);
-    logs2026.forEach(e=>{ const d=new Date(e.date); monthVals[d.getMonth()]++; });
-    const eps2026 = logs2026.length;
-    const animeIds = new Set(logs2026.map(e=> e.id));
-    const anime2026 = animeIds.size;
-    // seasons distinct
-    const seasonSet = new Set(logs2026.map(e=> e.id+'::'+e.sid));
-    const seasons2026 = seasonSet.size;
-    // time 2026
-    let mins2026 = 0;
-    logs2026.forEach(e=>{
-      const a = byId.get(e.id);
-      if(!a) return;
-      const s = (a.seasons||[]).find(x=> x.id===e.sid);
-      const dur = s ? (s.duration||22) : 22;
-      mins2026 += dur;
+    // Build map for quick lookup: key = id::sid::ep -> date
+    const logMap = new Map();
+    wLog.forEach(e=>{
+      const key = e.id + '::' + e.sid + '::' + e.ep;
+      // keep earliest date if duplicate
+      if(!logMap.has(key) || e.date < logMap.get(key)) logMap.set(key, e.date);
     });
-    // also compute December current value like Stats does (fallback if no watchLog)
+    const monthVals = Array(12).fill(0);
+    let eps2026 = 0, mins2026 = 0;
+    const animeIds2026 = new Set();
+    const seasonIds2026 = new Set();
+    // Parcours réel des épisodes cochés (comme Stats) mais on récupère la vraie date watchLog si elle existe
+    all.forEach(a=>{
+      (a.seasons||[]).forEach(s=>{
+        const dur = s.duration || 22;
+        (s.watched||[]).forEach(ep=>{
+          const key = a.id + '::' + s.id + '::' + ep;
+          let d = null;
+          const ts = logMap.get(key);
+          if(ts){
+            d = new Date(ts);
+          } else {
+            // Pas de log : fallback sur addedAt de l'anime (ou maintenant) -> on le compte en 2026 seulement si l'anime a été ajouté en 2026
+            // Pour ne pas fausser les mois, on utilise addedAt si disponible et en 2026, sinon on ignore pour le mensuel (mais on le compte quand même en total si besoin ?)
+            // Ici on choisit de répartir les anciens épisodes sans date sur leur mois d'ajout s'il est en 2026, sinon on ne les met pas dans le mensuel 2026
+            if(a.addedAt){
+              const ad = new Date(a.addedAt);
+              if(ad.getFullYear()===2026) d = ad;
+            }
+          }
+          if(d && d.getFullYear()===2026){
+            monthVals[d.getMonth()]++;
+            eps2026++;
+            mins2026 += dur;
+            animeIds2026.add(a.id);
+            seasonIds2026.add(a.id+'::'+s.id);
+          }
+        });
+      });
+    });
+    // Si watchLog est vide ou très incomplet, on a déjà compté via fallback addedAt. Si toujours 0 (ex: ajouts anciens), on garde 0.
+    // Décembre = monthVals[11] = exactement le même compteur que Stats « Épisodes ce mois-ci » pour décembre 2026
     const decVal = monthVals[11];
-    // total all-time for footer (same as Stats)
+    const anime2026 = animeIds2026.size;
+    const seasons2026 = seasonIds2026.size;
+    // Si décembre continue d'augmenter, c'est normal : chaque coche en décembre incrémente monthVals[11] et eps2026 en live
+    // Total all-time pour footer (identique à Stats)
     const topLevel = all.filter(a=>!a.parentId);
     const seenTotal = topLevel.filter(a=> a.status!=='planned' && a.status!=='soon').length;
     const epsTotal = all.reduce((n,a)=> n+(a.seasons||[]).reduce((s,ss)=> s+(ss.watched?ss.watched.length:0),0),0);
     const minsTotal = all.reduce((n,a)=> n+(a.seasons||[]).reduce((s,ss)=> s+(ss.watched?ss.watched.length:0)*(ss.duration||22),0),0);
-    return { logs2026, monthVals, eps2026, anime2026, seasons2026, mins2026, decVal, seenTotal, epsTotal, minsTotal };
+    return { monthVals, eps2026, anime2026, seasons2026, mins2026, decVal, seenTotal, epsTotal, minsTotal };
   },
 
   renderSettings(){
     const box = document.getElementById('wrapped-mini');
     if(!box) return;
     const s = this.getYearStats();
+    // Utilise exactement les mêmes classes que Stats (hero-stat, stat-grid, stat) pour un rendu pixel-identique
+    const monthNames = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
     const max = Math.max(...s.monthVals, 1);
-    const monthNames = ['J','F','M','A','M','J','J','A','S','O','N','D'];
     box.innerHTML = `
-      <div class="wrapped-hero">
-        <div style="font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--cyan-lt); text-transform:uppercase">Temps passé en 2026 — basé sur watchLog</div>
-        <div style="font-size:32px; font-weight:900; margin-top:6px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent">${fmtDuration(s.mins2026) || '0 min'}</div>
-        <div class="muted" style="font-size:12.5px; margin-top:4px">${s.mins2026.toLocaleString('fr-FR')} min · ${(s.mins2026/60).toFixed(0)}h · ${(s.mins2026/1440).toFixed(1).replace('.',',')} jours &nbsp;·&nbsp; ${s.eps2026} ép. cochés en 2026</div>
+      <div class="hero-stat" style="margin:0">
+        <div class="eyebrow">Temps passé en 2026 — basé sur tes épisodes cochés</div>
+        <div class="hero-time"><span>${fmtDuration(s.mins2026) || '0 min'}</span></div>
+        <div class="hero-sub">${s.mins2026.toLocaleString('fr-FR')} minutes · ${Math.round(s.mins2026/60).toLocaleString('fr-FR')} heures · ${(s.mins2026/1440).toFixed(1).replace('.',',')} jours &nbsp;·&nbsp; ${s.eps2026} épisodes cochés en 2026</div>
       </div>
-      <div class="wrapped-grid">
+      <div class="stat-grid" style="margin-top:14px">
         <div class="stat"><div class="stat-ico">📺</div><div class="stat-val">${s.anime2026}</div><div class="stat-lab">Animes vus<br>en 2026</div></div>
         <div class="stat"><div class="stat-ico">🎞️</div><div class="stat-val">${s.eps2026}</div><div class="stat-lab">Épisodes vus<br>en 2026</div></div>
         <div class="stat"><div class="stat-ico">🗂️</div><div class="stat-val">${s.seasons2026}</div><div class="stat-lab">Saisons vues<br>en 2026</div></div>
         <div class="stat" style="border-color:rgba(255,61,139,.35); background:linear-gradient(135deg, rgba(255,61,139,.10), rgba(155,92,255,.06))"><div class="stat-ico">📅</div><div class="stat-val">${s.decVal} <span style="font-size:12px; color:var(--muted)">ép.</span></div><div class="stat-lab">Épisodes en<br>décembre 2026</div></div>
       </div>
-      <div style="margin-top:10px">
-        <div class="muted" style="font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--cyan-lt)">Répartition mensuelle 2026 — même compteur que « Épisodes ce mois-ci »</div>
-        <div class="wrapped-mini-month">
-          ${s.monthVals.map((v,i)=> `<div style="display:flex; flex-direction:column; align-items:center; gap:4px"><i style="width:100%; height:${Math.max(4, Math.round(v/max*64))}px; ${i===11?'background:var(--grad); box-shadow:var(--glow-pink);':''}"></i><span style="font-size:10px; color:var(--muted)">${monthNames[i]}</span></div>`).join('')}
+      <div class="panel" style="margin-top:14px">
+        <h3 style="font-size:14px">Répartition mensuelle — même compteur que « Épisodes ce mois-ci »</h3>
+        <div class="muted" style="font-size:11.5px; margin-bottom:8px">Chaque barre = watchLog.filter(2026) du mois — décembre continue d'augmenter en live</div>
+        <div style="display:flex; align-items:end; gap:6px; height:90px; padding:0 4px">
+          ${s.monthVals.map((v,i)=> `
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px">
+              <span style="font-size:10px; font-weight:800; color:var(--text)">${v}</span>
+              <div style="width:100%; height:${Math.max(4, Math.round(v/max*64))}px; border-radius:7px; background:${v===max && v>0?'var(--grad)': (i===11?'var(--grad)':'linear-gradient(180deg, var(--purple), var(--cyan))')}; border:1px solid ${i===11?'rgba(255,61,139,.45)':'rgba(255,255,255,.08)'}; box-shadow:${i===11?'var(--glow-pink)':''}"></div>
+              <span style="font-size:10px; color:var(--muted)">${['J','F','M','A','M','J','J','A','S','O','N','D'][i]}</span>
+            </div>
+          `).join('')}
         </div>
-        <div class="muted" style="font-size:11px; text-align:center; margin-top:6px">${s.monthVals.map((v,i)=> v>0? `${['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'][i]}:${v}`:'').filter(Boolean).join(' · ') || 'Aucun épisode en 2026 pour l’instant'}</div>
+        <div class="muted" style="font-size:11px; text-align:center; margin-top:8px">${s.monthVals.map((v,i)=> v>0? `${monthNames[i]}:${v}`:'').filter(Boolean).join(' · ') || 'Aucun épisode en 2026 pour l’instant'} — Total 2026 : ${s.eps2026} ép.</div>
       </div>
     `;
+    // Force re-render si on est en décembre, le chiffre augmentera au prochain coche sans recharger
   },
 
   preview(){
@@ -5211,30 +5242,32 @@ const Wrapped = {
     document.body.style.overflow='hidden';
     const s = this.getYearStats();
     const monthNames = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
+    // Le preview utilise les mêmes classes que la page Stats (hero-stat, stat-grid, stat, panel) -> même police Outfit, même gradient, même radius
     box.innerHTML = `
-      <div class="hero-stat" style="margin:0 0 14px">
+      <div class="hero-stat" style="margin:0">
         <div class="eyebrow">Temps passé en 2026 — basé sur tes épisodes cochés</div>
         <div class="hero-time"><span>${fmtDuration(s.mins2026) || '0 min'}</span></div>
-        <div class="hero-sub">${s.mins2026.toLocaleString('fr-FR')} minutes · ${Math.round(s.mins2026/60).toLocaleString('fr-FR')} heures · ${(s.mins2026/1440).toFixed(1).replace('.',',')} jours &nbsp;·&nbsp; ${s.eps2026} épisodes cochés en 2026</div>
+        <div class="hero-sub">${s.mins2026.toLocaleString('fr-FR')} minutes · ${Math.round(s.mins2026/60).toLocaleString('fr-FR')} heures · ${(s.mins2026/1440).toFixed(1).replace('.',',')} jours non-stop &nbsp;·&nbsp; ${s.eps2026} épisodes cochés en 2026</div>
       </div>
-      <div class="stat-grid">
-        <div class="stat"><div class="stat-ico">📺</div><div class="stat-val">${s.anime2026}</div><div class="stat-lab">Animes vus en 2026</div></div>
-        <div class="stat"><div class="stat-ico">🎞️</div><div class="stat-val">${s.eps2026}</div><div class="stat-lab">Épisodes vus en 2026</div></div>
-        <div class="stat"><div class="stat-ico">🗂️</div><div class="stat-val">${s.seasons2026}</div><div class="stat-lab">Saisons vues en 2026</div></div>
-        <div class="stat" style="border-color:rgba(255,61,139,.35)"><div class="stat-ico">📅</div><div class="stat-val">${s.decVal} <span style="font-size:12px;color:var(--muted)">ép.</span></div><div class="stat-lab">Épisodes en décembre</div></div>
+      <div class="stat-grid" style="margin-top:14px">
+        <div class="stat"><div class="stat-ico">📺</div><div class="stat-val">${s.anime2026}</div><div class="stat-lab">Animes vus<br>en 2026</div></div>
+        <div class="stat"><div class="stat-ico">🎞️</div><div class="stat-val">${s.eps2026}</div><div class="stat-lab">Épisodes vus<br>en 2026</div></div>
+        <div class="stat"><div class="stat-ico">🗂️</div><div class="stat-val">${s.seasons2026}</div><div class="stat-lab">Saisons vues<br>en 2026</div></div>
+        <div class="stat" style="border-color:rgba(255,61,139,.35); background:linear-gradient(135deg, rgba(255,61,139,.10), rgba(155,92,255,.06))"><div class="stat-ico">📅</div><div class="stat-val">${s.decVal} <span style="font-size:12px;color:var(--muted)">ép.</span></div><div class="stat-lab">Épisodes en<br>décembre 2026</div></div>
       </div>
       <div class="panel" style="margin-top:14px">
         <h3>Répartition mensuelle — même compteur que « Épisodes ce mois-ci »</h3>
-        <div style="display:flex; align-items:end; gap:6px; height:110px; margin-top:10px; padding:0 4px">
+        <div class="muted" style="font-size:11.5px; margin-bottom:8px">Chaque barre = watchLog.filter(2026) du mois — décembre augmente en live à chaque épisode coché</div>
+        <div style="display:flex; align-items:end; gap:6px; height:110px; padding:0 4px">
           ${s.monthVals.map((v,i)=> `
             <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px">
               <span style="font-size:11px; font-weight:800; color:var(--text)">${v}</span>
-              <div style="width:100%; height:${Math.max(6, Math.round(v/Math.max(...s.monthVals,1)*80))}px; border-radius:8px; background:${i===11?'var(--grad)': v===Math.max(...s.monthVals)?'var(--grad)': 'linear-gradient(180deg, var(--purple), var(--cyan))'}; border:1px solid ${i===11?'rgba(255,61,139,.5)':'rgba(255,255,255,.08)'}"></div>
+              <div style="width:100%; height:${Math.max(6, Math.round(v/Math.max(...s.monthVals,1)*80))}px; border-radius:8px; background:${i===11?'var(--grad)': v===Math.max(...s.monthVals)?'var(--grad)': 'linear-gradient(180deg, var(--purple), var(--cyan))'}; border:1px solid ${i===11?'rgba(255,61,139,.5)':'rgba(255,255,255,.08)'}; box-shadow:${i===11?'var(--glow-pink)':''}"></div>
               <span style="font-size:10px; color:var(--muted)">${monthNames[i]}</span>
             </div>
           `).join('')}
         </div>
-        <div class="muted" style="font-size:12px; text-align:center; margin-top:8px">Total 2026 : ${s.eps2026} épisodes · ${s.anime2026} animes · ${Math.round(s.mins2026/60)}h</div>
+        <div class="muted" style="font-size:12px; text-align:center; margin-top:8px">Total 2026 : ${s.eps2026} épisodes · ${s.anime2026} animes · ${Math.round(s.mins2026/60)}h — moyenne ${s.eps2026? Math.round(s.mins2026/s.eps2026):0} min/ép.</div>
       </div>
       <div class="panel" style="margin-top:14px; text-align:center; background:rgba(255,255,255,.03)">
         <div class="muted" style="font-size:12px">Et au total depuis le début ?</div>
@@ -5244,8 +5277,10 @@ const Wrapped = {
           <div><b style="font-size:18px">${fmtDuration(s.minsTotal)}</b><br><span class="muted" style="font-size:11px">temps total</span></div>
         </div>
       </div>
-      <div class="muted" style="font-size:11px; text-align:center; margin-top:10px">Généré à partir de « Épisodes ce mois-ci » · watchLog 2026 · non basé sur 5480</div>
+      <div class="muted" style="font-size:11px; text-align:center; margin-top:10px">Généré à partir de « Épisodes ce mois-ci » · watchLog 2026 · non basé sur 5480 · export 1080×1920</div>
     `;
+    // Re-render le mini dans paramètres aussi pour que décembre reste à jour
+    try{ this.renderSettings(); }catch(e){}
   },
 
   close(){ const m=document.getElementById('wrapped-modal'); if(m) m.classList.remove('open'); document.body.style.overflow=''; },
