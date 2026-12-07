@@ -188,6 +188,134 @@
   .nav-badge{position:absolute;top:3px;left:calc(50% + 3px);background:var(--red);color:#fff;
              font-size:.62rem;font-weight:900;min-width:18px;height:18px;border-radius:999px;
              display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+
+  /* ---------- Wrap Up 2026 : Bouton + Décompte ---------- */
+  .wrapup-cta-wrap{margin:0 0 16px}
+  .empty-hero .wrapup-cta-wrap{max-width:460px;margin:0 auto 20px;text-align:left}
+  .wrapup-btn{position:relative;width:100%;border:2.5px solid var(--black);border-radius:24px;
+              padding:16px 18px;cursor:pointer;text-align:left;overflow:hidden;
+              background:linear-gradient(135deg,#121218 0%,#241338 52%,#16161f 100%);
+              color:#fff;box-shadow:0 8px 26px rgba(18,18,24,.26);transition:transform .16s ease,box-shadow .16s ease}
+  .wrapup-btn::before{content:"";position:absolute;inset:-40% -20%;pointer-events:none;
+              background:radial-gradient(circle at 85% 20%,rgba(255,252,0,.28),transparent 45%),
+                         radial-gradient(circle at 15% 85%,rgba(168,85,247,.28),transparent 48%)}
+  .wrapup-btn:hover{transform:translateY(-1px);box-shadow:0 11px 30px rgba(18,18,24,.32)}
+  .wrapup-btn:active{transform:scale(.985)}
+  .wrapup-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .wrapup-pill{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);
+               font-size:.7rem;font-weight:900;letter-spacing:.7px;text-transform:uppercase;
+               padding:4px 10px;border-radius:999px}
+  .wrapup-pill .dot{width:7px;height:7px;border-radius:50%;background:#d63030;animation:wrapPulse 1.3s infinite}
+  @keyframes wrapPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+  .wrapup-arrow{font-weight:900;font-size:.86rem;color:var(--yellow);white-space:nowrap}
+  .wrapup-main{position:relative;display:flex;align-items:center;gap:12px}
+  .wrapup-em{flex:0 0 46px;width:46px;height:46px;border-radius:15px;background:rgba(255,252,0,.15);
+             border:1.5px solid rgba(255,252,0,.45);display:flex;align-items:center;justify-content:center;font-size:1.55rem}
+  .wrapup-txt strong{display:block;font-size:1.16rem;font-weight:900;letter-spacing:-.3px;color:#fff}
+  .wrapup-txt span{display:block;font-size:.84rem;color:#d4d4df;margin-top:2px;line-height:1.35}
+  .wrapup-timer-bar{position:relative;margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.13);
+                    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .wrapup-timer-lbl{font-size:.75rem;color:#bdbdc9;font-weight:700}
+  .wrapup-cd{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+  .wrapup-cd b{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:var(--yellow);
+               padding:3px 7px;border-radius:8px;font-size:.8rem;font-weight:900;min-width:34px;text-align:center}
+  .wrapup-cd i{font-style:normal;color:#8e8ea0;font-weight:900;font-size:.78rem}
+
+  /* Petit bouton Wrap Up dans la topbar */
+  .topbar-wrap-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 12px;
+                   border-radius:999px;border:2px solid var(--black);background:var(--black);color:var(--yellow);
+                   font-size:.78rem;font-weight:900;cursor:pointer;white-space:nowrap}
+  .topbar-wrap-btn:active{transform:scale(.95)}
+  @media(max-width:420px){.topbar-wrap-btn .tw-lbl{display:none}}
+
+  /* ---------- Stories Plein Écran Wrap Up 2026 ---------- */
+  .wrapup-overlay{position:fixed;inset:0;z-index:200;background:rgba(8,8,12,.92);backdrop-filter:blur(10px);
+                  display:flex;align-items:center;justify-content:center;padding:0;animation:fadeWrap .2s ease-out}
+  @keyframes fadeWrap{from{opacity:0}to{opacity:1}}
+  .story-shell{position:relative;width:100%;max-width:430px;height:100dvh;max-height:820px;
+               display:flex;flex-direction:column;overflow:hidden;color:#fff;user-select:none;
+               box-shadow:0 22px 60px rgba(0,0,0,.65)}
+  @media(min-width:500px){.story-shell{height:min(92dvh,800px);border-radius:30px;border:2px solid rgba(255,255,255,.18)}}
+  .story-shell[data-theme="0"]{background:radial-gradient(circle at 80% 15%,#3b1d6e 0%,#14131c 55%,#0c0c12 100%)}
+  .story-shell[data-theme="1"]{background:radial-gradient(circle at 20% 20%,#594a00 0%,#191812 56%,#0d0d11 100%)}
+  .story-shell[data-theme="2"]{background:radial-gradient(circle at 80% 25%,#0f4c5c 0%,#121a24 58%,#0b0e14 100%)}
+  .story-shell[data-theme="3"]{background:radial-gradient(circle at 25% 20%,#6a1b4d 0%,#1b1220 58%,#0d0a10 100%)}
+  .story-shell[data-theme="4"]{background:radial-gradient(circle at 50% 12%,#4c2a85 0%,#161426 55%,#0c0c14 100%)}
+  .story-shell[data-theme="5"]{background:linear-gradient(160deg,#1a1924 0%,#111118 55%,#231934 100%)}
+
+  .story-top{position:relative;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 14px 8px}
+  .story-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:11px}
+  .story-bar{height:3.5px;background:rgba(255,255,255,.24);border-radius:99px;overflow:hidden}
+  .story-bar > span{display:block;height:100%;width:0%;background:var(--yellow);border-radius:99px;transition:width .1s linear}
+  .story-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .story-brand{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:800}
+  .story-brand .sb-ic{width:28px;height:28px;border-radius:9px;background:var(--yellow);color:var(--black);
+                      display:flex;align-items:center;justify-content:center;font-size:1rem}
+  .story-head-right{display:flex;align-items:center;gap:6px}
+  .story-exp-pill{font-size:.68rem;font-weight:800;background:rgba(255,255,255,.12);padding:4px 9px;
+                  border-radius:999px;color:#e5e5ef;font-variant-numeric:tabular-nums}
+  .story-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+               background:rgba(0,0,0,.35);color:#fff;font-size:1.05rem;font-weight:900;cursor:pointer}
+
+  .story-stage{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;
+               padding:16px 24px 18px;overflow-y:auto;z-index:3}
+  .story-slide{animation:slidePop .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes slidePop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  .st-kicker{display:inline-block;font-size:.73rem;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;
+             color:var(--yellow);margin-bottom:10px}
+  .st-big{font-size:4.5rem;font-weight:900;line-height:.95;color:var(--yellow);letter-spacing:-2px;margin:6px 0 10px;
+          text-shadow:0 8px 28px rgba(255,252,0,.22)}
+  .st-title{font-size:1.75rem;font-weight:900;line-height:1.15;letter-spacing:-.5px;margin-bottom:10px}
+  .st-sub{font-size:.96rem;color:#d5d5e2;line-height:1.55;margin:0 0 16px}
+  .st-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;
+          padding:15px 16px;margin-top:10px}
+  .st-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .st-mini{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:13px}
+  .st-mini .n{font-size:1.55rem;font-weight:900;color:var(--yellow);line-height:1.1}
+  .st-mini .l{font-size:.76rem;color:#c7c7d6;margin-top:4px;font-weight:700}
+
+  /* Graphique 12 mois dans les stories */
+  .months-chart{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;align-items:end;height:112px;
+                padding:14px 10px 6px;background:rgba(255,255,255,.06);border-radius:18px;border:1px solid rgba(255,255,255,.12);margin-top:12px}
+  .m-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+  .m-bar{width:100%;min-height:4px;background:rgba(255,255,255,.28);border-radius:6px 6px 3px 3px;transition:height .35s ease}
+  .m-col.peak .m-bar{background:var(--yellow);box-shadow:0 0 12px rgba(255,252,0,.5)}
+  .m-lbl{font-size:.6rem;font-weight:800;color:#b8b8c8}
+  .m-col.peak .m-lbl{color:var(--yellow)}
+
+  /* Personne mise en avant (premier/dernier bloqué) */
+  .st-person{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.09);
+             border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:12px 14px;margin-top:10px}
+  .st-person .tag{font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:var(--yellow)}
+  .st-person .u{font-size:1.02rem;font-weight:900;color:#fff;word-break:break-all}
+  .st-person .dt{font-size:.78rem;color:#c5c5d4;margin-top:2px}
+
+  /* Badge final & carte récap */
+  .recap-card-preview{background:linear-gradient(155deg,#181824 0%,#0f0f17 60%,#26183b 100%);
+                      border:2px solid var(--yellow);border-radius:24px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  .rc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .rc-badge{display:inline-block;background:var(--yellow);color:var(--black);font-weight:900;font-size:.72rem;
+            padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.6px}
+  .rc-big-row{display:flex;align-items:baseline;gap:10px;margin:4px 0 12px}
+  .rc-big-row .num{font-size:3.1rem;font-weight:900;color:var(--yellow);line-height:1}
+  .rc-big-row .lbl{font-size:.95rem;font-weight:800;color:#e5e5f0}
+  .rc-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .rc-stat{background:rgba(255,255,255,.07);border-radius:13px;padding:9px 11px}
+  .rc-stat span{display:block;font-size:.68rem;color:#b4b4c4;font-weight:700;text-transform:uppercase}
+  .rc-stat b{display:block;font-size:.92rem;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rc-rank{background:rgba(255,252,0,.12);border:1px solid rgba(255,252,0,.38);border-radius:14px;padding:10px 12px;
+           display:flex;align-items:center;gap:10px}
+  .rc-rank .em{font-size:1.6rem}
+  .rc-rank b{display:block;font-size:.92rem;color:var(--yellow)}
+  .rc-rank small{color:#d8d8e6;font-size:.76rem}
+
+  .story-foot{position:relative;z-index:5;padding:10px 18px calc(14px + env(safe-area-inset-bottom));
+              display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .story-nav-btn{border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;
+                 font-weight:800;font-size:.9rem;padding:11px 18px;border-radius:999px;cursor:pointer}
+  .story-nav-btn.primary{background:var(--yellow);border-color:var(--yellow);color:var(--black);flex:1}
+  .story-nav-btn:disabled{opacity:.35;cursor:default}
+
   [hidden]{display:none !important}
 </style>
 <script>
@@ -390,6 +518,7 @@
         <div class="brand-sub" id="viewSubtitle">Mes bloqués Snapchat</div>
       </div>
     </div>
+    <button class="topbar-wrap-btn" type="button" id="topbarWrapBtn" title="Ouvrir ton Wrap Up 2026" hidden>✨ <span class="tw-lbl">Wrap Up 2026</span></button>
     <button class="icon-btn" type="button" id="headerImportBtn" title="Importer un export" aria-label="Importer un export">＋</button>
     <button class="icon-btn light" type="button" id="headerSettingsBtn" title="Réglages" aria-label="Réglages">⚙️</button>
   </header>
@@ -405,6 +534,30 @@
         <div class="app-icon big">👻</div>
         <h1>Bienvenue sur SnapBlock</h1>
         <p>Découvre <strong>combien de personnes tu as bloquées</strong> sur Snapchat, et qui. Importe ton export officiel une fois : SnapBlock le lit sur ton appareil et garde ta liste en mémoire.</p>
+
+        <!-- Bouton Wrap Up 2026 (accueil vide) -->
+        <div class="wrapup-cta-wrap" data-wrapup-slot hidden>
+          <button class="wrapup-btn" type="button" data-open-wrapup>
+            <div class="wrapup-top">
+              <span class="wrapup-pill"><span class="dot"></span> ÉDITION LIMITÉE</span>
+              <span class="wrapup-arrow">Voir mon récap →</span>
+            </div>
+            <div class="wrapup-main">
+              <div class="wrapup-em">🎉</div>
+              <div class="wrapup-txt">
+                <strong>Wrap Up 2026</strong>
+                <span>Découvre ton récap de bloqués 2026 en stories !</span>
+              </div>
+            </div>
+            <div class="wrapup-timer-bar">
+              <span class="wrapup-timer-lbl">⏳ Disparaît le 1er janv. à 20h00 :</span>
+              <span class="wrapup-cd" data-wrapup-cd>
+                <b>--j</b><i>:</i><b>--h</b><i>:</i><b>--m</b><i>:</i><b>--s</b>
+              </span>
+            </div>
+          </button>
+        </div>
+
         <button class="btn large" type="button" data-goto="import">📥 Importer mon export Snapchat</button>
         <div class="btnrow"><button class="btn secondary" type="button" id="demoBtn2">🧪 Voir une démo d'abord</button></div>
         <div class="mini-steps">
@@ -415,6 +568,29 @@
       </div>
 
       <div data-requires-data hidden>
+        <!-- Bouton Wrap Up 2026 (tableau de bord avec données) -->
+        <div class="wrapup-cta-wrap" data-wrapup-slot hidden>
+          <button class="wrapup-btn" type="button" data-open-wrapup>
+            <div class="wrapup-top">
+              <span class="wrapup-pill"><span class="dot"></span> ÉDITION LIMITÉE</span>
+              <span class="wrapup-arrow">Lancer les stories →</span>
+            </div>
+            <div class="wrapup-main">
+              <div class="wrapup-em">🎉</div>
+              <div class="wrapup-txt">
+                <strong>SnapBlock Wrap Up 2026</strong>
+                <span id="wrapupBtnSub">Ton bilan 2026 des personnes bloquées est prêt</span>
+              </div>
+            </div>
+            <div class="wrapup-timer-bar">
+              <span class="wrapup-timer-lbl">⏳ Disparaît le 1er janv. à 20h00 :</span>
+              <span class="wrapup-cd" data-wrapup-cd>
+                <b>--j</b><i>:</i><b>--h</b><i>:</i><b>--m</b><i>:</i><b>--s</b>
+              </span>
+            </div>
+          </button>
+        </div>
+
         <section class="hero-card">
           <div class="lbl">🚫 Personnes bloquées</div>
           <div class="hero-num" id="statBlocked">0</div>
@@ -605,6 +781,11 @@
         <p>Vérifie que dans « Mes données » tu avais bien activé <strong>« Exporter des fichiers JSON »</strong> <em>et</em> <strong>« Données utilisateur »</strong>, puis refais un export si besoin. Le diagnostic ci-dessus montre les fichiers et clés détectés dans ton export.</p>
       </details>
 
+      <details>
+        <summary>🤖 Puis-je connecter un bot à mon compte Snapchat pour bloquer des personnes automatiquement ?</summary>
+        <p><strong>Surtout pas !</strong> Snapchat ne propose aucune API officielle permettant de lire ses amis ou de bloquer quelqu'un automatiquement. Tout bot ou script qui se connecte directement à ton compte utilise des méthodes non autorisées (reverse-engineering ou automatisation de navigateur) que les systèmes anti-bot de Snap détectent immédiatement : cela entraîne le <strong>verrouillage immédiat ou le bannissement définitif de ton compte</strong> (et parfois de ton téléphone via l'identifiant d'appareil). Pour garder ton compte 100 % en sécurité, ne donne jamais tes identifiants à un bot et utilise uniquement l'export officiel.</p>
+      </details>
+
       <footer>
         SnapBlock — app d'analyse locale, non officielle, sans aucun lien avec Snap Inc. / Snapchat.<br>
         Tes données d'export sont personnelles : ne partage jamais le ZIP d'origine.
@@ -612,6 +793,39 @@
     </section>
 
   </main>
+
+  <!-- ============ OVERLAY STORIES WRAP UP 2026 ============ -->
+  <div class="wrapup-overlay" id="wrapupOverlay" role="dialog" aria-modal="true" aria-label="SnapBlock Wrap Up 2026" hidden>
+    <div class="story-shell" id="storyShell" data-theme="0">
+      <div class="story-top">
+        <div class="story-bars" id="storyBars">
+          <div class="story-bar"><span></span></div>
+          <div class="story-bar"><span></span></div>
+          <div class="story-bar"><span></span></div>
+          <div class="story-bar"><span></span></div>
+          <div class="story-bar"><span></span></div>
+          <div class="story-bar"><span></span></div>
+        </div>
+        <div class="story-head">
+          <div class="story-brand">
+            <span class="sb-ic">👻</span>
+            <span>SnapBlock · Wrap Up 2026</span>
+          </div>
+          <div class="story-head-right">
+            <span class="story-exp-pill" id="storyExpPill">⏳ --j --h</span>
+            <button class="story-close" type="button" id="storyCloseBtn" aria-label="Fermer le Wrap Up">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-stage" id="storyStage"></div>
+
+      <div class="story-foot">
+        <button class="story-nav-btn" type="button" id="storyPrevBtn">← Retour</button>
+        <button class="story-nav-btn primary" type="button" id="storyNextBtn">Suivant →</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="tabbar" aria-label="Navigation principale">
     <button class="tab active" type="button" data-view-target="accueil"><span class="ic">🏠</span>Accueil</button>
@@ -1158,8 +1372,10 @@ function renderResults(opts){
   renderDashboard();
   renderCategory();
   updateSavedUI();
+  var ov = $('wrapupOverlay');
+  var wrapupOpen = ov && !ov.hidden;
   if (opts.view) showView(opts.view);
-  else if (opts.scroll !== false) showView('bloques');
+  else if (opts.scroll !== false && !wrapupOpen) showView('bloques');
 }
 
 function escapeHtml(s){
@@ -1254,6 +1470,7 @@ function renderDashboard(){
   var cf = $('chipCountFriends');  if (cf) cf.textContent = '(' + state.friends.length + ')';
   var cd = $('chipCountDeleted');  if (cd) cd.textContent = '(' + state.deleted.length + ')';
   var cr = $('chipCountRequests'); if (cr) cr.textContent = '(' + state.requests.length + ')';
+  if (typeof refreshWrapupButtonSub === 'function') refreshWrapupButtonSub();
 }
 
 var currentCat = 'friends';
@@ -1390,13 +1607,18 @@ $('demoBtn').addEventListener('click', function(){
     ],
     "Blocked Users": [
       { "Username": "compte.spam01",   "Display Name": "Gagne un iPhone !!!", "Creation Timestamp": "2025-12-01 08:15:00 UTC" },
-      { "Username": "fake.promo2026",  "Display Name": "Promo -90%",          "Creation Timestamp": "2026-02-18 19:47:12 UTC" },
+      { "Username": "fake.promo2026",  "Display Name": "Promo -90%",          "Creation Timestamp": "2026-01-12 22:14:05 UTC" },
+      { "Username": "bot.rencontre99", "Display Name": "Salut toi 👀",        "Creation Timestamp": "2026-02-18 19:47:12 UTC" },
       { "Username": "inconnu.bizarre", "Display Name": "",                    "Creation Timestamp": "2024-06-09 23:59:41 UTC" },
       { "Username": "bot.crypto999",   "Display Name": "Crypto Millionnaire", "Creation Timestamp": "2025-04-27 14:03:08 UTC" },
       { "Username": "spammeur_pro",    "Display Name": "Clique ici",          "Creation Timestamp": "2023-09-15 07:26:54 UTC" },
-      { "Username": "ex.relou",        "Display Name": "Exemple Relou",       "Creation Timestamp": "2026-08-30 16:40:22 UTC" },
+      { "Username": "arnaque.colis",   "Display Name": "Livraison Express",   "Creation Timestamp": "2026-05-04 11:20:44 UTC" },
+      { "Username": "ex.relou",        "Display Name": "Exemple Relou",       "Creation Timestamp": "2026-08-14 23:12:09 UTC" },
+      { "Username": "faux.concours",   "Display Name": "Tirage Officiel",     "Creation Timestamp": "2026-08-21 21:05:51 UTC" },
+      { "Username": "relou.dete",      "Display Name": "Inconnu Août",        "Creation Timestamp": "2026-08-30 16:40:22 UTC" },
       { "Username": "pub.intrusive",   "Display Name": "",                    "Creation Timestamp": "2022-05-11 10:12:37 UTC" },
-      { "Username": "troll.anonyme",   "Display Name": "Anonyme",             "Creation Timestamp": "2026-10-02 20:58:03 UTC" }
+      { "Username": "troll.anonyme",   "Display Name": "Anonyme",             "Creation Timestamp": "2026-10-02 20:58:03 UTC" },
+      { "Username": "spam.noel2026",   "Display Name": "Cadeau Gratuit",      "Creation Timestamp": "2026-11-28 22:41:19 UTC" }
     ]
   };
   mergeFound(extractFromJson(demo, 'friends.json (démo)'), 'friends.json (démo)');
@@ -1407,6 +1629,557 @@ $('demoBtn').addEventListener('click', function(){
 /* --- Boutons du bandeau « liste enregistrée » --- */
 $('savedViewBtn').addEventListener('click', function(){ showView('bloques'); });
 $('savedUpdateBtn').addEventListener('click', function(){ fileInput.click(); });
+
+/* =====================================================================
+   SNAPBLOCK WRAP UP 2026 — Décompte (jusqu'au 1er janv. 2027 à 20h00)
+   + Stories façon Wrapped + Génération de carte PNG partageable
+   ===================================================================== */
+var WRAPUP_YEAR = 2026;
+/* Date limite : 1er janvier 2027 à 20:00:00 (heure locale de l'utilisateur) */
+var WRAPUP_DEADLINE = new Date(2027, 0, 1, 20, 0, 0, 0);
+var MONTH_NAMES_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+var MONTH_SHORT_FR = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+
+function isWrapupActiveNow(){
+  return Date.now() < WRAPUP_DEADLINE.getTime();
+}
+
+function pad2(n){ return n < 10 ? '0' + n : String(n); }
+
+function updateWrapupCountdown(){
+  var diff = WRAPUP_DEADLINE.getTime() - Date.now();
+  var slots = document.querySelectorAll('[data-wrapup-slot]');
+  var topBtn = $('topbarWrapBtn');
+
+  if (diff <= 0){
+    /* Le 1er janvier à 20h00 est passé : le bouton disparaît complètement */
+    slots.forEach(function(el){ el.hidden = true; });
+    if (topBtn) topBtn.hidden = true;
+    if (wrapupTimerId){ clearInterval(wrapupTimerId); wrapupTimerId = null; }
+    var ov = $('wrapupOverlay');
+    if (ov && !ov.hidden) closeWrapup();
+    return;
+  }
+
+  slots.forEach(function(el){ el.hidden = false; });
+  if (topBtn) topBtn.hidden = false;
+
+  var totalSec = Math.floor(diff / 1000);
+  var days  = Math.floor(totalSec / 86400);
+  var hours = Math.floor((totalSec % 86400) / 3600);
+  var mins  = Math.floor((totalSec % 3600) / 60);
+  var secs  = totalSec % 60;
+
+  var html = '<b>' + days + 'j</b><i>:</i><b>' + pad2(hours) + 'h</b><i>:</i><b>' + pad2(mins) + 'm</b><i>:</i><b>' + pad2(secs) + 's</b>';
+  document.querySelectorAll('[data-wrapup-cd]').forEach(function(el){ el.innerHTML = html; });
+
+  var pill = $('storyExpPill');
+  if (pill){
+    pill.textContent = '⏳ ' + (days > 0 ? (days + 'j ' + pad2(hours) + 'h') : (pad2(hours) + 'h ' + pad2(mins) + 'm ' + pad2(secs) + 's'));
+  }
+}
+
+function refreshWrapupButtonSub(){
+  var sub = $('wrapupBtnSub');
+  if (!sub) return;
+  var in2026 = (state.blocked || []).filter(function(p){ return p.date && p.date.getFullYear() === WRAPUP_YEAR; }).length;
+  if (state.blocked && state.blocked.length > 0){
+    sub.textContent = (in2026 > 0
+      ? in2026 + ' personne' + (in2026 > 1 ? 's' : '') + ' bloquée' + (in2026 > 1 ? 's' : '') + ' en 2026 · Découvre tes stories !'
+      : state.blocked.length + ' bloqué' + (state.blocked.length > 1 ? 's' : '') + ' au total · Découvre ton bilan 2026 !');
+  } else {
+    sub.textContent = 'Ton bilan 2026 des personnes bloquées est prêt';
+  }
+}
+
+function computeWrapupStats(){
+  var all = (state.blocked || []).slice();
+  var hasData = state.blockedKeyFound || all.length > 0 || state.demo;
+  var withDate = all.filter(function(p){ return p.date && !isNaN(p.date.getTime()); });
+  var list2026 = withDate.filter(function(p){ return p.date.getFullYear() === WRAPUP_YEAR; })
+                         .sort(function(a,b){ return a.date.getTime() - b.date.getTime(); });
+
+  var months = [0,0,0,0,0,0,0,0,0,0,0,0];
+  var slots = { night: 0, morning: 0, afternoon: 0, evening: 0 }; /* 0-5, 6-11, 12-17, 18-23 */
+  list2026.forEach(function(p){
+    months[p.date.getMonth()]++;
+    var h = p.date.getHours();
+    if (h < 6) slots.night++;
+    else if (h < 12) slots.morning++;
+    else if (h < 18) slots.afternoon++;
+    else slots.evening++;
+  });
+
+  var peakMonthIdx = -1, peakMonthCount = 0;
+  for (var m = 0; m < 12; m++){
+    if (months[m] > peakMonthCount){ peakMonthCount = months[m]; peakMonthIdx = m; }
+  }
+
+  /* Créneau horaire favori (sur 2026 si dispo, sinon sur tout l'historique daté) */
+  var slotSource = list2026.length ? list2026 : withDate;
+  var slotCounts = { night: 0, morning: 0, afternoon: 0, evening: 0 };
+  slotSource.forEach(function(p){
+    var h = p.date.getHours();
+    if (h < 6) slotCounts.night++;
+    else if (h < 12) slotCounts.morning++;
+    else if (h < 18) slotCounts.afternoon++;
+    else slotCounts.evening++;
+  });
+  var slotMeta = [
+    { key: 'evening',   count: slotCounts.evening,   label: 'Soirée (18h – minuit)', emoji: '🌆', desc: 'Tu fais le tri tranquille en fin de journée.' },
+    { key: 'afternoon', count: slotCounts.afternoon, label: 'Après-midi (12h – 18h)', emoji: '☀️', desc: 'Réflexe immédiat en pleine journée : zéro tolérance.' },
+    { key: 'morning',   count: slotCounts.morning,   label: 'Matin (6h – 12h)',       emoji: '☕', desc: 'Dès le réveil, tu nettoies tes notifications.' },
+    { key: 'night',     count: slotCounts.night,     label: 'Nuit (minuit – 6h)',     emoji: '🦉', desc: 'Bloqueur nocturne : pas de relous pendant la nuit.' }
+  ].sort(function(a,b){ return b.count - a.count; });
+  var favSlot = slotMeta[0].count > 0 ? slotMeta[0] : { label: 'À toute heure', emoji: '⚡', desc: 'Toujours prêt à dégainer le bouton Bloquer.', count: 0 };
+
+  /* Archétype / Badge 2026 */
+  var n26 = list2026.length;
+  var badge;
+  if (n26 === 0 && all.length === 0){
+    badge = { emoji: '🕊️', title: 'Âme en Paix', desc: '0 personne bloquée en 2026. La zen attitude absolue sur Snapchat.' };
+  } else if (n26 === 0){
+    badge = { emoji: '🧘', title: 'Année Calme', desc: 'Aucun nouveau blocage daté de 2026, mais ta vieille liste veille au grain (' + all.length + ' au total).' };
+  } else if (n26 <= 3){
+    badge = { emoji: '🎯', title: 'Sniper Sélectif', desc: 'Tu bloques peu, mais chaque blocage de 2026 était 100 % mérité.' };
+  } else if (n26 <= 12){
+    badge = { emoji: '🛡️', title: 'Gardien de la Paix', desc: 'Un tri propre et régulier pour garder un Snap sain toute l\'année.' };
+  } else if (n26 <= 35){
+    badge = { emoji: '🧹', title: 'Grand Ménage 2026', desc: 'Spams, relous, faux comptes : personne n\'a passé ta barrière cette année !' };
+  } else {
+    badge = { emoji: '👑', title: 'Boss Final du Blocage', desc: 'Légende absolue : ton bouton Bloquer a chauffé toute l\'année 2026 !' };
+  }
+
+  var pct2026 = all.length > 0 ? Math.round((n26 / all.length) * 100) : 0;
+  var ratioFriends = (state.friends && state.friends.length > 0)
+    ? Math.round((all.length / (all.length + state.friends.length)) * 100)
+    : null;
+
+  return {
+    hasData: hasData,
+    demo: !!state.demo,
+    totalAll: all.length,
+    total2026: n26,
+    pct2026: pct2026,
+    months: months,
+    peakMonthIdx: peakMonthIdx,
+    peakMonthName: peakMonthIdx >= 0 ? MONTH_NAMES_FR[peakMonthIdx] : 'Aucun pic',
+    peakMonthCount: peakMonthCount,
+    first2026: list2026.length ? list2026[0] : null,
+    last2026:  list2026.length ? list2026[list2026.length - 1] : null,
+    favSlot: favSlot,
+    badge: badge,
+    friendsCount: (state.friends || []).length,
+    deletedCount: (state.deleted || []).length,
+    ratioFriends: ratioFriends
+  };
+}
+
+var wrapupSlideIndex = 0;
+var WRAPUP_TOTAL_SLIDES = 6;
+var wrapupCurrentStats = null;
+
+function fmtShortDate(d){
+  if (!d || isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function buildStorySlideHtml(idx, st){
+  /* Si l'utilisateur n'a pas encore importé d'export, la slide 0 lui propose l'import ou une démo immédiate */
+  if (!st.hasData && idx === 0){
+    return '<div class="story-slide">' +
+      '<span class="st-kicker">✨ SNAPBLOCK WRAP UP 2026</span>' +
+      '<h2 class="st-title">Prêt à découvrir ton bilan 2026 ?</h2>' +
+      '<p class="st-sub">Importe ton export Snapchat (ou lance la démo en 1 clic) pour générer tes stories 2026 personnalisées avant que le Wrap Up ne disparaisse le <strong>1er janvier à 20h00</strong> !</p>' +
+      '<div class="st-box">' +
+        '<button class="btn large" type="button" id="storyImportNowBtn">📥 Importer mon export Snapchat</button>' +
+        '<div class="btnrow" style="margin-top:10px"><button class="btn secondary small" type="button" id="storyDemoNowBtn">🧪 Essayer avec des données démo</button></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  if (idx === 0){
+    return '<div class="story-slide">' +
+      '<span class="st-kicker">✨ SNAPBLOCK WRAP UP 2026' + (st.demo ? ' · DÉMO' : '') + '</span>' +
+      '<div style="font-size:3.2rem;margin-bottom:10px">👻🚫</div>' +
+      '<h2 class="st-title">Ton année 2026 sur Snapchat… côté blocages.</h2>' +
+      '<p class="st-sub">Protéger sa tranquillité, c\'est tout un art. Regardons qui n\'a pas survécu à ton tri en 2026.</p>' +
+      '<div class="st-grid2">' +
+        '<div class="st-mini"><div class="n">' + st.totalAll + '</div><div class="l">Bloqué(s) au total</div></div>' +
+        '<div class="st-mini"><div class="n">' + st.friendsCount + '</div><div class="l">Ami(s) conservé(s)</div></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  if (idx === 1){
+    var sub1 = st.total2026 === 0
+      ? 'Tu n\'as bloqué personne avec une date en 2026 (sur ' + st.totalAll + ' bloqué' + (st.totalAll > 1 ? 's' : '') + ' au total).'
+      : 'Soit <strong>' + st.pct2026 + '%</strong> de toute ta liste de bloqués historique rien que sur l\'année 2026 !';
+    return '<div class="story-slide">' +
+      '<span class="st-kicker">📊 LE CHIFFRE DE L\'ANNÉE</span>' +
+      '<div class="st-title" style="margin-bottom:2px">En 2026, tu as bloqué</div>' +
+      '<div class="st-big">' + st.total2026 + '</div>' +
+      '<div class="st-title">personne' + (st.total2026 > 1 ? 's' : '') + '</div>' +
+      '<p class="st-sub">' + sub1 + '</p>' +
+      '<div class="st-grid2">' +
+        '<div class="st-mini"><div class="n">' + st.totalAll + '</div><div class="l">Total historique</div></div>' +
+        '<div class="st-mini"><div class="n">' + st.deletedCount + '</div><div class="l">Ami(s) supprimé(s)</div></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  if (idx === 2){
+    var maxM = Math.max.apply(null, st.months.concat([1]));
+    var barsHtml = st.months.map(function(cnt, m){
+      var hPct = cnt === 0 ? 5 : Math.max(12, Math.round((cnt / maxM) * 100));
+      var isPeak = (m === st.peakMonthIdx && cnt > 0);
+      return '<div class="m-col' + (isPeak ? ' peak' : '') + '" title="' + MONTH_NAMES_FR[m] + ' : ' + cnt + '">' +
+        '<div class="m-bar" style="height:' + hPct + '%"></div>' +
+        '<span class="m-lbl">' + MONTH_SHORT_FR[m] + '</span>' +
+      '</div>';
+    }).join('');
+    var titleM = st.peakMonthCount > 0
+      ? st.peakMonthName + ' a été sans pitié 🔥'
+      : '12 mois de calme plat 🌤️';
+    var subM = st.peakMonthCount > 0
+      ? 'Ton mois record en 2026 avec <strong>' + st.peakMonthCount + ' blocage' + (st.peakMonthCount > 1 ? 's' : '') + '</strong> enregistré' + (st.peakMonthCount > 1 ? 's' : '') + '.'
+      : 'Aucun pic mensuel détecté sur l\'année 2026 dans ton export.';
+    return '<div class="story-slide">' +
+      '<span class="st-kicker">📅 RYTHME MENSUEL 2026</span>' +
+      '<h2 class="st-title">' + titleM + '</h2>' +
+      '<p class="st-sub">' + subM + '</p>' +
+      '<div class="months-chart" aria-label="Graphique des blocages par mois en 2026">' + barsHtml + '</div>' +
+    '</div>';
+  }
+
+  if (idx === 3){
+    var body3 = '';
+    if (st.first2026){
+      body3 += '<div class="st-person">' +
+        '<div class="avatar" style="background:' + colorFor(st.first2026.username) + '">' + escapeHtml(st.first2026.username.charAt(0).toUpperCase()) + '</div>' +
+        '<div style="min-width:0"><div class="tag">🥇 Premier bloqué de 2026</div>' +
+        '<div class="u">@' + escapeHtml(st.first2026.username) + '</div>' +
+        '<div class="dt">' + fmtShortDate(st.first2026.date) + '</div></div>' +
+      '</div>';
+      if (st.last2026 && st.last2026.username !== st.first2026.username){
+        body3 += '<div class="st-person">' +
+          '<div class="avatar" style="background:' + colorFor(st.last2026.username) + '">' + escapeHtml(st.last2026.username.charAt(0).toUpperCase()) + '</div>' +
+          '<div style="min-width:0"><div class="tag">🏁 Dernier bloqué de 2026</div>' +
+          '<div class="u">@' + escapeHtml(st.last2026.username) + '</div>' +
+          '<div class="dt">' + fmtShortDate(st.last2026.date) + '</div></div>' +
+        '</div>';
+      }
+    } else {
+      body3 = '<div class="st-box"><p style="margin:0;color:#e2e2ee;line-height:1.55">Aucun pseudo daté de 2026 dans ta liste actuelle. Importe un export récent si tu as bloqué du monde dernièrement !</p></div>';
+    }
+    return '<div class="story-slide">' +
+      '<span class="st-kicker">🎯 LES MOMENTS MARQUANTS</span>' +
+      '<h2 class="st-title">Du premier au dernier de 2026</h2>' +
+      '<p class="st-sub">Ceux qui ont ouvert et fermé le bal de ta liste noire cette année.</p>' +
+      body3 +
+    '</div>';
+  }
+
+  if (idx === 4){
+    return '<div class="story-slide">' +
+      '<span class="st-kicker">⏰ TON STYLE DE BLOCAGE</span>' +
+      '<div style="font-size:3rem;margin-bottom:8px">' + st.favSlot.emoji + '</div>' +
+      '<h2 class="st-title">' + escapeHtml(st.favSlot.label) + '</h2>' +
+      '<p class="st-sub">' + escapeHtml(st.favSlot.desc) + '</p>' +
+      '<div class="st-box">' +
+        '<div style="font-size:.75rem;color:var(--yellow);font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">TON RANG 2026</div>' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<span style="font-size:2.3rem">' + st.badge.emoji + '</span>' +
+          '<div><strong style="font-size:1.15rem;display:block">' + escapeHtml(st.badge.title) + '</strong>' +
+          '<span style="font-size:.86rem;color:#d2d2e0;line-height:1.4;display:block;margin-top:2px">' + escapeHtml(st.badge.desc) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* Slide 5 : Carte finale + Téléchargement PNG */
+  var peakTxt = st.peakMonthCount > 0 ? (st.peakMonthName + ' (' + st.peakMonthCount + ')') : 'Aucun pic';
+  var firstTxt = st.first2026 ? ('@' + st.first2026.username) : '—';
+  return '<div class="story-slide">' +
+    '<span class="st-kicker">🏆 TON RÉCAP OFFICIEL 2026</span>' +
+    '<div class="recap-card-preview">' +
+      '<div class="rc-head">' +
+        '<span style="font-weight:900;font-size:.95rem">👻 SnapBlock</span>' +
+        '<span class="rc-badge">WRAP UP 2026' + (st.demo ? ' · DÉMO' : '') + '</span>' +
+      '</div>' +
+      '<div class="rc-big-row">' +
+        '<span class="num">' + st.total2026 + '</span>' +
+        '<span class="lbl">bloqué' + (st.total2026 > 1 ? 's' : '') + ' en 2026</span>' +
+      '</div>' +
+      '<div class="rc-stats">' +
+        '<div class="rc-stat"><span>Total bloqués</span><b>' + st.totalAll + '</b></div>' +
+        '<div class="rc-stat"><span>Mois record</span><b>' + escapeHtml(peakTxt) + '</b></div>' +
+        '<div class="rc-stat"><span>Moment favori</span><b>' + st.favSlot.emoji + ' ' + escapeHtml(st.favSlot.label.split(' ')[0]) + '</b></div>' +
+        '<div class="rc-stat"><span>1er de 2026</span><b>' + escapeHtml(firstTxt) + '</b></div>' +
+      '</div>' +
+      '<div class="rc-rank">' +
+        '<span class="em">' + st.badge.emoji + '</span>' +
+        '<div><b>' + escapeHtml(st.badge.title) + '</b><small>batmanmiyuki.github.io/snapblock</small></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="btnrow" style="margin-top:14px">' +
+      '<button class="btn" type="button" id="downloadWrapPngBtn">📸 Télécharger ma carte PNG</button>' +
+      '<button class="btn secondary small" type="button" id="shareWrapBtn" style="color:#16161a">📤 Partager</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderWrapupSlide(){
+  if (!wrapupCurrentStats) wrapupCurrentStats = computeWrapupStats();
+  var st = wrapupCurrentStats;
+  var shell = $('storyShell');
+  var stage = $('storyStage');
+  if (!shell || !stage) return;
+
+  /* Si aucune donnée chargée, on reste sur l'écran d'invitation (slide 0) */
+  var effectiveTotal = st.hasData ? WRAPUP_TOTAL_SLIDES : 1;
+  if (wrapupSlideIndex >= effectiveTotal) wrapupSlideIndex = effectiveTotal - 1;
+  if (wrapupSlideIndex < 0) wrapupSlideIndex = 0;
+
+  shell.setAttribute('data-theme', String(wrapupSlideIndex));
+  stage.innerHTML = buildStorySlideHtml(wrapupSlideIndex, st);
+
+  /* Barres de progression en haut */
+  var bars = document.querySelectorAll('#storyBars .story-bar');
+  bars.forEach(function(bar, i){
+    bar.style.display = (i < effectiveTotal) ? '' : 'none';
+    var fill = bar.querySelector('span');
+    if (fill) fill.style.width = (i <= wrapupSlideIndex ? '100%' : '0%');
+  });
+
+  var prevBtn = $('storyPrevBtn'), nextBtn = $('storyNextBtn');
+  if (prevBtn) prevBtn.disabled = (wrapupSlideIndex === 0);
+  if (nextBtn){
+    if (!st.hasData){
+      nextBtn.textContent = 'Fermer';
+    } else if (wrapupSlideIndex === effectiveTotal - 1){
+      nextBtn.textContent = 'Terminer ✨';
+    } else {
+      nextBtn.textContent = 'Suivant →';
+    }
+  }
+
+  /* Écouteurs des boutons dynamiques de la slide courante */
+  var impNow = $('storyImportNowBtn');
+  if (impNow) impNow.addEventListener('click', function(){ closeWrapup(); showView('import'); fileInput.click(); });
+  var demoNow = $('storyDemoNowBtn');
+  if (demoNow) demoNow.addEventListener('click', function(){
+    $('demoBtn').click();
+    wrapupCurrentStats = computeWrapupStats();
+    wrapupSlideIndex = 0;
+    renderWrapupSlide();
+  });
+  var dlBtn = $('downloadWrapPngBtn');
+  if (dlBtn) dlBtn.addEventListener('click', function(){ exportWrapupCardPng(false); });
+  var shBtn = $('shareWrapBtn');
+  if (shBtn) shBtn.addEventListener('click', function(){ exportWrapupCardPng(true); });
+}
+
+function openWrapup(){
+  if (!isWrapupActiveNow()){
+    updateWrapupCountdown();
+    return;
+  }
+  wrapupCurrentStats = computeWrapupStats();
+  wrapupSlideIndex = 0;
+  var ov = $('wrapupOverlay');
+  if (!ov) return;
+  ov.hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderWrapupSlide();
+}
+
+function closeWrapup(){
+  var ov = $('wrapupOverlay');
+  if (ov) ov.hidden = true;
+  document.body.style.overflow = '';
+}
+
+/* Génération d'une belle image PNG 1080x1920 (format Story Snap/Insta) 100% locale sur <canvas> */
+function roundRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+async function exportWrapupCardPng(tryShare){
+  var st = wrapupCurrentStats || computeWrapupStats();
+  var W = 1080, H = 1920;
+  var canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext('2d');
+
+  /* Fond dégradé sombre + halos lumineux */
+  var bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#141320');
+  bg.addColorStop(0.5, '#0e0e16');
+  bg.addColorStop(1, '#26153d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  var glow1 = ctx.createRadialGradient(W * 0.82, H * 0.16, 20, W * 0.82, H * 0.16, 520);
+  glow1.addColorStop(0, 'rgba(255,252,0,0.22)');
+  glow1.addColorStop(1, 'rgba(255,252,0,0)');
+  ctx.fillStyle = glow1; ctx.fillRect(0, 0, W, H);
+
+  var glow2 = ctx.createRadialGradient(W * 0.18, H * 0.85, 20, W * 0.18, H * 0.85, 560);
+  glow2.addColorStop(0, 'rgba(168,85,247,0.28)');
+  glow2.addColorStop(1, 'rgba(168,85,247,0)');
+  ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
+
+  /* En-tête */
+  roundRectPath(ctx, 80, 110, 920, 1690, 56);
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#FFFC00';
+  ctx.stroke();
+
+  /* Pastille jaune */
+  roundRectPath(ctx, 140, 175, 420, 68, 34);
+  ctx.fillStyle = '#FFFC00';
+  ctx.fill();
+  ctx.fillStyle = '#16161a';
+  ctx.font = '900 30px system-ui, -apple-system, sans-serif';
+  ctx.fillText('★  WRAP UP 2026', 180, 220);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 54px system-ui, -apple-system, sans-serif';
+  ctx.fillText('👻 SnapBlock', 140, 330);
+
+  ctx.fillStyle = '#b9b9ca';
+  ctx.font = '600 32px system-ui, -apple-system, sans-serif';
+  ctx.fillText('Mon bilan officiel des personnes bloquées', 140, 385);
+
+  /* Gros chiffre 2026 */
+  roundRectPath(ctx, 140, 445, 800, 340, 40);
+  ctx.fillStyle = 'rgba(255,252,0,0.09)';
+  ctx.fill();
+  ctx.fillStyle = '#FFFC00';
+  ctx.font = '900 180px system-ui, -apple-system, sans-serif';
+  ctx.fillText(String(st.total2026), 185, 645);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 44px system-ui, -apple-system, sans-serif';
+  ctx.fillText('personne' + (st.total2026 > 1 ? 's' : '') + ' bloquée' + (st.total2026 > 1 ? 's' : '') + ' en 2026', 185, 725);
+
+  /* 4 cartes de stats */
+  var boxes = [
+    { lbl: 'TOTAL HISTORIQUE', val: st.totalAll + ' bloqué' + (st.totalAll > 1 ? 's' : '') },
+    { lbl: 'MOIS RECORD 2026', val: st.peakMonthCount > 0 ? (st.peakMonthName + ' (' + st.peakMonthCount + ')') : 'Aucun pic' },
+    { lbl: 'MOMENT FAVORI',    val: st.favSlot.label.split(' (')[0] },
+    { lbl: 'AMIS CONSERVÉS',   val: String(st.friendsCount) }
+  ];
+  boxes.forEach(function(b, idx){
+    var col = idx % 2, row = Math.floor(idx / 2);
+    var bx = 140 + col * 412, by = 830 + row * 215;
+    roundRectPath(ctx, bx, by, 388, 190, 32);
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.fill();
+    ctx.fillStyle = '#a8a8ba';
+    ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+    ctx.fillText(b.lbl, bx + 34, by + 68);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 40px system-ui, -apple-system, sans-serif';
+    ctx.fillText(b.val.slice(0, 18), bx + 34, by + 138);
+  });
+
+  /* Mini graphique des 12 mois */
+  roundRectPath(ctx, 140, 1280, 800, 210, 32);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fill();
+  var maxM = Math.max.apply(null, st.months.concat([1]));
+  for (var m = 0; m < 12; m++){
+    var cnt = st.months[m];
+    var barW = 42, gap = 21;
+    var x = 175 + m * (barW + gap);
+    var hBar = cnt === 0 ? 10 : Math.max(20, Math.round((cnt / maxM) * 115));
+    var y = 1435 - hBar;
+    roundRectPath(ctx, x, y, barW, hBar, 10);
+    ctx.fillStyle = (m === st.peakMonthIdx && cnt > 0) ? '#FFFC00' : 'rgba(255,255,255,0.28)';
+    ctx.fill();
+    ctx.fillStyle = (m === st.peakMonthIdx && cnt > 0) ? '#FFFC00' : '#9c9cb0';
+    ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+    ctx.fillText(MONTH_SHORT_FR[m], x + 13, 1470);
+  }
+
+  /* Rang / Badge */
+  roundRectPath(ctx, 140, 1520, 800, 175, 34);
+  ctx.fillStyle = 'rgba(255,252,0,0.13)';
+  ctx.fill();
+  ctx.fillStyle = '#FFFC00';
+  ctx.font = '800 25px system-ui, -apple-system, sans-serif';
+  ctx.fillText('RANG 2026', 180, 1575);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 44px system-ui, -apple-system, sans-serif';
+  ctx.fillText(st.badge.emoji + ' ' + st.badge.title, 180, 1642);
+
+  /* Pied de carte */
+  ctx.fillStyle = '#8e8ea2';
+  ctx.font = '700 26px system-ui, -apple-system, sans-serif';
+  ctx.fillText('batmanmiyuki.github.io/snapblock', 315, 1755);
+
+  canvas.toBlob(async function(blob){
+    if (!blob) return;
+    var fileName = 'snapblock-wrapup-2026.png';
+    if (tryShare && navigator.share && window.File){
+      try {
+        var file = new File([blob], fileName, { type: 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })){
+          await navigator.share({ title: 'Mon SnapBlock Wrap Up 2026', text: 'Voici mon bilan SnapBlock 2026 👻🚫', files: [file] });
+          return;
+        }
+      } catch(e){
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2500);
+  }, 'image/png');
+}
+
+/* Événements d'ouverture / navigation des stories Wrap Up */
+document.querySelectorAll('[data-open-wrapup]').forEach(function(btn){
+  btn.addEventListener('click', openWrapup);
+});
+var _twb = $('topbarWrapBtn'); if (_twb) _twb.addEventListener('click', openWrapup);
+var _scb = $('storyCloseBtn'); if (_scb) _scb.addEventListener('click', closeWrapup);
+var _spb = $('storyPrevBtn');
+if (_spb) _spb.addEventListener('click', function(){
+  if (wrapupSlideIndex > 0){ wrapupSlideIndex--; renderWrapupSlide(); }
+});
+var _snb = $('storyNextBtn');
+if (_snb) _snb.addEventListener('click', function(){
+  var st = wrapupCurrentStats || computeWrapupStats();
+  var maxSlides = st.hasData ? WRAPUP_TOTAL_SLIDES : 1;
+  if (wrapupSlideIndex < maxSlides - 1){ wrapupSlideIndex++; renderWrapupSlide(); }
+  else { closeWrapup(); }
+});
+var _wov = $('wrapupOverlay');
+if (_wov) _wov.addEventListener('click', function(e){
+  if (e.target === _wov) closeWrapup();
+});
+document.addEventListener('keydown', function(e){
+  var ov = $('wrapupOverlay');
+  if (!ov || ov.hidden) return;
+  if (e.key === 'Escape') closeWrapup();
+  else if (e.key === 'ArrowRight') $('storyNextBtn').click();
+  else if (e.key === 'ArrowLeft') $('storyPrevBtn').click();
+});
+
+var wrapupTimerId = setInterval(updateWrapupCountdown, 1000);
+updateWrapupCountdown();
 
 /* --- Démarrage SnapBlock : restaurer la liste enregistrée, si elle existe --- */
 (function initSnapBlock(){
@@ -1425,5 +2198,5 @@ $('savedUpdateBtn').addEventListener('click', function(){ fileInput.click(); });
 })();
 
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66332c57ae2fe35',t:'MTc5NjY0MzAyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66332c57ae2fe35',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
