@@ -1,5 +1,5 @@
 // ── KIOKU · Service Worker ───────────────────────────────────────────────────
-const CACHE = 'kioku-v31';
+const CACHE = 'kioku-v32';
 
 const SHELL = [
   './',

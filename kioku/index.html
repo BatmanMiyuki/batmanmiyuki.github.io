@@ -5143,53 +5143,24 @@ const Wrapped = {
     const wLog = Array.isArray(Store.data.watchLog) ? Store.data.watchLog : [];
     const all = Store.all();
     const byId = new Map(all.map(a=>[a.id,a]));
-    // Build map for quick lookup: key = id::sid::ep -> date
-    const logMap = new Map();
-    wLog.forEach(e=>{
-      const key = e.id + '::' + e.sid + '::' + e.ep;
-      // keep earliest date if duplicate
-      if(!logMap.has(key) || e.date < logMap.get(key)) logMap.set(key, e.date);
-    });
+    // Comptage EXACT comme le bloc « Épisodes ce mois-ci » : uniquement watchLog.filter(2026)
+    // Pas de fallback addedAt -> sinon on double-compte (5366 au lieu de 2359)
+    const logs2026 = wLog.filter(e=>{ try{ const d=new Date(e.date); return d.getFullYear()===2026; }catch{return false;} });
     const monthVals = Array(12).fill(0);
-    let eps2026 = 0, mins2026 = 0;
-    const animeIds2026 = new Set();
-    const seasonIds2026 = new Set();
-    // Parcours réel des épisodes cochés (comme Stats) mais on récupère la vraie date watchLog si elle existe
-    all.forEach(a=>{
-      (a.seasons||[]).forEach(s=>{
-        const dur = s.duration || 22;
-        (s.watched||[]).forEach(ep=>{
-          const key = a.id + '::' + s.id + '::' + ep;
-          let d = null;
-          const ts = logMap.get(key);
-          if(ts){
-            d = new Date(ts);
-          } else {
-            // Pas de log : fallback sur addedAt de l'anime (ou maintenant) -> on le compte en 2026 seulement si l'anime a été ajouté en 2026
-            // Pour ne pas fausser les mois, on utilise addedAt si disponible et en 2026, sinon on ignore pour le mensuel (mais on le compte quand même en total si besoin ?)
-            // Ici on choisit de répartir les anciens épisodes sans date sur leur mois d'ajout s'il est en 2026, sinon on ne les met pas dans le mensuel 2026
-            if(a.addedAt){
-              const ad = new Date(a.addedAt);
-              if(ad.getFullYear()===2026) d = ad;
-            }
-          }
-          if(d && d.getFullYear()===2026){
-            monthVals[d.getMonth()]++;
-            eps2026++;
-            mins2026 += dur;
-            animeIds2026.add(a.id);
-            seasonIds2026.add(a.id+'::'+s.id);
-          }
-        });
-      });
+    logs2026.forEach(e=>{ const d=new Date(e.date); monthVals[d.getMonth()]++; });
+    const eps2026 = logs2026.length;
+    const animeIds = new Set(logs2026.map(e=> e.id));
+    const anime2026 = animeIds.size;
+    const seasonSet = new Set(logs2026.map(e=> e.id+'::'+e.sid));
+    const seasons2026 = seasonSet.size;
+    let mins2026 = 0;
+    logs2026.forEach(e=>{
+      const a = byId.get(e.id);
+      if(!a) return;
+      const s=(a.seasons||[]).find(x=> x.id===e.sid);
+      mins2026 += s ? (s.duration||22) : 22;
     });
-    // Si watchLog est vide ou très incomplet, on a déjà compté via fallback addedAt. Si toujours 0 (ex: ajouts anciens), on garde 0.
-    // Décembre = monthVals[11] = exactement le même compteur que Stats « Épisodes ce mois-ci » pour décembre 2026
-    const decVal = monthVals[11];
-    const anime2026 = animeIds2026.size;
-    const seasons2026 = seasonIds2026.size;
-    // Si décembre continue d'augmenter, c'est normal : chaque coche en décembre incrémente monthVals[11] et eps2026 en live
-    // Total all-time pour footer (identique à Stats)
+    const decVal = monthVals[11]; // = Stats « 9 ép. en décembre » et augmentera en live
     const topLevel = all.filter(a=>!a.parentId);
     const seenTotal = topLevel.filter(a=> a.status!=='planned' && a.status!=='soon').length;
     const epsTotal = all.reduce((n,a)=> n+(a.seasons||[]).reduce((s,ss)=> s+(ss.watched?ss.watched.length:0),0),0);
