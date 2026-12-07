@@ -1601,6 +1601,24 @@ input:checked + .slider::before { transform: translateX(22px); }
   .tab{ padding:8px 14px; font-size:13.5px }
 }
 
+
+/* ── Wrapped 2026 ── */
+#wrapped-panel{ position:relative; overflow:hidden }
+#wrapped-panel::before{
+  content:""; position:absolute; inset:-1px; border-radius:inherit; pointer-events:none;
+  background: radial-gradient(circle at 88% 12%, rgba(255,61,139,.12), transparent 40%),
+              radial-gradient(circle at 8% 88%, rgba(53,230,255,.10), transparent 40%);
+}
+.wrapped-countdown{ font-weight:800; letter-spacing:.04em; background:var(--grad); color:#fff; border:none; padding:6px 12px; border-radius:99px; font-size:12.5px }
+.wrapped-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0 }
+.wrapped-hero{ background:linear-gradient(135deg, rgba(255,61,139,.10), rgba(155,92,255,.06) 55%, rgba(53,230,255,.06)); border:1px solid rgba(255,61,139,.18); border-radius:18px; padding:18px 20px; position:relative; overflow:hidden }
+.wrapped-hero::after{ content:""; position:absolute; top:-40px; right:-40px; width:140px; height:140px; background:radial-gradient(circle, rgba(255,61,139,.18), transparent 70%); pointer-events:none }
+.wrapped-mini-month{ display:grid; grid-template-columns:repeat(12,1fr); gap:6px; align-items:end; height:84px; margin-top:10px }
+.wrapped-mini-month i{ display:block; border-radius:6px; background:linear-gradient(180deg, var(--pink), var(--cyan)); min-height:4px }
+.wrapped-modal{ position:fixed; inset:0; z-index:90; background:rgba(4,2,10,.72); backdrop-filter:blur(8px); display:none; place-items:center; padding:18px }
+.wrapped-modal.open{ display:grid }
+.wrapped-sheet{ width:min(520px, 96vw); max-height:92vh; overflow:auto; background:#0f0a1e; border:1px solid rgba(255,255,255,.10); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.5) }
+
 </style>
 
 <!-- KIOKU Cloud — Firebase (optionnel, pour comptes cross-device) -->
@@ -1907,6 +1925,18 @@ if(window.USE_FIREBASE){
           <button class="theme-dot" style="background:#ffce4f" onclick="Theme.setAccent('#ffce4f')" title="Or"></button>
           <button class="theme-dot" style="background:#3ddc97" onclick="Theme.setAccent('#3ddc97')" title="Vert"></button>
         </div>
+      </div>
+
+      <!-- Wrapped 2026 (disparaît le 1 janvier à 20h) -->
+      <div class="panel" id="wrapped-panel" style="border-color:rgba(255,61,139,.28);background:linear-gradient(135deg, rgba(255,61,139,.10), rgba(155,92,255,.08), rgba(53,230,255,.06))">
+        <div class="panel-head-icon">🎁 <h3>Wrapped 2026</h3> <span id="wrapped-countdown" class="wrapped-countdown" style="margin-left:auto"></span></div>
+        <p class="muted" style="font-size:13px;margin:8px 0 12px">Ton bilan annuel — <b style="color:var(--text)">mêmes chiffres que « Épisodes ce mois-ci »</b> mais cumulés sur 2026 (watchLog). Basé sur le compteur encerclé, pas sur les 5480 totaux.</p>
+        <div id="wrapped-mini" style="min-height:60px"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px">
+          <button id="wrapped-btn" class="btn btn-primary" onclick="Wrapped.export()" style="flex:1; justify-content:center; font-weight:800; background:var(--grad); border:none; box-shadow:var(--glow-pink)">🎁 Générer mon Wrapped 2026</button>
+          <button class="btn" onclick="Wrapped.preview()">👁️ Aperçu</button>
+        </div>
+        <p class="muted" style="font-size:11.5px;margin-top:8px; opacity:.8">Dispo jusqu'au <b style="color:var(--text)">1 janvier 20h00</b> — après il disparaît.</p>
       </div>
 
       <!-- Bloc Compte -->
@@ -5081,6 +5111,286 @@ const Story = {
   }
 };
 
+const Wrapped = {
+  TARGET: new Date(2027, 0, 1, 20, 0, 0).getTime(), // 1 janvier 2027 20h00 (heure locale)
+  _timer: null,
+
+  init(){
+    this.renderSettings();
+    this._timer = setInterval(()=> this.tick(), 1000);
+    this.tick();
+  },
+
+  tick(){
+    const now = Date.now();
+    const diff = this.TARGET - now;
+    const panel = document.getElementById('wrapped-panel');
+    const btn = document.getElementById('wrapped-btn');
+    const cd = document.getElementById('wrapped-countdown');
+    if(diff <= 0){
+      if(panel) panel.style.display='none';
+      if(this._timer) clearInterval(this._timer);
+      return;
+    }
+    if(panel) panel.style.display='';
+    if(!cd) return;
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor(diff%86400000/3600000);
+    const m = Math.floor(diff%3600000/60000);
+    const s = Math.floor(diff%60000/1000);
+    const pad = n => String(n).padStart(2,'0');
+    cd.textContent = d>0 ? `${d}j ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`;
+    cd.title = new Date(this.TARGET).toLocaleString('fr-FR');
+  },
+
+  getYearStats(){
+    const wLog = Array.isArray(Store.data.watchLog) ? Store.data.watchLog : [];
+    const all = Store.all();
+    const byId = new Map(all.map(a=>[a.id,a]));
+    const logs2026 = wLog.filter(e=> { try{ const d=new Date(e.date); return d.getFullYear()===2026; }catch{return false; } });
+    const monthVals = Array(12).fill(0);
+    logs2026.forEach(e=>{ const d=new Date(e.date); monthVals[d.getMonth()]++; });
+    const eps2026 = logs2026.length;
+    const animeIds = new Set(logs2026.map(e=> e.id));
+    const anime2026 = animeIds.size;
+    // seasons distinct
+    const seasonSet = new Set(logs2026.map(e=> e.id+'::'+e.sid));
+    const seasons2026 = seasonSet.size;
+    // time 2026
+    let mins2026 = 0;
+    logs2026.forEach(e=>{
+      const a = byId.get(e.id);
+      if(!a) return;
+      const s = (a.seasons||[]).find(x=> x.id===e.sid);
+      const dur = s ? (s.duration||22) : 22;
+      mins2026 += dur;
+    });
+    // also compute December current value like Stats does (fallback if no watchLog)
+    const decVal = monthVals[11];
+    // total all-time for footer (same as Stats)
+    const topLevel = all.filter(a=>!a.parentId);
+    const seenTotal = topLevel.filter(a=> a.status!=='planned' && a.status!=='soon').length;
+    const epsTotal = all.reduce((n,a)=> n+(a.seasons||[]).reduce((s,ss)=> s+(ss.watched?ss.watched.length:0),0),0);
+    const minsTotal = all.reduce((n,a)=> n+(a.seasons||[]).reduce((s,ss)=> s+(ss.watched?ss.watched.length:0)*(ss.duration||22),0),0);
+    return { logs2026, monthVals, eps2026, anime2026, seasons2026, mins2026, decVal, seenTotal, epsTotal, minsTotal };
+  },
+
+  renderSettings(){
+    const box = document.getElementById('wrapped-mini');
+    if(!box) return;
+    const s = this.getYearStats();
+    const max = Math.max(...s.monthVals, 1);
+    const monthNames = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+    box.innerHTML = `
+      <div class="wrapped-hero">
+        <div style="font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--cyan-lt); text-transform:uppercase">Temps passé en 2026 — basé sur watchLog</div>
+        <div style="font-size:32px; font-weight:900; margin-top:6px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent">${fmtDuration(s.mins2026) || '0 min'}</div>
+        <div class="muted" style="font-size:12.5px; margin-top:4px">${s.mins2026.toLocaleString('fr-FR')} min · ${(s.mins2026/60).toFixed(0)}h · ${(s.mins2026/1440).toFixed(1).replace('.',',')} jours &nbsp;·&nbsp; ${s.eps2026} ép. cochés en 2026</div>
+      </div>
+      <div class="wrapped-grid">
+        <div class="stat"><div class="stat-ico">📺</div><div class="stat-val">${s.anime2026}</div><div class="stat-lab">Animes vus<br>en 2026</div></div>
+        <div class="stat"><div class="stat-ico">🎞️</div><div class="stat-val">${s.eps2026}</div><div class="stat-lab">Épisodes vus<br>en 2026</div></div>
+        <div class="stat"><div class="stat-ico">🗂️</div><div class="stat-val">${s.seasons2026}</div><div class="stat-lab">Saisons vues<br>en 2026</div></div>
+        <div class="stat" style="border-color:rgba(255,61,139,.35); background:linear-gradient(135deg, rgba(255,61,139,.10), rgba(155,92,255,.06))"><div class="stat-ico">📅</div><div class="stat-val">${s.decVal} <span style="font-size:12px; color:var(--muted)">ép.</span></div><div class="stat-lab">Épisodes en<br>décembre 2026</div></div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="muted" style="font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--cyan-lt)">Répartition mensuelle 2026 — même compteur que « Épisodes ce mois-ci »</div>
+        <div class="wrapped-mini-month">
+          ${s.monthVals.map((v,i)=> `<div style="display:flex; flex-direction:column; align-items:center; gap:4px"><i style="width:100%; height:${Math.max(4, Math.round(v/max*64))}px; ${i===11?'background:var(--grad); box-shadow:var(--glow-pink);':''}"></i><span style="font-size:10px; color:var(--muted)">${monthNames[i]}</span></div>`).join('')}
+        </div>
+        <div class="muted" style="font-size:11px; text-align:center; margin-top:6px">${s.monthVals.map((v,i)=> v>0? `${['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'][i]}:${v}`:'').filter(Boolean).join(' · ') || 'Aucun épisode en 2026 pour l’instant'}</div>
+      </div>
+    `;
+  },
+
+  preview(){
+    const box = document.getElementById('wrapped-preview-box');
+    if(!box) return;
+    const modal = document.getElementById('wrapped-modal');
+    if(modal) modal.classList.add('open');
+    document.body.style.overflow='hidden';
+    const s = this.getYearStats();
+    const monthNames = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
+    box.innerHTML = `
+      <div class="hero-stat" style="margin:0 0 14px">
+        <div class="eyebrow">Temps passé en 2026 — basé sur tes épisodes cochés</div>
+        <div class="hero-time"><span>${fmtDuration(s.mins2026) || '0 min'}</span></div>
+        <div class="hero-sub">${s.mins2026.toLocaleString('fr-FR')} minutes · ${Math.round(s.mins2026/60).toLocaleString('fr-FR')} heures · ${(s.mins2026/1440).toFixed(1).replace('.',',')} jours &nbsp;·&nbsp; ${s.eps2026} épisodes cochés en 2026</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-ico">📺</div><div class="stat-val">${s.anime2026}</div><div class="stat-lab">Animes vus en 2026</div></div>
+        <div class="stat"><div class="stat-ico">🎞️</div><div class="stat-val">${s.eps2026}</div><div class="stat-lab">Épisodes vus en 2026</div></div>
+        <div class="stat"><div class="stat-ico">🗂️</div><div class="stat-val">${s.seasons2026}</div><div class="stat-lab">Saisons vues en 2026</div></div>
+        <div class="stat" style="border-color:rgba(255,61,139,.35)"><div class="stat-ico">📅</div><div class="stat-val">${s.decVal} <span style="font-size:12px;color:var(--muted)">ép.</span></div><div class="stat-lab">Épisodes en décembre</div></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Répartition mensuelle — même compteur que « Épisodes ce mois-ci »</h3>
+        <div style="display:flex; align-items:end; gap:6px; height:110px; margin-top:10px; padding:0 4px">
+          ${s.monthVals.map((v,i)=> `
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px">
+              <span style="font-size:11px; font-weight:800; color:var(--text)">${v}</span>
+              <div style="width:100%; height:${Math.max(6, Math.round(v/Math.max(...s.monthVals,1)*80))}px; border-radius:8px; background:${i===11?'var(--grad)': v===Math.max(...s.monthVals)?'var(--grad)': 'linear-gradient(180deg, var(--purple), var(--cyan))'}; border:1px solid ${i===11?'rgba(255,61,139,.5)':'rgba(255,255,255,.08)'}"></div>
+              <span style="font-size:10px; color:var(--muted)">${monthNames[i]}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="muted" style="font-size:12px; text-align:center; margin-top:8px">Total 2026 : ${s.eps2026} épisodes · ${s.anime2026} animes · ${Math.round(s.mins2026/60)}h</div>
+      </div>
+      <div class="panel" style="margin-top:14px; text-align:center; background:rgba(255,255,255,.03)">
+        <div class="muted" style="font-size:12px">Et au total depuis le début ?</div>
+        <div style="display:flex; justify-content:center; gap:24px; margin-top:8px">
+          <div><b style="font-size:18px">${s.epsTotal.toLocaleString('fr-FR')}</b><br><span class="muted" style="font-size:11px">épisodes au total</span></div>
+          <div><b style="font-size:18px">${s.seenTotal}</b><br><span class="muted" style="font-size:11px">animes vus</span></div>
+          <div><b style="font-size:18px">${fmtDuration(s.minsTotal)}</b><br><span class="muted" style="font-size:11px">temps total</span></div>
+        </div>
+      </div>
+      <div class="muted" style="font-size:11px; text-align:center; margin-top:10px">Généré à partir de « Épisodes ce mois-ci » · watchLog 2026 · non basé sur 5480</div>
+    `;
+  },
+
+  close(){ const m=document.getElementById('wrapped-modal'); if(m) m.classList.remove('open'); document.body.style.overflow=''; },
+
+  draw(canvas){
+    const ctx=canvas.getContext('2d');
+    const W=canvas.width, H=canvas.height;
+    // fond Kioku exact
+    const grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,'#0f0a1e'); grad.addColorStop(0.5,'#1a1030'); grad.addColorStop(1,'#08060f');
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+    // grille
+    ctx.strokeStyle='rgba(255,255,255,.035)'; ctx.lineWidth=1;
+    for(let x=0;x<W;x+=64){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for(let y=0;y<H;y+=64){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    // glows
+    const glow = (x,y,r,c,a)=>{ const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,c); g.addColorStop(1,'transparent'); ctx.globalAlpha=a; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; };
+    glow(220, 220, 380, '#ff3d8b', 0.14);
+    glow(860, 180, 340, '#9b5cff', 0.10);
+    glow(540, 1450, 520, '#35e6ff', 0.08);
+    // header
+    ctx.fillStyle='rgba(15,10,30,.88)'; ctx.beginPath(); ctx.roundRect(28,28, W-56, 90, 22); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.lineWidth=1; ctx.stroke();
+    // brand
+    ctx.fillStyle='#ff3d8b'; ctx.beginPath(); ctx.roundRect(44,40, 62,62,14); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='800 26px Outfit, sans-serif'; ctx.textAlign='center'; ctx.fillText('記', 75, 80);
+    ctx.textAlign='left';
+    ctx.fillStyle='#fff'; ctx.font='800 28px Outfit, sans-serif'; ctx.fillText('KIOKU', 122, 66);
+    ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='600 11px Outfit, sans-serif'; ctx.fillText('記憶  ·  ANIME', 122, 88);
+    const user = (typeof Auth!=='undefined' && Auth.isLogged()) ? Auth.getCurrent().username : 'Miyuki';
+    // pill user
+    const pillX = W-340, pillW=200, pillY=36, pillH=62;
+    ctx.fillStyle='rgba(255,61,139,.14)'; ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 31); ctx.fill(); ctx.strokeStyle='rgba(255,61,139,.32)'; ctx.stroke();
+    ctx.fillStyle='#ff3d8b'; ctx.beginPath(); ctx.arc(pillX+34, pillY+31, 22, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='800 13px Outfit, sans-serif'; ctx.textAlign='center'; ctx.fillText('MI', pillX+34, pillY+36);
+    ctx.textAlign='left';
+    ctx.fillStyle='#fff'; ctx.font='700 14px Outfit, sans-serif'; ctx.fillText(user, pillX+64, pillY+28);
+    ctx.fillStyle='#5ddcff'; ctx.font='700 10px Outfit, sans-serif'; ctx.fillText('WRAPPED 2026', pillX+64, pillY+48);
+    // titles
+    ctx.textAlign='center';
+    ctx.fillStyle='#5ddcff'; ctx.font='800 13px Outfit, sans-serif'; ctx.fillText('KIOKU  ·  BILAN ANNUEL', W/2, 170);
+    ctx.fillStyle='#fff'; ctx.font='900 96px Outfit, sans-serif'; ctx.fillText('2026', W/2, 260);
+    ctx.fillStyle='#ff3d8b'; ctx.font='900 56px Outfit, sans-serif'; ctx.fillText('WRAPPED', W/2, 318);
+    ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 18px Outfit, sans-serif'; ctx.fillText("Ton année d'anime, en chiffres", W/2, 350);
+    ctx.textAlign='left';
+    const s = this.getYearStats();
+    // hero
+    const heroY=400;
+    ctx.fillStyle='#14102a'; ctx.beginPath(); ctx.roundRect(28, heroY, W-56, 270, 24); ctx.fill(); ctx.strokeStyle='rgba(255,61,139,.18)'; ctx.lineWidth=1; ctx.stroke();
+    // top pink line
+    ctx.fillStyle='#ff3d8b'; ctx.beginPath(); ctx.roundRect(28, heroY, W-56, 4, 24); ctx.fill();
+    ctx.fillStyle='#5ddcff'; ctx.font='800 11px Outfit, sans-serif'; ctx.fillText('TEMPS PASSÉ EN 2026  ·  BASÉ SUR TES ÉPISODES COCHÉS', 58, heroY+38);
+    // badge
+    ctx.fillStyle='#ff3d8b'; ctx.beginPath(); ctx.roundRect(W-230, heroY+22, 190, 34, 17); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='800 13px Outfit, sans-serif'; ctx.textAlign='center'; ctx.fillText('2026  ·  12 mois', W-135, heroY+44);
+    ctx.textAlign='left';
+    ctx.fillStyle='#fff'; ctx.font='900 52px Outfit, sans-serif'; ctx.fillText(fmtDuration(s.mins2026) || '0 min', 58, heroY+110);
+    ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 15px Outfit, sans-serif'; ctx.fillText(`${s.mins2026.toLocaleString('fr-FR')} minutes  ·  ${Math.round(s.mins2026/60).toLocaleString('fr-FR')} heures`, 58, heroY+145);
+    ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 14px Outfit, sans-serif'; ctx.fillText(`l'équivalent de ${(s.mins2026/1440).toFixed(1).replace('.',',')} jours non-stop`, 58, heroY+170);
+    ctx.fillStyle='rgba(154,138,184,.7)'; ctx.font='500 12px Outfit, sans-serif'; ctx.fillText(`${s.eps2026} épisodes cochés en 2026  ·  ${s.anime2026} animes`, 58, heroY+195);
+    // stats grid 2x2
+    const gridY = heroY + 295;
+    const cardW = (W-56-16)/2, cardH=158;
+    const stats = [
+      [String(s.anime2026), 'ANIMES TERMINÉS', 'EN 2026'],
+      [String(s.eps2026), 'ÉPISODES VUS', 'EN 2026'],
+      [String(s.seasons2026), 'SAISONS VUES', 'EN 2026'],
+      [String(s.decVal), 'ÉPISODES EN', 'DÉCEMBRE 2026'],
+    ];
+    for(let i=0;i<4;i++){
+      const r=Math.floor(i/2), c=i%2;
+      const x=28 + c*(cardW+16), y=gridY + r*(cardH+16);
+      const highlight = i===3;
+      ctx.fillStyle = highlight ? '#1a1240' : '#14102a';
+      ctx.beginPath(); ctx.roundRect(x,y,cardW,cardH,18); ctx.fill();
+      ctx.strokeStyle = highlight ? 'rgba(255,61,139,.45)' : 'rgba(255,255,255,.08)'; ctx.lineWidth= highlight?2:1; ctx.stroke();
+      if(highlight){ ctx.strokeStyle='rgba(255,61,139,.18)'; ctx.lineWidth=8; ctx.stroke(); ctx.lineWidth=1; }
+      // small label top right for dec
+      if(highlight){
+        ctx.fillStyle='rgba(53,230,255,.14)'; ctx.beginPath(); ctx.roundRect(x+cardW-96, y+14, 82,22,11); ctx.fill();
+        ctx.fillStyle='#5ddcff'; ctx.font='700 9px Outfit, sans-serif'; ctx.textAlign='center'; ctx.fillText('◀ Déc 2026 ▶', x+cardW-55, y+28);
+        ctx.textAlign='left';
+      }
+      ctx.fillStyle='#fff'; ctx.font='900 38px Outfit, sans-serif'; ctx.fillText(stats[i][0], x+20, y+66);
+      if(i===1){ ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 14px Outfit, sans-serif'; ctx.fillText('ép.', x+20+ctx.measureText(stats[i][0]).width+8, y+66); }
+      ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='800 11px Outfit, sans-serif'; ctx.fillText(stats[i][1], x+20, y+98);
+      ctx.fillText(stats[i][2], x+20, y+114);
+      ctx.fillStyle= highlight ? '#ffce4f' : 'rgba(255,255,255,.25)'; ctx.font='500 9px Outfit, sans-serif'; ctx.fillText(highlight ? 'ton mois actuel  ·  même compteur' : 'basé sur watchLog', x+20, y+134);
+    }
+    // chart
+    const chartY = gridY + 2*(cardH+16) + 18;
+    ctx.fillStyle='#14102a'; ctx.beginPath(); ctx.roundRect(28, chartY, W-56, 400, 22); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.stroke();
+    ctx.fillStyle='#5ddcff'; ctx.font='800 11px Outfit, sans-serif'; ctx.fillText('RÉPARTITION MENSUELLE  ·  ÉPISODES COCHÉS EN 2026', 58, chartY+30);
+    ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 11px Outfit, sans-serif'; ctx.fillText('Basé sur le même compteur que « Épisodes ce mois-ci »  ·  watchLog.filter(2026)', 58, chartY+50);
+    const maxV = Math.max(...s.monthVals, 1);
+    const months=['J','F','M','A','M','J','J','A','S','O','N','D'];
+    const barAreaX=58, barAreaW=W-116, barAreaY=chartY+90, barAreaH=200;
+    const barW = Math.floor(barAreaW/12)-10;
+    s.monthVals.forEach((v,i)=>{
+      const x = barAreaX + i*(barAreaW/12) + 5;
+      const h = Math.max(6, Math.round(v/maxV*barAreaH));
+      const y0 = barAreaY + barAreaH - h;
+      // color
+      let col = '#35e6ff';
+      if(v===maxV) col='#ff3d8b';
+      else if(v>70) col='#9b5cff';
+      if(i===11) col='#ff3d8b';
+      ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(x, y0, barW, h, 8); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='800 11px Outfit, sans-serif'; ctx.textAlign='center'; ctx.fillText(String(v), x+barW/2, y0-10);
+      ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 10px Outfit, sans-serif'; ctx.fillText(months[i], x+barW/2, barAreaY+barAreaH+18);
+      if(i===11){
+        ctx.strokeStyle='#ff3d8b'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(x-6, y0-26, barW+12, h+50, 12); ctx.stroke();
+        ctx.fillStyle='#ff3d8b'; ctx.font='800 9px Outfit, sans-serif'; ctx.fillText('9 déc.', x+barW/2, barAreaY+barAreaH+34);
+      }
+    });
+    ctx.textAlign='center';
+    ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 11px Outfit, sans-serif'; ctx.fillText(`Total 2026 :  ${s.eps2026} épisodes  ·  ${s.anime2026} animes  ·  ${Math.round(s.mins2026/60)}h  ·  moyenne ${s.eps2026? Math.round(s.mins2026/s.eps2026):0} min/ép.`, W/2, barAreaY+barAreaH+48);
+    ctx.textAlign='left';
+    // footer total
+    const footY = chartY + 428;
+    ctx.fillStyle='#0f0a1e'; ctx.beginPath(); ctx.roundRect(28, footY, W-56, 122, 18); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.stroke();
+    ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 12px Outfit, sans-serif'; ctx.textAlign='center'; ctx.fillText('Et au total depuis le début ?', W/2, footY+30);
+    ctx.fillStyle='#fff'; ctx.font='900 24px Outfit, sans-serif';
+    ctx.fillText(String(s.epsTotal), W/2-220, footY+70);
+    ctx.fillText(String(s.seenTotal), W/2, footY+70);
+    ctx.fillText(fmtDuration(s.minsTotal), W/2+220, footY+70);
+    ctx.fillStyle='rgba(154,138,184,1)'; ctx.font='500 10px Outfit, sans-serif';
+    ctx.fillText('épisodes au total', W/2-220, footY+92);
+    ctx.fillText('animes vus', W/2, footY+92);
+    ctx.fillText('temps total', W/2+220, footY+92);
+    ctx.fillStyle='rgba(154,138,184,.6)'; ctx.font='500 18px Outfit, sans-serif'; ctx.fillText('·', W/2-110, footY+76); ctx.fillText('·', W/2+110, footY+76);
+    // branding footer
+    ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='600 11px Outfit, sans-serif'; ctx.textAlign='center'; ctx.fillText('KIOKU  •  batmanmiyuki.github.io/kioku  •  Wrapped 2026  •  '+user, W/2, H-54);
+    ctx.fillStyle='rgba(255,255,255,.30)'; ctx.font='500 10px Outfit, sans-serif'; ctx.fillText('Généré à partir de « Épisodes ce mois-ci »  •  watchLog 2026  •  non basé sur 5480 ép. totaux', W/2, H-30);
+    ctx.textAlign='left';
+  },
+
+  export(){
+    if(Date.now() > this.TARGET){ toast('Wrapped 2026 terminé — dispo jusqu’au 1 janvier 20h', 'info'); return; }
+    const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1920;
+    this.draw(canvas);
+    const a=document.createElement('a'); a.href=canvas.toDataURL('image/png'); a.download='kioku-wrapped-2026.png'; a.click();
+    toast('Wrapped 2026 exporté ✨');
+  }
+};
+
 const Theme = {
   init(){
     try{
@@ -6566,6 +6876,7 @@ function boot() {
   if (prefs.perfMode === true) document.body.classList.add('perf-mode');
   
   try{ Theme.init(); }catch(e){}
+  try{ Wrapped.init(); }catch(e){}
   Signature.render();
   if (prefs.petals !== false && prefs.perfMode !== true) {
     spawnPetals();
@@ -6660,7 +6971,7 @@ function boot() {
       Friends.closeCompare();
       Auth.closeDropdown();
       Settings.closeCloudModal();
-      Story.close();
+      Story.close(); try{ Wrapped.close(); }catch(e){}
       Burger.close();
     }
     const formOpen = document.getElementById('form-modal')?.classList.contains('open');
