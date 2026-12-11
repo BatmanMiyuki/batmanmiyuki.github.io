@@ -86,6 +86,8 @@ export type PsnImport = {
 };
 
 export type Settings = {
+  /** Date déclarée par le joueur, jamais le secret NPSSO. */
+  npssoIssuedDate?: string;
   notifications: { trophies: boolean; platinum: boolean; reminders: boolean; weekly: boolean };
   privacy: { publicProfile: boolean; showPlaytime: boolean };
   linked: { psn: boolean; twitch: boolean; discord: boolean };

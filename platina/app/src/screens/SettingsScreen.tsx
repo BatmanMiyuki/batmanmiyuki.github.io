@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { NpssoReminderSheet, Wrap2026Sheet } from "../sheets/YearAndTokenSheets";
 import { Card, SectionLabel } from "../components/ui";
 import {
   AppearanceIcon,
@@ -106,6 +107,18 @@ export default function SettingsScreen() {
     {
       label: "Données",
       rows: [
+        {
+          icon: <span aria-hidden="true">✦</span>,
+          title: "Wrap-up 2026",
+          sub: "Ton année en trophées",
+          sheet: <Wrap2026Sheet />,
+        },
+        {
+          icon: <LockIcon />,
+          title: "Rappel du jeton NPSSO",
+          sub: "Décompte indicatif avant renouvellement",
+          sheet: <NpssoReminderSheet />,
+        },
         {
           icon: <UploadIcon />,
           title: "Importer ses trophées",

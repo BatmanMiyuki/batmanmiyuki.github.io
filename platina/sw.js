@@ -4,7 +4,7 @@
 
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = `platina:${new URL(SCOPE).pathname}:`;
-const CACHE = `${CACHE_PREFIX}v8`;
+const CACHE = `${CACHE_PREFIX}v9`;
 const INDEX = new URL("index.html", SCOPE).href;
 
 // Chaque site GitHub Pages a son propre cache et sa propre portée.
