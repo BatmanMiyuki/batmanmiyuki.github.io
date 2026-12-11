@@ -37,7 +37,7 @@ export type RepoGame = {
   platform?: string;
   coverUrl?: string;
   trophies?: RepoTrophy[];
-  dlcs?: { trophies?: RepoTrophy[] }[];
+  dlcs?: { name?: string; psnGroupId?: string; trophies?: RepoTrophy[] }[];
   psnProgress?: number | null;
   psnLastUpdatedDateTime?: string | null;
   addedAt?: number;
@@ -130,6 +130,7 @@ export function toImport(payload: RepoPayload): PsnImport {
   for (const repoGame of repoGames) {
     const trophies = allTrophies(repoGame);
     const counts = trophyCounts(trophies);
+    const groupNames = new Map((repoGame.dlcs ?? []).map(d => [d.psnGroupId, d.name]));
     if (!trophies.length) continue;
 
     const title = repoGame.name?.trim() || repoGame.psnNpCommunicationId || "Jeu sans nom";
@@ -148,7 +149,7 @@ export function toImport(payload: RepoPayload): PsnImport {
       total: trophies.length,
       counts,
       platDate: platinum?.at ?? undefined,
-      trophies: trophies.map((t, i) => ({ id: String(t.psnTrophyId ?? i), name: t.name?.trim() || "Trophée masqué", desc: t.desc || "", metal: METAL_BY_PSN[String(t.type).toLowerCase()] ?? "bronze", earned: Boolean(t.earned), at: t.at, iconUrl: t.iconUrl, group: t.psnGroupId || "default" })),
+      trophies: trophies.map((t, i) => ({ id: String(t.psnTrophyId ?? i), name: t.name?.trim() || "Trophée masqué", desc: t.desc || "", metal: METAL_BY_PSN[String(t.type).toLowerCase()] ?? "bronze", earned: Boolean(t.earned), at: t.at, iconUrl: t.iconUrl, group: t.psnGroupId || "default", groupName: groupNames.get(t.psnGroupId) })),
     });
 
     for (const trophy of trophies) {

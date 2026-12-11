@@ -24,7 +24,7 @@ export const XP: Record<Metal, number> = { plat: 40, gold: 20, silver: 8, bronze
 export type Platform = "PS5" | "PS4";
 export type Counts = [number, number, number, number];
 
-export type GameTrophy = { id: string; name: string; desc: string; metal: Metal; earned: boolean; at?: number | null; iconUrl?: string; group: string };
+export type GameTrophy = { id: string; name: string; desc: string; metal: Metal; earned: boolean; at?: number | null; iconUrl?: string; group: string; groupName?: string };
 
 export type Game = {
   id: string;

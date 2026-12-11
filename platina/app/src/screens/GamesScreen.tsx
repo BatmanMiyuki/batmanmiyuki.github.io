@@ -7,6 +7,7 @@ import { earnedOf, progressOf, useStore, type Game, type Platform } from "../lib
 import { fmtDate } from "../lib/util";
 import { useSheet } from "../components/Sheet";
 import { AddGameSheet, GameSheet } from "../sheets/GameSheets";
+import { useNav } from "../lib/nav";
 import { cn } from "../utils/cn";
 
 type Tab = "cours" | "plat" | "full";
@@ -18,12 +19,13 @@ const COLORS = ["#dfe7f2", "#e9b431", "#c2c8d2", "#d9763a"];
 
 function GameCard({ game, index }: { game: Game; index: number }) {
   const { open } = useSheet();
+  const { openGame } = useNav();
   const p = progressOf(game);
   return (
     <li>
       <button
         type="button"
-        onClick={() => open(game.title, <GameSheet gameId={game.id} />)}
+        onClick={() => openGame ? openGame(game.id) : open(game.title, <GameSheet gameId={game.id} />)}
         className="group block w-full text-left"
       >
         <Card className="p-[11px] transition-all duration-300 group-hover:border-white/20 group-hover:bg-white/[0.02] group-active:scale-[0.99]">
@@ -84,12 +86,18 @@ function Empty({ children }: { children: string }) {
 export default function GamesScreen() {
   const { state } = useStore();
   const { open } = useSheet();
+  const { gameId, closeGame } = useNav();
   const [tab, setTab] = useState<Tab>("cours");
   const [q, setQ] = useState("");
   const [searching, setSearching] = useState(false);
   const [filters, setFilters] = useState(false);
   const [platform, setPlatform] = useState<"all" | Platform>("all");
   const [sort, setSort] = useState<Sort>("date");
+
+  if (gameId) return <div className="mx-auto w-full max-w-[1000px] px-5 pb-16 sm:px-8">
+    <button type="button" onClick={closeGame} className="mb-5 text-sm font-semibold text-brand-2 hover:text-white">← Retour aux jeux</button>
+    <GameSheet gameId={gameId} onRemoved={closeGame} />
+  </div>;
 
   const query = q.trim().toLowerCase();
   const all = state.games.filter(

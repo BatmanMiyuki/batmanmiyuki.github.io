@@ -106,6 +106,10 @@ function AppBody() {
     }
   });
 
+  const [gameId, setGameId] = useState<string | null>(null);
+  const navigate = (id: ScreenId) => { setGameId(null); setTab(id); };
+  const openGame = (id: string) => { setGameId(id); setTab("games"); window.scrollTo({ top: 0 }); };
+
   useEffect(() => {
     try {
       localStorage.setItem("platina:tab", tab);
@@ -118,7 +122,7 @@ function AppBody() {
   const Active = SCREENS[tab];
 
   return (
-    <NavCtx.Provider value={{ tab, setTab }}>
+    <NavCtx.Provider value={{ tab, setTab: navigate, gameId, openGame, closeGame: () => setGameId(null) }}>
       <div className="flex min-h-dvh">
         {/* -------------------------------------------- barre latérale */}
         <aside className="sticky top-0 hidden h-dvh w-[252px] shrink-0 flex-col border-r border-white/[0.07] bg-[color-mix(in_srgb,var(--app-bg)_88%,transparent)] px-[18px] py-[26px] backdrop-blur-xl md:flex">
@@ -134,7 +138,7 @@ function AppBody() {
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setTab(id)}
+                  onClick={() => navigate(id)}
                   aria-current={on ? "page" : undefined}
                   className={cn(
                     "group relative flex w-full items-center gap-[12px] rounded-[13px] px-[13px] py-[11px] text-[14px] transition-all duration-200",
@@ -205,7 +209,7 @@ function AppBody() {
           </main>
         </div>
 
-        <TabBar active={tab} onNavigate={setTab} />
+        <TabBar active={tab} onNavigate={navigate} />
       </div>
     </NavCtx.Provider>
   );

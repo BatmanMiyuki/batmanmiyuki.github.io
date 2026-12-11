@@ -23,7 +23,7 @@ import { Cover } from "../components/Cover";
 export default function StatsScreen() {
   const { state, dispatch } = useStore();
   const { open } = useSheet();
-  const { setTab } = useNav();
+  const { setTab, openGame } = useNav();
 
   const level = levelOf(state);
   const pct = levelPct(state);
@@ -209,7 +209,7 @@ export default function StatsScreen() {
                 <li key={g.id}>
                   <button
                     type="button"
-                    onClick={() => open(g.title, <GameSheet gameId={g.id} />)}
+                    onClick={() => openGame ? openGame(g.id) : open(g.title, <GameSheet gameId={g.id} />)}
                     className="group flex w-full items-center gap-[12px] px-[11px] py-[11px] text-left transition-colors hover:bg-white/[0.035]"
                   >
                     <Cover game={g} className="h-[42px] w-[42px] rounded-[9px]" />
