@@ -103,9 +103,10 @@ export default function GamesScreen() {
   const all = state.games.filter(
     (g) => g.title.toLowerCase().includes(query) && (platform === "all" || g.platform === platform),
   );
-  const current = all.filter((g) => g.counts[0] === 0);
+  const isFull = (g: Game) => g.total > 0 && earnedOf(g) >= g.total;
+  const current = all.filter((g) => g.counts[0] === 0 && !isFull(g));
   const plat = all
-    .filter((g) => g.counts[0] > 0)
+    .filter((g) => g.counts[0] > 0 && !isFull(g))
     .sort((a, b) =>
       sort === "name"
         ? a.title.localeCompare(b.title, "fr")
@@ -113,8 +114,8 @@ export default function GamesScreen() {
           ? earnedOf(b) - earnedOf(a)
           : (b.platDate ?? 0) - (a.platDate ?? 0),
     );
-  const full = all.filter((g) => progressOf(g) === 100);
-  const platTotal = state.games.filter((g) => g.counts[0] > 0).length;
+  const full = all.filter(isFull);
+  const platTotal = plat.length;
 
   const grid = "mt-[12px] grid gap-[11px] sm:grid-cols-2 xl:grid-cols-3";
 
@@ -267,7 +268,6 @@ export default function GamesScreen() {
               ))}
             </ul>
             {current.length === 0 && <Empty>Aucun jeu en cours. Ajoute-en un avec le bouton +.</Empty>}
-            {platSection}
           </>
         )}
         {tab === "plat" && platSection}

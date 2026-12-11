@@ -813,7 +813,7 @@ export function AboutSheet() {
 }
 
 const FAQ = [
-  ["Comment sont calculés les niveaux ?", "Chaque trophée rapporte de l'XP : bronze 3, argent 8, or 20 et platine 40. Un niveau = 100 XP."],
+  ["Comment sont calculés les niveaux ?", "Chaque trophée rapporte de l'XP : bronze 15, argent 30, or 90 et platine 300. Les points nécessaires augmentent par paliers jusqu'au niveau 999."],
   ["Comment débloquer une platine ?", "Obtiens tous les autres trophées d'un jeu : la platine se débloque en dernier et le jeu passe à 100 %."],
   ["Où sont stockées mes données ?", "Localement sur cet appareil. Utilise Sauvegarde & Données pour les exporter."],
 ];

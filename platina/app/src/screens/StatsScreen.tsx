@@ -1,6 +1,6 @@
 import { TrophyImage } from "../components/TrophyImage";
 import { Card, LinkButton, ProgressBar, Ring, SectionLabel } from "../components/ui";
-import { BellIcon, ChevronRight, PlatinumBadge, PlatinaLogo, TrophyCup } from "../lib/icons";
+import { BellIcon, ChevronRight, PlatinaLogo, TrophyCup } from "../lib/icons";
 import {
   METALS,
   METAL_LABEL,
@@ -9,6 +9,7 @@ import {
   globalPct as globalPctOf,
   levelOf,
   levelPct,
+  levelDetails,
   progressOf,
   totalTrophies,
   useStore,
@@ -27,6 +28,7 @@ export default function StatsScreen() {
 
   const level = levelOf(state);
   const pct = levelPct(state);
+  const levelInfo = levelDetails(state);
   const obtained = earnedTrophies(state);
   const total = totalTrophies(state);
   const globalPct = globalPctOf(state);
@@ -112,7 +114,7 @@ export default function StatsScreen() {
             <div className="relative flex items-center gap-[14px] lg:gap-[22px]">
               <div className="relative shrink-0">
                 <div className="absolute inset-0 rounded-full bg-brand/25 blur-[16px]" />
-                <PlatinumBadge className="relative h-[108px] w-[108px] drop-shadow-[0_6px_18px_rgba(79,140,255,0.35)] lg:h-[128px] lg:w-[128px]" />
+                <PlatinaLogo className="relative h-[96px] w-[108px] drop-shadow-[0_6px_18px_rgba(79,140,255,0.35)] lg:h-[110px] lg:w-[128px]" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-[9px] font-semibold tracking-[0.16em] text-mut uppercase">Niveau</div>
@@ -122,8 +124,8 @@ export default function StatsScreen() {
                 <div className="tnum mt-[6px] text-[13px] font-medium text-white">{pct}%</div>
                 <ProgressBar key={state.xp} value={pct} className="mt-[6px]" height={6} />
                 <div className="mt-[7px] flex items-baseline justify-between gap-[6px]">
-                  <span className="text-[10px] text-mut">Prochain niveau : {level + 1}</span>
-                  <span className="tnum text-[11px] font-semibold text-brand-2">{100 - pct} XP</span>
+                  <span className="text-[10px] text-mut">{level === 999 ? "Niveau maximum" : `Prochain niveau : ${level + 1}`}</span>
+                  <span className="tnum text-[11px] font-semibold text-brand-2">{level === 999 ? "" : `${fmtNum(levelInfo.remaining)} XP restants`}</span>
                 </div>
               </div>
             </div>

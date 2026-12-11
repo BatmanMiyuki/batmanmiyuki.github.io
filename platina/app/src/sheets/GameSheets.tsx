@@ -5,6 +5,7 @@ import {
   XP,
   earnedOf,
   progressOf,
+  pointsFromCounts,
   useStore,
   type Metal,
   type Platform,
@@ -18,6 +19,7 @@ import { ClockIcon, TrashIcon } from "../lib/icons2";
 import { TrophyCup } from "../lib/icons";
 import { SessionSheet } from "./PlaySheets";
 import { TrophyImage } from "../components/TrophyImage";
+import { levelFromPoints } from "../lib/levels";
 import { cn } from "../utils/cn";
 
 export function GameSheet({ gameId, onRemoved }: { gameId: string; onRemoved?: () => void }) {
@@ -51,8 +53,8 @@ export function GameSheet({ gameId, onRemoved }: { gameId: string; onRemoved?: (
 
   const unlock = (m: Metal) => {
     if (!can(m)) return;
-    const before = Math.floor(state.xp / 100);
-    const after = Math.floor((state.xp + XP[m]) / 100);
+    const before = levelFromPoints(pointsFromCounts(state.account)).level;
+    const after = levelFromPoints(pointsFromCounts(state.account) + XP[m]).level;
     dispatch({ type: "unlock", gameId: g.id, metal: m });
     toast(
       after > before

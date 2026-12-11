@@ -196,7 +196,7 @@ const STEPS = [
 const FEATURES = [
   {
     title: "Niveau et XP en direct",
-    body: "Bronze 3 XP, argent 8, or 20, platine 40. Un niveau tous les 100 XP, recalculé à chaque trophée.",
+    body: "Bronze 15 XP, argent 30, or 90, platine 300. Les points nécessaires augmentent selon le niveau.",
   },
   {
     title: "Bibliothèque illimitée",
@@ -231,7 +231,7 @@ const FAQ = [
   },
   {
     q: "Comment le niveau est-il calculé ?",
-    a: "Chaque trophée rapporte de l'XP : bronze 3, argent 8, or 20 et platine 40. Un niveau correspond à 100 XP, exactement comme sur PlayStation.",
+    a: "Chaque trophée rapporte de l'XP : bronze 15, argent 30, or 90 et platine 300. Les points nécessaires augmentent par paliers jusqu'au niveau 999.",
   },
   {
     q: "Comment obtient-on une platine ?",

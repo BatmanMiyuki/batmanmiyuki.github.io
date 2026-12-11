@@ -1,3 +1,4 @@
+import { levelFromPoints } from "./levels";
 import {
   createContext,
   useContext,
@@ -19,7 +20,7 @@ export const METAL_LABEL: Record<Metal, string> = {
   silver: "Argent",
   bronze: "Bronze",
 };
-export const XP: Record<Metal, number> = { plat: 40, gold: 20, silver: 8, bronze: 3 };
+export const XP: Record<Metal, number> = { plat: 300, gold: 90, silver: 30, bronze: 15 };
 
 export type Platform = "PS5" | "PS4";
 export type Counts = [number, number, number, number];
@@ -163,13 +164,15 @@ export function blank(profile?: { name: string; handle: string }): State {
 
 export const earnedOf = (g: Game) => g.counts.reduce((a, b) => a + b, 0);
 export const progressOf = (g: Game) =>
-  g.total ? Math.min(100, Math.round((earnedOf(g) / g.total) * 100)) : 0;
+  g.total ? Math.min(100, Math.floor((earnedOf(g) / g.total) * 100)) : 0;
 
 export const totalTrophies = (s: State) =>
   s.games.reduce((a, g) => a + g.total, 0) + s.extraTotal;
 export const earnedTrophies = (s: State) => s.games.reduce((a, g) => a + earnedOf(g), 0);
-export const levelOf = (s: State) => Math.floor(s.xp / 100) + 1;
-export const levelPct = (s: State) => s.xp % 100;
+export const pointsFromCounts = (counts: Counts) => counts.reduce((sum, count, i) => sum + Math.max(0, count || 0) * XP[METALS[i]], 0);
+export const levelDetails = (s: State) => levelFromPoints(pointsFromCounts(s.account));
+export const levelOf = (s: State) => levelDetails(s).level;
+export const levelPct = (s: State) => levelDetails(s).percent;
 export const globalPct = (s: State) => {
   const t = totalTrophies(s);
   return t ? Math.min(100, Math.round((earnedTrophies(s) / t) * 100)) : 0;
@@ -266,7 +269,7 @@ function reducer(s: State, a: Action): State {
         games: p.games,
         extraTotal: 0,
         account: p.account,
-        xp: Math.max(0, (p.level - 1) * 100 + p.progress),
+        xp: pointsFromCounts(p.account),
         totalHours: Math.round(p.totalHours * 10) / 10,
         sessions: p.sessions || s.sessions,
         activities: [...p.activities, ...s.activities].slice(0, 80),
@@ -310,7 +313,7 @@ function reducer(s: State, a: Action): State {
           x.id === g.id ? { ...x, counts, platDate: a.metal === "plat" ? now : x.platDate } : x,
         ),
         account,
-        xp: s.xp + XP[a.metal],
+        xp: pointsFromCounts(account),
         activities: [act, ...s.activities],
         unread: true,
       };
@@ -405,6 +408,7 @@ function migrate(raw: unknown): State | null {
     ...base,
     ...p,
     account: Array.isArray(p.account) && p.account.length === 4 ? p.account : base.account,
+    xp: pointsFromCounts(Array.isArray(p.account) && p.account.length === 4 ? p.account : base.account),
     days: Array.isArray(p.days) && p.days.length === 7 ? p.days : base.days,
     prevWeeks: Array.isArray(p.prevWeeks) ? p.prevWeeks : base.prevWeeks,
     prevMonths: Array.isArray(p.prevMonths) ? p.prevMonths : base.prevMonths,

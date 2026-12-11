@@ -1,3 +1,4 @@
+import { levelFromPoints } from "./levels";
 /* ------------------------------------------------------------------
    Synchronisation depuis le dépôt GitHub (méthode recommandée).
 
@@ -174,13 +175,13 @@ export function toImport(payload: RepoPayload): PsnImport {
   ) / 10;
   const sessions = played.reduce((sum, game) => sum + (Number(game?.playCount) || 0), 0);
 
-  const level = Math.floor(xp / 100) + 1;
+  const level = levelFromPoints(xp).level;
 
   return {
     onlineId: summary.onlineId,
     accountId: "github-actions",
     level,
-    progress: xp % 100,
+    progress: levelFromPoints(xp).percent,
     account,
     games,
     totalHours,
