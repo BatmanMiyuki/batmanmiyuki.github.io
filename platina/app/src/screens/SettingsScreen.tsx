@@ -154,13 +154,7 @@ export default function SettingsScreen() {
         className="group mt-[18px] block w-full text-left"
       >
         <Card className="flex items-center gap-[13px] p-[11px] transition-all duration-300 group-hover:border-white/20 group-active:scale-[0.99] md:p-[16px]">
-          <span className="relative h-[46px] w-[46px] shrink-0 overflow-hidden rounded-full ring-1 ring-white/15 md:h-[56px] md:w-[56px]">
-            <img
-              src="images/avatar.jpg"
-              alt=""
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-            />
-          </span>
+
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[16px] leading-tight font-bold tracking-[-0.01em] text-white">
               {state.profile.name}

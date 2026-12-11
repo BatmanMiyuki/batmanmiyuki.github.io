@@ -47,13 +47,7 @@ export function ProfileSheet() {
         close();
       }}
     >
-      <div className="mb-[18px] flex justify-center">
-        <img
-          src="images/avatar.jpg"
-          alt="Avatar"
-          className="h-[84px] w-[84px] rounded-full object-cover ring-2 ring-brand/50"
-        />
-      </div>
+
       <Label>Nom affiché</Label>
       <input className="field" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} />
       <div className="mt-[16px]">
@@ -90,7 +84,6 @@ export function AccountSheet() {
   return (
     <div className="pt-[4px]">
       <Card className="flex items-center gap-[13px] p-[14px]">
-        <img src="images/avatar.jpg" alt="" className="h-[46px] w-[46px] rounded-full object-cover" />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[15px] font-bold text-white">{state.profile.name}</div>
           <div className="mt-[2px] truncate text-[12px] text-mut-2">@{state.profile.handle}</div>
@@ -568,7 +561,6 @@ export function SyncSheet({ mode }: { mode: "account" | "import" }) {
   return (
     <div className="pt-[4px]">
       <Card className="flex items-center gap-[13px] p-[14px]">
-        <img src="images/avatar.jpg" alt="" className="h-[46px] w-[46px] rounded-full object-cover" />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[15px] font-bold text-white">{state.profile.name}</div>
           <div className="mt-[2px] truncate text-[12px] text-mut-2">@{state.profile.handle}</div>

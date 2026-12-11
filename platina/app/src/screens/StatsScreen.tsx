@@ -1,3 +1,4 @@
+import { TrophyImage } from "../components/TrophyImage";
 import { Card, LinkButton, ProgressBar, Ring, SectionLabel } from "../components/ui";
 import { BellIcon, ChevronRight, PlatinumBadge, PlatinaLogo, TrophyCup } from "../lib/icons";
 import {
@@ -12,7 +13,7 @@ import {
   totalTrophies,
   useStore,
 } from "../lib/store";
-import { fmtNum, fmtDate, tintFor, timeAgo } from "../lib/util";
+import { fmtNum, fmtDate, timeAgo } from "../lib/util";
 import { useSheet } from "../components/Sheet";
 import { useNav } from "../lib/nav";
 import { ActivitySheet } from "../sheets/PlaySheets";
@@ -182,20 +183,8 @@ export default function StatsScreen() {
                   key={t.id}
                   className="group flex items-center gap-[13px] px-[11px] py-[14px] transition-colors hover:bg-white/[0.035]"
                 >
-                  <span className="relative h-[48px] w-[48px] shrink-0 overflow-hidden rounded-full ring-1 ring-white/10">
-                    <img
-                      src="images/trophy-tile.jpg"
-                      alt=""
-                      loading="lazy"
-                      style={{ filter: tintFor(t.metal) }}
-                      className="h-full w-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.16),transparent_60%)]" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] leading-tight font-semibold text-white">
-                      {t.title}
-                    </span>
+<TrophyImage url={t.iconUrl} className="h-[48px] w-[48px]" />
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-semibold text-white">{t.title}</span>
                     <span className="mt-[2px] block truncate text-[11px] leading-tight text-mut-2">{t.sub}</span>
                     <span className="mt-[2px] block text-[10px] leading-tight text-mut">{timeAgo(t.ts)}</span>
                   </span>

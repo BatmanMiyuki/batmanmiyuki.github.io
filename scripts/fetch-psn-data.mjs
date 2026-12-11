@@ -21,7 +21,7 @@ const MAX_GAMES = normalizeMaxGames(process.env.MAX_GAMES || "0");
  */
 const OUT_DIR = process.env.OUT_DIR || (fs.existsSync(path.join(process.cwd(), "platina")) ? "platina" : ".");
 const OUT_FILE = path.join(process.cwd(), OUT_DIR, "psn-data.json");
-const LOCALE = "fr-FR";
+const LOCALE = "en-US";
 const FR_HEADERS = { "Accept-Language": LOCALE };
 
 const GRADS = [
@@ -47,8 +47,7 @@ function normalizeMaxGames(value) {
 }
 
 function npOptionsFor(title) {
-  // PlayStation renvoie la localisation française officielle lorsqu'elle existe.
-  // Si le jeu n'a pas de ressources FR, l'API conserve sa langue d'origine.
+  // Demande les textes officiels en anglais lorsque disponibles.
   const opts = { headerOverrides: FR_HEADERS };
   if (title.npServiceName) opts.npServiceName = title.npServiceName;
   else if (!String(title.trophyTitlePlatform || "").includes("PS5")) opts.npServiceName = "trophy";
@@ -232,21 +231,39 @@ function trophyToPlatina(trophy, titleId) {
   };
 }
 
+async function allTrophyPages(fetchPage) {
+  const items = [];
+  const limit = 100;
+  for (let offset = 0; ; ) {
+    const page = await fetchPage({ limit, offset });
+    const batch = Array.isArray(page?.trophies) ? page.trophies : [];
+    items.push(...batch);
+    if (!batch.length) break;
+    const total = Number(page?.totalItemCount);
+    if (Number.isFinite(total) && total > 0 && items.length >= total) break;
+    if (batch.length < limit && page?.nextOffset == null) break;
+    const next = Number(page?.nextOffset);
+    offset = Number.isFinite(next) && next > offset ? next : offset + batch.length;
+    if (offset > 10000) throw new Error("Pagination des trophées excessive");
+  }
+  return items;
+}
+
 async function convertTitle(authorization, title, index) {
   const titleId = title.npCommunicationId;
   const opts = npOptionsFor(title);
   const [titleRes, earnedRes, groupNames] = await Promise.all([
-    getTitleTrophies(authorization, titleId, "all", opts),
-    getUserTrophiesEarnedForTitle(authorization, "me", titleId, "all", opts),
+    allTrophyPages(page => getTitleTrophies(authorization, titleId, "all", { ...opts, ...page })),
+    allTrophyPages(page => getUserTrophiesEarnedForTitle(authorization, "me", titleId, "all", { ...opts, ...page })),
     getGroupNames(authorization, title, opts)
   ]);
 
-  const titleTrophies = Array.isArray(titleRes?.trophies) ? titleRes.trophies : [];
-  const earnedTrophies = Array.isArray(earnedRes?.trophies) ? earnedRes.trophies : [];
+  const titleTrophies = titleRes;
+  const earnedTrophies = earnedRes;
   const earnedById = new Map(earnedTrophies.map(t => [String(t.trophyId), t]));
   const merged = titleTrophies.map(t => {
     const earned = earnedById.get(String(t.trophyId));
-    return { ...t, ...(earned || {}), earned: Boolean(earned?.earned) };
+    return { ...earned, ...t, earned: Boolean(earned?.earned), earnedDateTime: earned?.earnedDateTime };
   });
 
   const all = merged.map(t => trophyToPlatina(t, titleId));

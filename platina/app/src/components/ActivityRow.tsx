@@ -1,6 +1,7 @@
+import { TrophyImage } from "./TrophyImage";
 import type { Activity } from "../lib/store";
 import { useStore } from "../lib/store";
-import { fmtMoney, fmtNum, tintFor, timeAgo } from "../lib/util";
+import { fmtMoney, fmtNum, timeAgo } from "../lib/util";
 import { CartIcon, GamepadTabIcon, TrophyCup } from "../lib/icons";
 
 export function ActivityRow({ a }: { a: Activity }) {
@@ -9,15 +10,7 @@ export function ActivityRow({ a }: { a: Activity }) {
   if (a.kind === "trophy") {
     return (
       <div className="group flex items-center gap-[12px] p-[12px]">
-        <span className="relative h-[42px] w-[42px] shrink-0 overflow-hidden rounded-full ring-1 ring-white/10">
-          <img
-            src="images/trophy-tile.jpg"
-            alt=""
-            loading="lazy"
-            style={{ filter: tintFor(a.metal) }}
-            className="h-full w-full object-cover opacity-85"
-          />
-        </span>
+<TrophyImage url={a.iconUrl} className="h-[48px] w-[48px]" />
         <span className="min-w-0 flex-1">
           <span className="block text-[10px] leading-tight text-mut">Trophée obtenu</span>
           <span className="mt-[3px] block truncate text-[12.5px] font-semibold leading-tight text-white">

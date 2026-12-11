@@ -26,6 +26,8 @@ export type RepoTrophy = {
   type?: string;
   earned?: boolean;
   at?: number | null;
+  iconUrl?: string;
+  psnGroupId?: string;
 };
 
 export type RepoGame = {
@@ -128,7 +130,7 @@ export function toImport(payload: RepoPayload): PsnImport {
   for (const repoGame of repoGames) {
     const trophies = allTrophies(repoGame);
     const counts = trophyCounts(trophies);
-    if (!counts.some(Boolean)) continue;
+    if (!trophies.length) continue;
 
     const title = repoGame.name?.trim() || repoGame.psnNpCommunicationId || "Jeu sans nom";
     account = addCounts(account, counts);
@@ -146,6 +148,7 @@ export function toImport(payload: RepoPayload): PsnImport {
       total: trophies.length,
       counts,
       platDate: platinum?.at ?? undefined,
+      trophies: trophies.map((t, i) => ({ id: String(t.psnTrophyId ?? i), name: t.name?.trim() || "Trophée masqué", desc: t.desc || "", metal: METAL_BY_PSN[String(t.type).toLowerCase()] ?? "bronze", earned: Boolean(t.earned), at: t.at, iconUrl: t.iconUrl, group: t.psnGroupId || "default" })),
     });
 
     for (const trophy of trophies) {
@@ -157,6 +160,7 @@ export function toImport(payload: RepoPayload): PsnImport {
         sub: title,
         ts: trophy.at,
         metal: METAL_BY_PSN[String(trophy.type).toLowerCase()] ?? "bronze",
+        iconUrl: trophy.iconUrl,
       });
     }
   }

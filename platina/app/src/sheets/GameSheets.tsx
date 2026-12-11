@@ -17,6 +17,7 @@ import { Label, btnDanger, btnGhost, btnPrimary } from "../components/controls";
 import { ClockIcon, TrashIcon } from "../lib/icons2";
 import { TrophyCup } from "../lib/icons";
 import { SessionSheet } from "./PlaySheets";
+import { TrophyImage } from "../components/TrophyImage";
 import { cn } from "../utils/cn";
 
 export function GameSheet({ gameId }: { gameId: string }) {
@@ -76,7 +77,7 @@ export function GameSheet({ gameId }: { gameId: string }) {
         <ProgressBar value={progress} tone={progress === 100 ? "violet" : "blue"} height={7} />
       </div>
 
-      <div className="mt-[22px]">
+      {!g.trophies?.length && <div className="mt-[22px]">
         <Label>Débloquer un trophée</Label>
         <div className="grid grid-cols-4 gap-[8px]">
           {order.map((m) => {
@@ -110,8 +111,17 @@ export function GameSheet({ gameId }: { gameId: string }) {
               ? "Il ne reste que la platine : débloque-la pour finir à 100 %."
               : `La platine se débloque quand il ne reste qu'un trophée (${g.total - 1 - earned} à obtenir avant).`}
         </p>
-      </div>
-
+      </div>}
+      {g.trophies?.length ? <div className="mt-[22px]">
+        <Label>Tous les trophées · {g.trophies.length}</Label>
+        <p className="mb-3 text-[11px] text-mut-2">Jeu de base et contenus additionnels · textes officiels PlayStation</p>
+        <ul className="space-y-2">{g.trophies.map((t) => <li key={t.id} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.035] p-3">
+          <TrophyImage url={t.iconUrl} className="h-14 w-14" />
+          <div className="min-w-0 flex-1"><div className="text-[13px] font-semibold text-white">{t.name}</div>
+          {t.desc && <p className="mt-1 text-[11px] text-mut-2">{t.desc}</p>}
+          <p className="mt-1 text-[10px] text-mut">{METAL_LABEL[t.metal]} · {t.earned ? (t.at ? `Obtenu le ${fmtDate(t.at)}` : "Obtenu · date indisponible") : "Non obtenu"}{t.group !== "default" ? " · DLC" : ""}</p></div>
+          <TrophyCup tone={t.metal} className="h-7 w-7 shrink-0" />
+        </li>)}</ul></div> : <p className="mt-4 text-[11px] text-mut-2">Liste officielle indisponible. Importe les données depuis GitHub pour la consulter.</p>}
       <div className="mt-[20px] space-y-[10px]">
         <button
           type="button"
