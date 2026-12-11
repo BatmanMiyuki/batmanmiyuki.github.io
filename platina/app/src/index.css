@@ -191,3 +191,7 @@ body {
     animation: none;
   }
 }
+
+/* Lisibilité des menus de filtres sur tous les thèmes sombres. */
+select.field option { background: #101722; color: #fff; }
+select.field:focus-visible { outline: 2px solid var(--color-brand-2); outline-offset: 2px; }

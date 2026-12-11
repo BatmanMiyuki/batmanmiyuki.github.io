@@ -26,6 +26,9 @@ export function GameSheet({ gameId, onRemoved }: { gameId: string; onRemoved?: (
   const { state, dispatch } = useStore();
   const { close, open, toast } = useSheet();
   const [confirm, setConfirm] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | "earned" | "missing">("all");
+  const [metalFilter, setMetalFilter] = useState<"all" | Metal>("all");
+  const [trophySort, setTrophySort] = useState<"original" | "earned" | "recent" | "name">("original");
   const g = state.games.find((x) => x.id === gameId);
   if (!g) return null;
 
@@ -40,13 +43,25 @@ export function GameSheet({ gameId, onRemoved }: { gameId: string; onRemoved?: (
     if (!groups.has(t.group)) groups.set(t.group, { name: t.groupName || `DLC ${t.group}`, trophies: [] });
     groups.get(t.group)!.trophies.push(t);
   }
-  const trophyList = (list: typeof base) => <ul className="space-y-2">{list.map(t => <li key={`${t.group}-${t.id}`} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.035] p-3">
-    <TrophyImage url={t.iconUrl} className="h-14 w-14" />
-    <div className="min-w-0 flex-1"><div className="text-[13px] font-semibold text-white">{t.name}</div>
-      {t.desc && <p className="mt-1 text-[11px] text-mut-2">{t.desc}</p>}
-      <p className="mt-1 text-[10px] text-mut">{METAL_LABEL[t.metal]} · <span className={t.earned ? "text-[#3ddc97]" : "text-mut-2"}>{t.earned ? "Obtenu" : "Non obtenu"}</span>{t.earned && (t.at ? ` · ${fmtDate(t.at)}` : " · date indisponible")}</p>
-    </div><TrophyCup tone={t.metal} className="h-7 w-7 shrink-0" />
-  </li>)}</ul>;
+  const filterTrophies = (list: typeof base) => {
+    const filtered = list.filter(t => (statusFilter === "all" || (statusFilter === "earned" ? t.earned : !t.earned)) && (metalFilter === "all" || t.metal === metalFilter));
+    if (trophySort === "earned") filtered.sort((a, b) => Number(b.earned) - Number(a.earned));
+    if (trophySort === "recent") filtered.sort((a, b) => (b.at || 0) - (a.at || 0));
+    if (trophySort === "name") filtered.sort((a, b) => a.name.localeCompare(b.name));
+    return filtered;
+  };
+  const trophyList = (list: typeof base) => {
+    const visible = filterTrophies(list);
+    if (!visible.length) return <p className="rounded-xl border border-dashed border-white/10 p-4 text-xs text-mut-2">Aucun trophée ne correspond à ces filtres.</p>;
+    return <ul className="space-y-2">{visible.map(t => <li key={`${t.group}-${t.id}`} className={cn("flex items-center gap-3 rounded-xl border p-3 transition-colors", t.earned ? "border-[#3ddc97]/35 bg-[#3ddc97]/[0.09]" : "border-white/[0.06] bg-white/[0.025]")}>
+      <TrophyImage url={t.iconUrl} className="h-14 w-14 sm:h-16 sm:w-16" />
+      <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="text-[13px] font-semibold text-white">{t.name}</span>
+        <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", t.earned ? "bg-[#3ddc97]/20 text-[#83f5bd]" : "bg-white/[0.07] text-mut-2")}>{t.earned ? "✓ Obtenu" : "Non obtenu"}</span></div>
+        {t.desc && <p className="mt-1 text-[11px] text-mut-2">{t.desc}</p>}
+        <p className="mt-1 text-[10px] text-mut">{METAL_LABEL[t.metal]}{t.earned && (t.at ? ` · Obtenu le ${fmtDate(t.at)}` : " · date indisponible")}</p>
+      </div><TrophyCup tone={t.metal} className="h-7 w-7 shrink-0" />
+    </li>)}</ul>;
+  };
 
   const can = (m: Metal) =>
     m === "plat" ? !hasPlat && earned >= g.total - 1 : !hasPlat && earned < g.total - 1;
@@ -130,6 +145,14 @@ export function GameSheet({ gameId, onRemoved }: { gameId: string; onRemoved?: (
         </p>
       </div>}
       {g.trophies?.length ? <div className="mt-6">
+        <div className="mb-5 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-sm font-bold text-white">Filtrer les trophées</h2><span className="text-xs text-mut-2">{filterTrophies(g.trophies).length} / {g.trophies.length} affichés</span></div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="text-xs text-mut-2">Statut<select className="field mt-1 w-full" value={statusFilter} onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}><option value="all">Tous</option><option value="earned">Obtenus</option><option value="missing">Non obtenus</option></select></label>
+            <label className="text-xs text-mut-2">Type<select className="field mt-1 w-full" value={metalFilter} onChange={e => setMetalFilter(e.target.value as typeof metalFilter)}><option value="all">Tous les types</option><option value="plat">Platine</option><option value="gold">Or</option><option value="silver">Argent</option><option value="bronze">Bronze</option></select></label>
+            <label className="text-xs text-mut-2">Trier par<select className="field mt-1 w-full" value={trophySort} onChange={e => setTrophySort(e.target.value as typeof trophySort)}><option value="original">Ordre du jeu</option><option value="earned">Obtenus d'abord</option><option value="recent">Date d'obtention</option><option value="name">Nom A à Z</option></select></label>
+          </div>
+        </div>
         <div className="mb-3 rounded-xl border border-brand/20 bg-brand/[0.06] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-bold text-white">Jeu de base</h2><span className="text-xs text-mut-2">{baseEarned} / {base.length} trophées</span></div>
           <p className="mt-1 text-xs text-mut-2">{base.some(t => t.metal === "plat") ? (hasPlat ? "Platine obtenu" : "Le platine dépend du jeu de base, pas des DLC.") : "Aucun platine dans cette liste."}</p>

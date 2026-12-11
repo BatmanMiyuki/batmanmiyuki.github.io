@@ -28,9 +28,9 @@ function GameCard({ game, index }: { game: Game; index: number }) {
         onClick={() => openGame ? openGame(game.id) : open(game.title, <GameSheet gameId={game.id} />)}
         className="group block w-full text-left"
       >
-        <Card className="p-[11px] transition-all duration-300 group-hover:border-white/20 group-hover:bg-white/[0.02] group-active:scale-[0.99]">
+        <Card className="p-[14px] sm:p-[18px] transition-all duration-300 group-hover:border-white/20 group-hover:bg-white/[0.02] group-active:scale-[0.99]">
           <div className="flex gap-[11px]">
-            <Cover game={game} className="h-[70px] w-[70px] rounded-[10px]" />
+            <Cover game={game} className="h-[76px] w-[76px] sm:h-[92px] sm:w-[92px] rounded-[10px]" />
             <div className="min-w-0 flex-1 pt-[3px]">
               <h3 className="truncate text-[14px] leading-tight font-semibold tracking-[-0.01em] text-white">
                 {game.title}
@@ -117,7 +117,7 @@ export default function GamesScreen() {
   const full = all.filter(isFull);
   const platTotal = plat.length;
 
-  const grid = "mt-[12px] grid gap-[11px] sm:grid-cols-2 xl:grid-cols-3";
+  const grid = "mt-[12px] grid gap-[14px] lg:grid-cols-2";
 
   const platSection = (
     <>
