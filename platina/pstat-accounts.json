@@ -6,7 +6,7 @@
       "label": "BATMAN_Miyukii",
       "version": 1,
       "locale": "fr-FR",
-      "generatedAt": "2026-12-06T14:24:19.394Z",
+      "generatedAt": "2026-12-11T14:37:33.238Z",
       "profile": {
         "onlineId": "BATMAN_Miyukii",
         "avatarUrl": "",
@@ -14,9 +14,24 @@
       },
       "playStats": {
         "totalTitles": 223,
-        "totalDurationSeconds": 22677728,
-        "totalPlayCount": 5560,
+        "totalDurationSeconds": 22817197,
+        "totalPlayCount": 5579,
         "games": [
+          {
+            "titleId": "PPSA05688_00",
+            "conceptId": 203946,
+            "name": "Spotify",
+            "originalName": "Spotify",
+            "coverUrl": "https://image.api.playstation.com/vulcan/img/rnd/202010/0105/nkAJcbaKJ1N0YP7JuRd3DdTc.png",
+            "platform": "PS5",
+            "category": "ps5_web_based_media_app",
+            "service": "other",
+            "playCount": 46,
+            "playDuration": "PT28H11M9S",
+            "durationSeconds": 101469,
+            "firstPlayedDateTime": "2023-12-20T17:09:10.930000Z",
+            "lastPlayedDateTime": "2026-12-10T20:47:36.430000Z"
+          },
           {
             "titleId": "PPSA22327_00",
             "conceptId": 10010647,
@@ -26,26 +41,26 @@
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 22,
-            "playDuration": "PT27H9M19S",
-            "durationSeconds": 97759,
+            "playCount": 31,
+            "playDuration": "PT47H42M3S",
+            "durationSeconds": 171723,
             "firstPlayedDateTime": "2026-10-18T15:06:50.850000Z",
-            "lastPlayedDateTime": "2026-12-06T13:18:44.640000Z"
+            "lastPlayedDateTime": "2026-12-09T17:05:56.260000Z"
           },
           {
             "titleId": "PPSA01923_00",
             "conceptId": 228748,
             "name": "Fortnite",
             "originalName": "Fortnite",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202610/2822/9540e915e26a7168ee5dfc697d8fa756b6a6343b8969d6e5.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0318/71d9fb31e4023ff2e5be7b630773c794fea5de1b4315375f.png",
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 942,
-            "playDuration": "PT934H23M53S",
-            "durationSeconds": 3363833,
+            "playCount": 944,
+            "playDuration": "PT935H44M57S",
+            "durationSeconds": 3368697,
             "firstPlayedDateTime": "2023-09-03T12:13:55.000000Z",
-            "lastPlayedDateTime": "2026-12-06T13:18:38.910000Z"
+            "lastPlayedDateTime": "2026-12-09T15:22:30.800000Z"
           },
           {
             "titleId": "PPSA10990_00",
@@ -56,26 +71,11 @@
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 347,
-            "playDuration": "PT685H46M25S",
-            "durationSeconds": 2468785,
+            "playCount": 348,
+            "playDuration": "PT689H9M6S",
+            "durationSeconds": 2480946,
             "firstPlayedDateTime": "2026-04-17T11:18:57.630000Z",
-            "lastPlayedDateTime": "2026-12-06T00:31:56.820000Z"
-          },
-          {
-            "titleId": "PPSA05688_00",
-            "conceptId": 203946,
-            "name": "Spotify",
-            "originalName": "Spotify",
-            "coverUrl": "https://image.api.playstation.com/vulcan/img/rnd/202010/0105/nkAJcbaKJ1N0YP7JuRd3DdTc.png",
-            "platform": "PS5",
-            "category": "ps5_web_based_media_app",
-            "service": "other",
-            "playCount": 39,
-            "playDuration": "PT14H43M9S",
-            "durationSeconds": 52989,
-            "firstPlayedDateTime": "2023-12-20T17:09:10.930000Z",
-            "lastPlayedDateTime": "2026-12-06T00:31:52.140000Z"
+            "lastPlayedDateTime": "2026-12-06T21:45:09.560000Z"
           },
           {
             "titleId": "PPSA01651_00",
@@ -1237,7 +1237,7 @@
             "conceptId": 216627,
             "name": "Overwatch®",
             "originalName": "Overwatch®",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202610/0518/6f5d2da5de68d53a857980bed82e631f40e37bafedd056e6.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0823/2b73a9f5b9431814ea84e14d4abb89b491362d3fdfd2d315.png",
             "platform": "PS4",
             "category": "ps4_game",
             "service": "none(purchased)",
@@ -2317,7 +2317,7 @@
             "conceptId": 228748,
             "name": "Fortnite",
             "originalName": "Fortnite",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202610/2822/9540e915e26a7168ee5dfc697d8fa756b6a6343b8969d6e5.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0318/71d9fb31e4023ff2e5be7b630773c794fea5de1b4315375f.png",
             "platform": "Autre",
             "category": "unknown",
             "service": "none_purchased",
@@ -3052,7 +3052,7 @@
             "conceptId": 232860,
             "name": "PUBG: BATTLEGROUNDS",
             "originalName": "PUBG: BATTLEGROUNDS",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202602/0504/a667297e99ffe4f306b1b513ffd1f38b429ab22ab4848408.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0202/2dad5d5095225de51d884d156bb234bd111c74e96f684994.png",
             "platform": "Autre",
             "category": "unknown",
             "service": "none_purchased",
@@ -3378,5 +3378,5 @@
       "errors": []
     }
   ],
-  "generatedAt": "2026-12-06T14:24:19.395Z"
+  "generatedAt": "2026-12-11T14:37:33.239Z"
 }
