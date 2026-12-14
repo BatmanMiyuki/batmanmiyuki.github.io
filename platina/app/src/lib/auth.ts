@@ -1,3 +1,5 @@
+import { gzipSync, gunzipSync, strFromU8, strToU8 } from "fflate";
+
 /* ------------------------------------------------------------------
    Comptes locaux : inscription, connexion, sauvegarde par compte.
    Les mots de passe ne sont jamais stockés en clair : on garde une
@@ -19,22 +21,42 @@ const KEY = "platina:accounts";
 const SESS = "platina:session";
 export const GUEST = "invite";
 
+type StoredAccount = Omit<Account, "data"> & { data?: unknown; dataGzip?: string };
+function encodeData(value: unknown): string {
+  const bytes = gzipSync(strToU8(JSON.stringify(value)), { level: 6 });
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(binary);
+}
+function decodeData(value: string): unknown {
+  const binary = atob(value);
+  return JSON.parse(strFromU8(gunzipSync(Uint8Array.from(binary, c => c.charCodeAt(0)))));
+}
 function readAll(): Record<string, Account> {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return {};
-    const p = JSON.parse(raw) as Record<string, Account>;
-    return p && typeof p === "object" ? p : {};
+    const p = JSON.parse(raw) as Record<string, StoredAccount>;
+    if (!p || typeof p !== "object") return {};
+    return Object.fromEntries(Object.entries(p).map(([key, account]) => {
+      const { dataGzip, ...rest } = account;
+      return [key, { ...rest, data: dataGzip ? decodeData(dataGzip) : (account.data ?? null) }];
+    }));
   } catch {
     return {};
   }
 }
 
-function writeAll(map: Record<string, Account>) {
+function writeAll(map: Record<string, Account>): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(map));
+    const packed = Object.fromEntries(Object.entries(map).map(([key, account]) => {
+      const { data, ...rest } = account;
+      return [key, { ...rest, dataGzip: encodeData(data ?? null) }];
+    }));
+    localStorage.setItem(KEY, JSON.stringify(packed));
+    return true;
   } catch {
-    /* quota / mode privé */
+    return false;
   }
 }
 
@@ -49,7 +71,7 @@ export function getAccount(handle: string): Account | undefined {
 export function saveAccount(a: Account) {
   const map = readAll();
   map[a.handle.toLowerCase()] = a;
-  writeAll(map);
+  return writeAll(map);
 }
 
 export function removeAccount(handle: string) {
@@ -139,7 +161,7 @@ export async function signUp(
     createdAt: Date.now(),
     data: null, // rempli par le store au premier enregistrement
   };
-  saveAccount(a);
+  if (!saveAccount(a)) return { ok: false, error: "Impossible d'enregistrer le compte sur cet appareil (stockage plein ou indisponible)." };
   setSession(h);
   return { ok: true };
 }

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useReducer,
+  useState,
   useRef,
   type Dispatch,
   type ReactNode,
@@ -454,12 +455,13 @@ const Ctx = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(n
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, load);
   const autoSync = useRef(false);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   // Premier lancement sans aucune donnée : on charge le fichier publié par le
   // workflow GitHub (platina/psn-data.json), sans jeton ni relais CORS.
   useEffect(() => {
     if (autoSync.current || !state.loggedIn) return;
-    if (state.psn.id || state.games.length > 0) return;
+    if (state.games.length > 0) return;
     autoSync.current = true;
     let cancelled = false;
     void (async () => {
@@ -482,7 +484,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!h || !state.loggedIn) return;
     const acc = getAccount(h);
     if (!acc) return;
-    saveAccount({
+    const saved = saveAccount({
       ...acc,
       name: state.profile.name,
       handle: state.profile.handle,
@@ -490,9 +492,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       psnId: state.psn.id ?? undefined,
       psnLinkedAt: state.psn.linkedAt ?? undefined,
     });
+    setSaveFailed(!saved);
   }, [state]);
 
-  return <Ctx.Provider value={{ state, dispatch }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ state, dispatch }}>
+    {saveFailed && <div role="alert" className="fixed inset-x-0 top-0 z-[200] bg-[#8b1f2c] px-4 py-3 text-center text-sm font-semibold text-white">Sauvegarde impossible sur cet appareil. Exporte tes données dans Paramètres avant de quitter, puis libère de l’espace ou autorise le stockage.</div>}
+    {children}
+  </Ctx.Provider>;
 }
 
 export function useStore() {

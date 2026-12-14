@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { PlatinaLogo } from "../lib/icons";
+import { downloadWrap2026 } from "../lib/wrap-image";
 import { METAL_LABEL, useStore, type Metal } from "../lib/store";
 import { Card, ProgressBar } from "../components/ui";
 import { btnPrimary } from "../components/controls";
@@ -8,6 +10,8 @@ const MEDALS: Metal[] = ["gold", "silver", "bronze"];
 
 export function Wrap2026Sheet() {
   const { state } = useStore();
+  const { toast } = useSheet();
+  const [exporting, setExporting] = useState(false);
   const trophies = state.games.flatMap(game => game.trophies ?? []);
   const inYear = trophies.filter(t => t.earned && typeof t.at === "number" && Number.isFinite(t.at) && new Date(t.at).getFullYear() === 2026);
   const undated = trophies.filter(t => t.earned && (typeof t.at !== "number" || !Number.isFinite(t.at))).length;
@@ -17,6 +21,7 @@ export function Wrap2026Sheet() {
     <section className="relative overflow-hidden rounded-[24px] border border-brand/25 bg-gradient-to-br from-[#151e38] via-[#101523] to-[#090b13] px-4 py-6 text-center shadow-[0_16px_50px_rgba(0,0,0,0.25)] sm:px-6">
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-brand/20 blur-3xl" />
       <div className="relative">
+        <div className="mb-5 flex items-center gap-2 text-left"><PlatinaLogo className="h-7 w-8" /><span className="text-sm font-black tracking-[0.14em] text-white">PLATINA</span></div>
         <p className="text-[10px] font-bold tracking-[0.24em] text-brand-2 uppercase">Ton année PlayStation</p>
         <h2 className="mt-2 text-[28px] font-black tracking-tight text-white">Wrap-up 2026<span className="text-brand-2">_</span></h2>
         <p className="mt-1 text-xs text-mut-2">Tu les as gagnés</p>
@@ -34,6 +39,12 @@ export function Wrap2026Sheet() {
         <div className="mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.04] px-3 py-4"><span className="text-xl font-extrabold tabular-nums text-brand-2">{inYear.length.toLocaleString("fr-FR")}</span><span className="ml-2 text-xs text-mut-2">trophées obtenus en 2026</span></div>
       </div>
     </section>
+    <button type="button" className={btnPrimary} disabled={exporting} onClick={async () => {
+      setExporting(true);
+      try { await downloadWrap2026({ plat: count("plat"), gold: count("gold"), silver: count("silver"), bronze: count("bronze"), total: inYear.length }); }
+      catch { toast("Téléchargement impossible : vérifie les images et réessaie."); }
+      finally { setExporting(false); }
+    }}>{exporting ? "Préparation de l’image…" : "Télécharger mon wrap-up en PNG"}</button>
     {inYear.length === 0 && <p className="text-sm text-mut-2">Aucun trophée daté de 2026 dans les données actuellement importées.</p>}
     <p className="text-xs leading-relaxed text-mut-2">Calculé à partir des dates enregistrées dans ta bibliothèque, selon le fuseau horaire de ton appareil. Importe les dernières données GitHub pour mettre le bilan à jour.</p>
     {(undated > 0 || unavailableGames > 0) && <p className="rounded-xl border border-amber-400/20 bg-amber-400/[0.07] p-3 text-xs leading-relaxed text-amber-100">Bilan potentiellement incomplet : {undated} trophée(s) obtenu(s) sans date et {unavailableGames} jeu(x) sans liste détaillée. Ils ne peuvent pas être attribués à 2026.</p>}
