@@ -16,6 +16,10 @@ export type ProjectArchive = { file: File; count: number };
 /** Images servies à côté de la page, ajoutées dans public/images/ du ZIP. */
 const IMAGES = [
   "avatar.jpg",
+  "platina-icon-v2-192.png",
+  "platina-icon-v2-512.png",
+  "platina-icon-v2-maskable-512.png",
+  "platina-apple-icon-v2.png",
   "apple-touch-icon.png",
   "icon-192.png",
   "icon-512.png",

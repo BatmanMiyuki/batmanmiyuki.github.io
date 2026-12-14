@@ -8,31 +8,39 @@
   "start_url": "./index.html#/app",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "background_color": "#05070b",
   "theme_color": "#05070b",
-  "categories": ["games", "utilities", "lifestyle"],
+  "categories": [
+    "games",
+    "utilities",
+    "lifestyle"
+  ],
   "icons": [
     {
-      "src": "images/icon-192.png",
+      "src": "images/platina-icon-v2-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/icon-512.png",
+      "src": "images/platina-icon-v2-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/icon-maskable-512.png",
+      "src": "images/platina-icon-v2-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon.svg",
+      "src": "platina-icon-v2.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
