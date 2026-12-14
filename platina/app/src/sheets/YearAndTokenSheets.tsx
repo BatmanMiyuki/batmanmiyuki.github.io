@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { TrophyCup } from "../lib/icons";
 import { METAL_LABEL, useStore, type Metal } from "../lib/store";
 import { Card, ProgressBar } from "../components/ui";
 import { btnPrimary } from "../components/controls";
 import { useSheet } from "../components/Sheet";
 
-const METALS: Metal[] = ["plat", "gold", "silver", "bronze"];
+const MEDALS: Metal[] = ["gold", "silver", "bronze"];
 
 export function Wrap2026Sheet() {
   const { state } = useStore();
@@ -13,20 +12,28 @@ export function Wrap2026Sheet() {
   const inYear = trophies.filter(t => t.earned && typeof t.at === "number" && Number.isFinite(t.at) && new Date(t.at).getFullYear() === 2026);
   const undated = trophies.filter(t => t.earned && (typeof t.at !== "number" || !Number.isFinite(t.at))).length;
   const unavailableGames = state.games.filter(game => !game.trophies?.length).length;
+  const count = (metal: Metal) => inYear.filter(t => t.metal === metal).length;
   return <div className="space-y-5 pb-4">
-    <div className="overflow-hidden rounded-2xl border border-brand/25 bg-gradient-to-br from-brand/20 via-white/[0.04] to-transparent p-5">
-      <p className="text-[10px] font-bold tracking-[0.22em] text-brand-2 uppercase">Ton année PlayStation</p>
-      <h2 className="mt-1 text-3xl font-black tracking-tight text-white">Wrap-up 2026</h2>
-      <p className="mt-3 text-sm text-mut-2">Les trophées débloqués en 2026, jeu de base et DLC compris.</p>
-      <div className="mt-6 text-5xl font-black tabular-nums text-white">{inYear.length.toLocaleString("fr-FR")}</div>
-      <p className="mt-1 text-xs text-mut-2">trophées obtenus</p>
-    </div>
-    <div className="grid grid-cols-2 gap-3">
-      {METALS.map(metal => <Card key={metal} className="flex items-center gap-3 p-4">
-        <TrophyCup tone={metal} className="h-9 w-9 shrink-0" />
-        <div><div className="text-xl font-bold tabular-nums text-white">{inYear.filter(t => t.metal === metal).length}</div><div className="text-xs text-mut-2">{METAL_LABEL[metal]}</div></div>
-      </Card>)}
-    </div>
+    <section className="relative overflow-hidden rounded-[24px] border border-brand/25 bg-gradient-to-br from-[#151e38] via-[#101523] to-[#090b13] px-4 py-6 text-center shadow-[0_16px_50px_rgba(0,0,0,0.25)] sm:px-6">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-brand/20 blur-3xl" />
+      <div className="relative">
+        <p className="text-[10px] font-bold tracking-[0.24em] text-brand-2 uppercase">Ton année PlayStation</p>
+        <h2 className="mt-2 text-[28px] font-black tracking-tight text-white">Wrap-up 2026<span className="text-brand-2">_</span></h2>
+        <p className="mt-1 text-xs text-mut-2">Tu les as gagnés</p>
+        <div className="mx-auto mt-5 flex max-w-[330px] items-center justify-center gap-3 sm:gap-6">
+          <img src="images/wrap/plat.png" alt="" className="h-[185px] w-[138px] object-contain drop-shadow-[0_0_25px_rgba(91,153,255,0.32)] sm:h-[220px] sm:w-[165px]" />
+          <div className="text-left"><div className="text-[44px] leading-none font-black tabular-nums text-white">+{count("plat").toLocaleString("fr-FR")}</div><div className="mt-2 text-sm font-semibold text-[#cedfff]">Platine</div></div>
+        </div>
+        <div className="mt-6 grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-5">
+          {MEDALS.map(metal => <div key={metal} className="min-w-0">
+            <img src={`images/wrap/${metal}.png`} alt="" className="mx-auto h-[92px] w-full max-w-[100px] object-contain sm:h-[115px]" />
+            <div className="mt-2 text-2xl font-black tabular-nums text-white">+{count(metal).toLocaleString("fr-FR")}</div>
+            <div className="mt-1 text-xs font-semibold text-mut-2">{METAL_LABEL[metal]}</div>
+          </div>)}
+        </div>
+        <div className="mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.04] px-3 py-4"><span className="text-xl font-extrabold tabular-nums text-brand-2">{inYear.length.toLocaleString("fr-FR")}</span><span className="ml-2 text-xs text-mut-2">trophées obtenus en 2026</span></div>
+      </div>
+    </section>
     {inYear.length === 0 && <p className="text-sm text-mut-2">Aucun trophée daté de 2026 dans les données actuellement importées.</p>}
     <p className="text-xs leading-relaxed text-mut-2">Calculé à partir des dates enregistrées dans ta bibliothèque, selon le fuseau horaire de ton appareil. Importe les dernières données GitHub pour mettre le bilan à jour.</p>
     {(undated > 0 || unavailableGames > 0) && <p className="rounded-xl border border-amber-400/20 bg-amber-400/[0.07] p-3 text-xs leading-relaxed text-amber-100">Bilan potentiellement incomplet : {undated} trophée(s) obtenu(s) sans date et {unavailableGames} jeu(x) sans liste détaillée. Ils ne peuvent pas être attribués à 2026.</p>}

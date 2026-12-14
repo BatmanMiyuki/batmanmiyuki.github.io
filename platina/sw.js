@@ -4,7 +4,7 @@
 
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = `platina:${new URL(SCOPE).pathname}:`;
-const CACHE = `${CACHE_PREFIX}v9`;
+const CACHE = `${CACHE_PREFIX}v10`;
 const INDEX = new URL("index.html", SCOPE).href;
 
 // Chaque site GitHub Pages a son propre cache et sa propre portée.
@@ -17,6 +17,10 @@ const ASSETS = [
   "images/avatar.jpg",
   "images/ps5.png",
   "images/trophy-tile.jpg",
+  "images/wrap/plat.png",
+  "images/wrap/gold.png",
+  "images/wrap/silver.png",
+  "images/wrap/bronze.png",
   "images/apple-touch-icon.png",
   "images/icon-192.png",
   "images/icon-512.png",
