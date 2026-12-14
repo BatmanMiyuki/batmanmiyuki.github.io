@@ -1,3 +1,4 @@
+import { accountKey, readLocalState, writeLocalState } from "./local-database";
 import { levelFromPoints } from "./levels";
 import {
   createContext,
@@ -456,11 +457,60 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, load);
   const autoSync = useRef(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [readyKey, setReadyKey] = useState<string | null>(null);
+  const [useDatabase, setUseDatabase] = useState(true);
+  const pendingWrites = useRef<Promise<void>>(Promise.resolve());
+  const handle = state.loggedIn ? sessionHandle() : null;
+  const account = handle ? getAccount(handle) : undefined;
+  const key = account ? accountKey(account.handle, account.createdAt) : null;
 
-  // Premier lancement sans aucune donnée : on charge le fichier publié par le
-  // workflow GitHub (platina/psn-data.json), sans jeton ni relais CORS.
+  // Lecture avant toute sauvegarde ou synchronisation : ne jamais écraser le
+  // dernier état enregistré par l'état vide du premier rendu.
   useEffect(() => {
-    if (autoSync.current || !state.loggedIn) return;
+    if (!key || !handle) { setReadyKey(null); return; }
+    let cancelled = false;
+    setReadyKey(null);
+    void (async () => {
+      try {
+        const raw = await readLocalState(key);
+        if (cancelled) return;
+        const restored = migrate(raw);
+        if (restored) dispatch({ type: "restore", state: restored });
+        setUseDatabase(true);
+      } catch {
+        if (cancelled) return;
+        // Anciennes données localStorage encore lisibles : mode de repli.
+        setUseDatabase(false);
+      }
+      if (!cancelled) setReadyKey(key);
+    })();
+    return () => { cancelled = true; };
+  }, [key, handle]);
+
+  // La sauvegarde issue d'une précédente version est migrée sans être effacée
+  // tant que la transaction IndexedDB n'est pas confirmée.
+  useEffect(() => {
+    if (!key || readyKey !== key || !handle || !state.loggedIn) return;
+    const snapshot = state;
+    pendingWrites.current = pendingWrites.current.catch(() => undefined).then(async () => {
+      if (useDatabase) {
+        await writeLocalState(key, snapshot);
+        // Libère l'ancien gros bloc localStorage uniquement après une écriture réussie.
+        const previous = getAccount(handle);
+        if (previous && previous.data != null) saveAccount({ ...previous, data: null });
+      } else {
+        const previous = getAccount(handle);
+        if (!previous || !saveAccount({ ...previous, name: snapshot.profile.name, data: snapshot, psnId: snapshot.psn.id ?? undefined, psnLinkedAt: snapshot.psn.linkedAt ?? undefined })) {
+          throw new Error("Sauvegarde locale impossible");
+        }
+      }
+    }).then(() => setSaveFailed(false), () => setSaveFailed(true));
+  }, [state, key, readyKey, handle, useDatabase]);
+
+  // Restaure depuis le fichier publié uniquement si aucune bibliothèque n'est
+  // disponible après lecture locale. Ne lance jamais avant l'hydratation.
+  useEffect(() => {
+    if (autoSync.current || !state.loggedIn || !key || readyKey !== key) return;
     if (state.games.length > 0) return;
     autoSync.current = true;
     let cancelled = false;
@@ -469,35 +519,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const { importFromRepo } = await import("./psn-repo");
         const { snapshot } = await importFromRepo();
         if (!cancelled && snapshot.games.length) dispatch({ type: "importPsn", payload: snapshot });
-      } catch {
-        // Aucune donnée publiée : l'application reste utilisable à la main.
-      }
+      } catch { /* l'application reste utilisable à la main */ }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [state.loggedIn, state.psn.id, state.games.length]);
-
-  // Sauvegarde automatique dans le compte courant.
-  useEffect(() => {
-    const h = sessionHandle();
-    if (!h || !state.loggedIn) return;
-    const acc = getAccount(h);
-    if (!acc) return;
-    const saved = saveAccount({
-      ...acc,
-      name: state.profile.name,
-      handle: state.profile.handle,
-      data: state,
-      psnId: state.psn.id ?? undefined,
-      psnLinkedAt: state.psn.linkedAt ?? undefined,
-    });
-    setSaveFailed(!saved);
-  }, [state]);
+    return () => { cancelled = true; autoSync.current = false; };
+  }, [state.loggedIn, state.games.length, key, readyKey]);
 
   return <Ctx.Provider value={{ state, dispatch }}>
     {saveFailed && <div role="alert" className="fixed inset-x-0 top-0 z-[200] bg-[#8b1f2c] px-4 py-3 text-center text-sm font-semibold text-white">Sauvegarde impossible sur cet appareil. Exporte tes données dans Paramètres avant de quitter, puis libère de l’espace ou autorise le stockage.</div>}
-    {children}
+    {state.loggedIn && key && readyKey !== key ? <div className="p-8 text-center text-sm text-white">Chargement de ta bibliothèque…</div> : children}
   </Ctx.Provider>;
 }
 

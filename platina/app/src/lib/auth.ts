@@ -1,3 +1,4 @@
+import { accountKey, removeLocalState } from "./local-database";
 import { gzipSync, gunzipSync, strFromU8, strToU8 } from "fflate";
 
 /* ------------------------------------------------------------------
@@ -213,6 +214,8 @@ export function signOut() {
 }
 
 export function deleteAccount(handle: string) {
+  const account = getAccount(handle);
+  if (account) void removeLocalState(accountKey(account.handle, account.createdAt)).catch(() => undefined);
   removeAccount(handle);
   setSession(null);
 }
