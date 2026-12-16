@@ -3,31 +3,16 @@
   "source": "psn-github-actions",
   "locale": "en-US",
   "localizationPolicy": "official-playstation-or-original",
-  "generatedAt": "2026-12-13T19:20:46.440Z",
+  "generatedAt": "2026-12-16T20:42:06.699Z",
   "maxGames": 0,
   "gamesImported": 169,
-  "trophiesImported": 7080,
+  "trophiesImported": 7101,
   "profile": null,
   "playStats": {
     "totalTitles": 223,
-    "totalDurationSeconds": 22877895,
-    "totalPlayCount": 5590,
+    "totalDurationSeconds": 22998158,
+    "totalPlayCount": 5602,
     "games": [
-      {
-        "titleId": "PPSA01923_00",
-        "conceptId": 228748,
-        "name": "Fortnite",
-        "originalName": "Fortnite",
-        "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0318/71d9fb31e4023ff2e5be7b630773c794fea5de1b4315375f.png",
-        "platform": "PS5",
-        "category": "ps5_native_game",
-        "service": "none(purchased)",
-        "playCount": 947,
-        "playDuration": "PT937H54M58S",
-        "durationSeconds": 3376498,
-        "firstPlayedDateTime": "2023-09-03T12:13:55.000000Z",
-        "lastPlayedDateTime": "2026-12-13T19:05:56.320000Z"
-      },
       {
         "titleId": "CUSA18100_00",
         "conceptId": 235302,
@@ -37,11 +22,11 @@
         "platform": "PS4",
         "category": "ps4_game",
         "service": "none(purchased)",
-        "playCount": 17,
-        "playDuration": "PT26H7M26S",
-        "durationSeconds": 94046,
+        "playCount": 21,
+        "playDuration": "PT37H12M28S",
+        "durationSeconds": 133948,
         "firstPlayedDateTime": "2023-02-19T18:18:56.180000Z",
-        "lastPlayedDateTime": "2026-12-13T19:05:49.640000Z"
+        "lastPlayedDateTime": "2026-12-16T20:05:26.710000Z"
       },
       {
         "titleId": "PPSA10990_00",
@@ -52,11 +37,26 @@
         "platform": "PS5",
         "category": "ps5_native_game",
         "service": "none(purchased)",
-        "playCount": 351,
-        "playDuration": "PT690H38M51S",
-        "durationSeconds": 2486331,
+        "playCount": 359,
+        "playDuration": "PT712H28M51S",
+        "durationSeconds": 2564931,
         "firstPlayedDateTime": "2026-04-17T11:18:57.630000Z",
-        "lastPlayedDateTime": "2026-12-12T14:36:44.060000Z"
+        "lastPlayedDateTime": "2026-12-16T08:42:57.760000Z"
+      },
+      {
+        "titleId": "PPSA01923_00",
+        "conceptId": 228748,
+        "name": "Fortnite",
+        "originalName": "Fortnite",
+        "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0318/71d9fb31e4023ff2e5be7b630773c794fea5de1b4315375f.png",
+        "platform": "PS5",
+        "category": "ps5_native_game",
+        "service": "none(purchased)",
+        "playCount": 947,
+        "playDuration": "PT938H24M19S",
+        "durationSeconds": 3378259,
+        "firstPlayedDateTime": "2023-09-03T12:13:55.000000Z",
+        "lastPlayedDateTime": "2026-12-13T21:41:30.310000Z"
       },
       {
         "titleId": "PPSA22327_00",
@@ -3393,8 +3393,8 @@
           "name": "The Original Gangster",
           "desc": "Obtained all Mafia: Definitive Edition Trophies",
           "type": "platinum",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797451510000,
           "rarity": 0,
           "earnedRate": 2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/E5A64614DE46B470B2D8FAF88A7FA9FCB1ED19FE.PNG"
@@ -3513,7 +3513,7 @@
           "earned": true,
           "at": 1677712561000,
           "rarity": 3,
-          "earnedRate": 58.2,
+          "earnedRate": 58.3,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/70C256A8BCD6FF041EF3F89432740E421C8955BF.PNG"
         },
         {
@@ -3796,8 +3796,8 @@
           "name": "Motor Museum",
           "desc": "Collected 30 vehicles in the Garage",
           "type": "silver",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797451510000,
           "rarity": 0,
           "earnedRate": 3.1,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/B7331D60426AD0C01966BBC332A2FCBD758B4455.PNG"
@@ -3822,8 +3822,8 @@
           "name": "Lending Library",
           "desc": "Found all Pulp Magazines",
           "type": "silver",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797449284000,
           "rarity": 0,
           "earnedRate": 2.4,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/702D79D3949BCE3D8246D04F8CC6167E9081D021.PNG"
@@ -3835,8 +3835,8 @@
           "name": "Comic Violence",
           "desc": "Found a copy of Gangsters Monthly",
           "type": "bronze",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797341021000,
           "rarity": 2,
           "earnedRate": 47.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/EDC62C696B660600330FC7A825AFEFC011BDB657.PNG"
@@ -3848,8 +3848,8 @@
           "name": "Picture Book Connoisseur",
           "desc": "Found all copies of Gangsters Monthly",
           "type": "silver",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797432532000,
           "rarity": 0,
           "earnedRate": 2.5,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/0140D0F62F6AF32A8CAA0847EFE8D3F473705494.PNG"
@@ -3874,8 +3874,8 @@
           "name": "Full Set",
           "desc": "Found all 'Gangsters of the United States' cigarette cards",
           "type": "silver",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797441325000,
           "rarity": 0,
           "earnedRate": 2.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/49A850F37766770465FF55D22BA70435DA70F483.PNG"
@@ -3887,8 +3887,8 @@
           "name": "On the Trail",
           "desc": "Found a hidden car",
           "type": "bronze",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797433581000,
           "rarity": 1,
           "earnedRate": 5.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/B43F6204BE9A561FD7130203751A0558C9D962AC.PNG"
@@ -3900,8 +3900,8 @@
           "name": "Car Thief Number One",
           "desc": "Found all of the hidden cars",
           "type": "silver",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797450589000,
           "rarity": 0,
           "earnedRate": 5,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/F10156182840F7F2ED4745F542B574DDECD571A2.PNG"
@@ -3913,8 +3913,8 @@
           "name": "Mystery Fox Discovered",
           "desc": "Found a Mystery Fox",
           "type": "bronze",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797340327000,
           "rarity": 1,
           "earnedRate": 13.7,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/ED2CC4DD7D165CECC39C460BB4A5DAD654AC831F.PNG"
@@ -3926,8 +3926,8 @@
           "name": "Mystery Fox Domination",
           "desc": "Found all Mystery Foxes",
           "type": "silver",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797448976000,
           "rarity": 0,
           "earnedRate": 2.4,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/82A723573CAADC6FA73D3CE40E8BE935F1FB593F.PNG"
@@ -3939,8 +3939,8 @@
           "name": "The Whole Story",
           "desc": "Completed the Collection",
           "type": "gold",
-          "earned": false,
-          "at": null,
+          "earned": true,
+          "at": 1797449284000,
           "rarity": 0,
           "earnedRate": 2.4,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20879_00_008F4E8AE21A9F352A940C64BB2570995390C5A999/A68367D3F9DF0F1AE77CE03547B39EF88608B4DD.PNG"
@@ -3960,9 +3960,9 @@
         }
       ],
       "dlcs": [],
-      "addedAt": 1797188323000,
-      "psnProgress": 67,
-      "psnLastUpdatedDateTime": "2026-12-13T18:58:43Z"
+      "addedAt": 1797451513000,
+      "psnProgress": 100,
+      "psnLastUpdatedDateTime": "2026-12-16T20:05:13Z"
     },
     {
       "id": "psn_NPWR43387_00",
@@ -4039,7 +4039,7 @@
           "earned": true,
           "at": 1796468999000,
           "rarity": 2,
-          "earnedRate": 34.7,
+          "earnedRate": 34.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43387_00/86c2cbbb-60a6-4768-be34-4f0ca9e02402.png"
         },
         {
@@ -4143,7 +4143,7 @@
           "earned": true,
           "at": 1792358296000,
           "rarity": 3,
-          "earnedRate": 54,
+          "earnedRate": 53.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43387_00/f21e4d5f-117e-4c54-a162-cb34f3839b18.png"
         },
         {
@@ -4156,7 +4156,7 @@
           "earned": true,
           "at": 1792763954000,
           "rarity": 2,
-          "earnedRate": 27.2,
+          "earnedRate": 27.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43387_00/2551f6e1-e6d7-49e6-bb0c-5ba28d5bc314.png"
         },
         {
@@ -4234,7 +4234,7 @@
           "earned": true,
           "at": 1792497020000,
           "rarity": 2,
-          "earnedRate": 41.6,
+          "earnedRate": 41.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43387_00/a759af90-86cb-48f2-9837-c77961f94447.png"
         },
         {
@@ -4325,7 +4325,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 33.1,
+          "earnedRate": 33,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43387_00/3e2b23ee-f95f-4823-9fe1-0495f648a73e.png"
         },
         {
@@ -4377,7 +4377,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 24.1,
+          "earnedRate": 24,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43387_00/f61992f8-795d-4b43-af59-b766b97ff2d8.png"
         },
         {
@@ -6264,7 +6264,7 @@
           "earned": true,
           "at": 1793292833000,
           "rarity": 1,
-          "earnedRate": 10,
+          "earnedRate": 10.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR49104_00/4fe8afb5-430a-4f4a-9579-c49e8d13e380.png"
         },
         {
@@ -6485,7 +6485,7 @@
           "earned": false,
           "at": null,
           "rarity": 0,
-          "earnedRate": 2.1,
+          "earnedRate": 2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR49104_00/c1040780-26a3-42f7-8e6f-6c42c79c756e.png"
         },
         {
@@ -7420,7 +7420,7 @@
           "earned": true,
           "at": 1792587828000,
           "rarity": 2,
-          "earnedRate": 43.4,
+          "earnedRate": 43.3,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR56879_00_00AEF72F6997D7AA343BC9874294278170D8B73DB7/44B5D9EB42F5E9BA47BC91B74781D050D5782490.PNG"
         },
         {
@@ -7589,7 +7589,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 5.9,
+          "earnedRate": 6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR56879_00_00AEF72F6997D7AA343BC9874294278170D8B73DB7/08D8C5F1E3DF02F379D4CD0291CDCAEF2E543403.PNG"
         },
         {
@@ -7647,7 +7647,7 @@
           "earned": true,
           "at": 1792493644000,
           "rarity": 3,
-          "earnedRate": 54,
+          "earnedRate": 53.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/3b43a1d7-7dfa-4d9a-9f40-48e5eb0cb882.png"
         },
         {
@@ -7660,7 +7660,7 @@
           "earned": true,
           "at": 1792493451000,
           "rarity": 3,
-          "earnedRate": 86.8,
+          "earnedRate": 86.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/26809113-7bb9-49e3-a82f-b3e934383412.png"
         },
         {
@@ -7673,7 +7673,7 @@
           "earned": true,
           "at": 1792493468000,
           "rarity": 3,
-          "earnedRate": 84.2,
+          "earnedRate": 84.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/c5ca808d-4486-48ec-94b7-629d544238fa.png"
         },
         {
@@ -7686,7 +7686,7 @@
           "earned": true,
           "at": 1792493503000,
           "rarity": 3,
-          "earnedRate": 82.1,
+          "earnedRate": 82,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/2ad90c6d-389e-46a3-9b0a-6af2c5c6bc0b.png"
         },
         {
@@ -7699,7 +7699,7 @@
           "earned": true,
           "at": 1792493537000,
           "rarity": 3,
-          "earnedRate": 79.1,
+          "earnedRate": 79,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/4f87d453-fdfd-4cc6-9a2f-623585917a45.png"
         },
         {
@@ -7712,7 +7712,7 @@
           "earned": true,
           "at": 1792493556000,
           "rarity": 3,
-          "earnedRate": 77.2,
+          "earnedRate": 77.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/0dc4cb6d-8a60-43c3-91ba-aa443a96bdce.png"
         },
         {
@@ -7725,7 +7725,7 @@
           "earned": true,
           "at": 1792493451000,
           "rarity": 3,
-          "earnedRate": 86,
+          "earnedRate": 85.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/f553bbfc-9412-4e22-9c8d-b1e8aa30d0b2.png"
         },
         {
@@ -7738,7 +7738,7 @@
           "earned": true,
           "at": 1792493506000,
           "rarity": 3,
-          "earnedRate": 82.4,
+          "earnedRate": 82.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/ee37c131-1492-4dc8-bc76-02112765ffe4.png"
         },
         {
@@ -7751,7 +7751,7 @@
           "earned": true,
           "at": 1792493453000,
           "rarity": 3,
-          "earnedRate": 83.1,
+          "earnedRate": 83,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/d643aa25-89d6-4936-894c-e8cd41965f94.png"
         },
         {
@@ -7764,7 +7764,7 @@
           "earned": true,
           "at": 1792493511000,
           "rarity": 3,
-          "earnedRate": 80,
+          "earnedRate": 79.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/eebbe2bb-5339-4664-a20c-bfe8969f4b43.png"
         },
         {
@@ -7777,7 +7777,7 @@
           "earned": true,
           "at": 1792493468000,
           "rarity": 3,
-          "earnedRate": 81.7,
+          "earnedRate": 81.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/db4d5df8-8f2c-4003-900f-b651b83d7de0.png"
         },
         {
@@ -7790,7 +7790,7 @@
           "earned": true,
           "at": 1792493537000,
           "rarity": 3,
-          "earnedRate": 76.6,
+          "earnedRate": 76.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/45c7c40f-f7bc-4c2b-9abd-04c6b19901eb.png"
         },
         {
@@ -7803,7 +7803,7 @@
           "earned": true,
           "at": 1792493444000,
           "rarity": 3,
-          "earnedRate": 90.9,
+          "earnedRate": 90.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/4ce076ae-b854-4b1b-b3c2-1f1b57e4a40b.png"
         },
         {
@@ -7816,7 +7816,7 @@
           "earned": true,
           "at": 1792493588000,
           "rarity": 3,
-          "earnedRate": 67.4,
+          "earnedRate": 67.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/770be7d0-aacf-400d-ada1-1a11800e5e2a.png"
         },
         {
@@ -7829,7 +7829,7 @@
           "earned": true,
           "at": 1792493644000,
           "rarity": 3,
-          "earnedRate": 56.7,
+          "earnedRate": 56.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/8999d29e-48eb-490d-a296-aa2033fb3afb.png"
         },
         {
@@ -7842,7 +7842,7 @@
           "earned": true,
           "at": 1792493466000,
           "rarity": 3,
-          "earnedRate": 83.8,
+          "earnedRate": 83.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/7bd6d4ee-1a7d-407f-b9d7-2d784c6993d4.png"
         },
         {
@@ -7855,7 +7855,7 @@
           "earned": true,
           "at": 1792493537000,
           "rarity": 3,
-          "earnedRate": 72.1,
+          "earnedRate": 72,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/8342c17c-ccf8-40cb-9212-cfa608be44ed.png"
         },
         {
@@ -7868,7 +7868,7 @@
           "earned": true,
           "at": 1792493468000,
           "rarity": 3,
-          "earnedRate": 86.9,
+          "earnedRate": 86.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/5a665bf5-89c3-461a-b194-ab76fa20c6c2.png"
         },
         {
@@ -7881,7 +7881,7 @@
           "earned": true,
           "at": 1792493506000,
           "rarity": 3,
-          "earnedRate": 82.8,
+          "earnedRate": 82.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/c0d5cd74-5d6f-4bd2-9dc2-42ccfb745025.png"
         },
         {
@@ -7894,7 +7894,7 @@
           "earned": true,
           "at": 1792493537000,
           "rarity": 3,
-          "earnedRate": 78.4,
+          "earnedRate": 78.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59786_00/09536504-19da-4534-ab22-17dd69115b5d.png"
         }
       ],
@@ -8121,7 +8121,7 @@
           "earned": true,
           "at": 1781895400000,
           "rarity": 2,
-          "earnedRate": 29.9,
+          "earnedRate": 29.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59122_00/751390c7-8879-4b15-8c2b-a20b8ac1f6f1.png"
         },
         {
@@ -8199,7 +8199,7 @@
           "earned": true,
           "at": 1781893348000,
           "rarity": 3,
-          "earnedRate": 56.3,
+          "earnedRate": 56.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59122_00/6866c15f-aa1c-4ff1-934f-f00cfccdd0ca.png"
         },
         {
@@ -8290,7 +8290,7 @@
           "earned": true,
           "at": 1781898671000,
           "rarity": 2,
-          "earnedRate": 38.8,
+          "earnedRate": 38.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59122_00/3689f1c1-4833-409d-8a04-ca14f99a3d0b.png"
         },
         {
@@ -8316,7 +8316,7 @@
           "earned": true,
           "at": 1781896133000,
           "rarity": 2,
-          "earnedRate": 19.1,
+          "earnedRate": 19,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59122_00/751390c7-8879-4b15-8c2b-a20b8ac1f6f1.png"
         },
         {
@@ -8368,7 +8368,7 @@
           "earned": true,
           "at": 1781893348000,
           "rarity": 3,
-          "earnedRate": 61.2,
+          "earnedRate": 61.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59122_00/667e5f3b-ba55-41e0-b5e9-ec5008c6ed59.png"
         },
         {
@@ -8394,7 +8394,7 @@
           "earned": true,
           "at": 1781896133000,
           "rarity": 2,
-          "earnedRate": 26.6,
+          "earnedRate": 26.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR59122_00/751390c7-8879-4b15-8c2b-a20b8ac1f6f1.png"
         },
         {
@@ -8556,7 +8556,7 @@
           "earned": true,
           "at": 1784644471000,
           "rarity": 2,
-          "earnedRate": 31.6,
+          "earnedRate": 31.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR29050_00/fa84382c-4c66-4c42-afaa-fed9e545c289.png"
         },
         {
@@ -9134,7 +9134,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 27.9,
+          "earnedRate": 27.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR25668_00/8b12af7a-8501-41dd-a5c7-2a1149fda8ae.png"
         },
         {
@@ -9147,7 +9147,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 24.6,
+          "earnedRate": 24.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR25668_00/454f2a07-9fc3-4a2f-bd19-f9bdc2c2661f.png"
         },
         {
@@ -9264,7 +9264,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 18.5,
+          "earnedRate": 18.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR25668_00/7b5058a4-dbfe-4520-81fb-fafbc89ff4a5.png"
         },
         {
@@ -9355,7 +9355,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 37.2,
+          "earnedRate": 37.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR25668_00/d18171fc-14c7-4484-9d22-85564a7c2836.png"
         },
         {
@@ -9394,7 +9394,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 18,
+          "earnedRate": 17.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR25668_00/1f6cd3f5-ae26-4656-b970-550cdc3d865a.png"
         },
         {
@@ -9420,7 +9420,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 23.9,
+          "earnedRate": 23.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR25668_00/2b07142b-2557-4d5f-828a-7c8a7b047163.png"
         },
         {
@@ -9485,7 +9485,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 31.3,
+          "earnedRate": 31.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR25668_00/97b686b5-27c0-4ebd-ba00-c00802e55b79.png"
         },
         {
@@ -9693,7 +9693,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 16.4,
+          "earnedRate": 16.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR25668_00/e934fca9-8dc2-4694-bd64-285b0e807b58.png"
         },
         {
@@ -9764,7 +9764,7 @@
           "earned": true,
           "at": 1694337623000,
           "rarity": 3,
-          "earnedRate": 81,
+          "earnedRate": 80.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR21810_00/be5ef975-fe2b-474f-b870-e5adfe524b03.png"
         },
         {
@@ -10063,7 +10063,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 17,
+          "earnedRate": 16.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR21810_00/fdf0560e-2bbb-4030-917b-98380fb1f6e5.png"
         },
         {
@@ -11490,7 +11490,7 @@
           "earned": true,
           "at": 1728930990000,
           "rarity": 2,
-          "earnedRate": 28.1,
+          "earnedRate": 28.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR24830_00/922f3058-bff3-4f1e-84a8-56e0a6d60f6a.png"
         },
         {
@@ -11555,7 +11555,7 @@
           "earned": true,
           "at": 1728932197000,
           "rarity": 2,
-          "earnedRate": 30.3,
+          "earnedRate": 30.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR24830_00/6e5f3b5a-99b8-43b7-aed7-55b8a325280b.png"
         },
         {
@@ -12256,7 +12256,7 @@
           "earned": true,
           "at": 1724490629000,
           "rarity": 3,
-          "earnedRate": 64.7,
+          "earnedRate": 64.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR09552_00_000BFD9328289682108939214D651B055CD8605F8E/CF2803ECC8AE14D6E8A74B96E28E1C79F8327570.PNG"
         },
         {
@@ -12607,7 +12607,7 @@
           "earned": true,
           "at": 1724516533000,
           "rarity": 2,
-          "earnedRate": 18.8,
+          "earnedRate": 18.7,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR09552_00_000BFD9328289682108939214D651B055CD8605F8E/DD32D5707A323F53B81B202EB33E3E3518C704DA.PNG"
         },
         {
@@ -12633,7 +12633,7 @@
           "earned": true,
           "at": 1724749733000,
           "rarity": 1,
-          "earnedRate": 14,
+          "earnedRate": 13.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR09552_00_000BFD9328289682108939214D651B055CD8605F8E/3BE0FD5CEA3A4DDC61CA296E3E6DFFD4C4109A1E.PNG"
         },
         {
@@ -13979,7 +13979,7 @@
           "earned": true,
           "at": 1784564762000,
           "rarity": 3,
-          "earnedRate": 51.2,
+          "earnedRate": 51.1,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR44728_00_00F9415FBA2FAF51D2C2AC0583164B50B1B685BF1A/B75D481AE2580613B4F953BF165E3FE3385945B7.PNG"
         },
         {
@@ -14005,7 +14005,7 @@
           "earned": true,
           "at": 1784565375000,
           "rarity": 2,
-          "earnedRate": 38.9,
+          "earnedRate": 38.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR44728_00_00F9415FBA2FAF51D2C2AC0583164B50B1B685BF1A/83CFE86EDA9AEC8DC74B769E89641C130D60F61A.PNG"
         },
         {
@@ -14076,7 +14076,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 40.3,
+          "earnedRate": 40.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR46550_00/d01963da-2516-426c-81b2-eb25a73aa6d5.png"
         },
         {
@@ -14446,7 +14446,7 @@
           "earned": true,
           "at": 1751386122000,
           "rarity": 3,
-          "earnedRate": 67.4,
+          "earnedRate": 67.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/262924c4-bbd9-4d09-bf45-e712bceb9809.png"
         },
         {
@@ -14459,7 +14459,7 @@
           "earned": true,
           "at": 1751386593000,
           "rarity": 3,
-          "earnedRate": 54.9,
+          "earnedRate": 54.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/ffbd942c-c26c-4daf-9e61-aeef078ea958.png"
         },
         {
@@ -14472,7 +14472,7 @@
           "earned": true,
           "at": 1751387110000,
           "rarity": 2,
-          "earnedRate": 47.8,
+          "earnedRate": 47.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/c9bdcf8f-94a4-4199-bab0-0b73d6e781f7.png"
         },
         {
@@ -14485,7 +14485,7 @@
           "earned": true,
           "at": 1751642888000,
           "rarity": 2,
-          "earnedRate": 43.2,
+          "earnedRate": 43.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/e6386da1-7c09-47ea-880c-80386ac8faeb.png"
         },
         {
@@ -14511,7 +14511,7 @@
           "earned": true,
           "at": 1751404271000,
           "rarity": 3,
-          "earnedRate": 52.9,
+          "earnedRate": 52.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/17b5dddb-6ad9-44ac-93f2-e6f36f2b4786.png"
         },
         {
@@ -14550,7 +14550,7 @@
           "earned": true,
           "at": 1751404350000,
           "rarity": 3,
-          "earnedRate": 80.2,
+          "earnedRate": 80.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/2ba13d50-3369-4265-959c-28890af8164a.png"
         },
         {
@@ -14589,7 +14589,7 @@
           "earned": true,
           "at": 1765102732000,
           "rarity": 2,
-          "earnedRate": 31.9,
+          "earnedRate": 31.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/ddbd57c1-e7a1-4d8f-9553-ebae9be66191.png"
         },
         {
@@ -14602,7 +14602,7 @@
           "earned": true,
           "at": 1784483445000,
           "rarity": 2,
-          "earnedRate": 23.6,
+          "earnedRate": 23.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/93d32cb7-e4e7-4eb4-968b-2455a64ec98a.png"
         },
         {
@@ -14628,7 +14628,7 @@
           "earned": true,
           "at": 1751404346000,
           "rarity": 2,
-          "earnedRate": 28.5,
+          "earnedRate": 28.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/f006db11-416c-45f8-9f96-880d8977f790.png"
         },
         {
@@ -14667,7 +14667,7 @@
           "earned": true,
           "at": 1751386135000,
           "rarity": 3,
-          "earnedRate": 68,
+          "earnedRate": 67.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/5a319a6d-ac14-4d34-9e3e-95680ed61dd2.png"
         },
         {
@@ -14680,7 +14680,7 @@
           "earned": true,
           "at": 1751386852000,
           "rarity": 2,
-          "earnedRate": 49.3,
+          "earnedRate": 49.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/37a5a476-103c-4ddc-817e-3e491e275554.png"
         },
         {
@@ -14693,7 +14693,7 @@
           "earned": true,
           "at": 1765104380000,
           "rarity": 2,
-          "earnedRate": 19.7,
+          "earnedRate": 19.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/b28e34e0-47d7-46d2-9907-5190f2ce2f6f.png"
         },
         {
@@ -14706,7 +14706,7 @@
           "earned": true,
           "at": 1751643326000,
           "rarity": 2,
-          "earnedRate": 37.3,
+          "earnedRate": 37.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/edf8f3f2-5781-4801-84a5-ba611f54c493.png"
         },
         {
@@ -14719,7 +14719,7 @@
           "earned": true,
           "at": 1751386843000,
           "rarity": 2,
-          "earnedRate": 28.9,
+          "earnedRate": 28.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/bdb2a834-46fd-4b1c-8ca4-8e52b5fdc287.png"
         },
         {
@@ -14731,8 +14731,8 @@
           "type": "silver",
           "earned": true,
           "at": 1765102519000,
-          "rarity": 2,
-          "earnedRate": 15.1,
+          "rarity": 1,
+          "earnedRate": 15,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/dfd4d2d7-2bcb-4120-b8ce-94eb59561d98.png"
         },
         {
@@ -14745,7 +14745,7 @@
           "earned": true,
           "at": 1751386696000,
           "rarity": 2,
-          "earnedRate": 46.9,
+          "earnedRate": 46.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/151e8b9c-13b9-4ce8-9ff5-27a1411a6c59.png"
         },
         {
@@ -14758,7 +14758,7 @@
           "earned": true,
           "at": 1751641848000,
           "rarity": 2,
-          "earnedRate": 20.2,
+          "earnedRate": 20.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/30cc9f17-5af9-4417-b789-7f70a8b5d4b1.png"
         },
         {
@@ -14784,7 +14784,7 @@
           "earned": true,
           "at": 1751642479000,
           "rarity": 2,
-          "earnedRate": 40.8,
+          "earnedRate": 40.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/ffee8a1e-adee-4d73-ac86-7a6fe6d04e83.png"
         },
         {
@@ -14810,7 +14810,7 @@
           "earned": true,
           "at": 1751642583000,
           "rarity": 2,
-          "earnedRate": 38.5,
+          "earnedRate": 38.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/aa48dbe2-64c9-40f8-bf4c-ed2f9f1cee29.png"
         },
         {
@@ -14823,7 +14823,7 @@
           "earned": true,
           "at": 1751386452000,
           "rarity": 2,
-          "earnedRate": 36.5,
+          "earnedRate": 36.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43471_00/b996fe07-b31a-42be-9040-1e2b5009161f.png"
         },
         {
@@ -14894,7 +14894,7 @@
           "earned": true,
           "at": 1784479314000,
           "rarity": 2,
-          "earnedRate": 32.2,
+          "earnedRate": 32.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR44198_00/1622448f-d8c0-4e7a-8835-ac6f64dae37a.png"
         },
         {
@@ -14991,7 +14991,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 9.8,
+          "earnedRate": 9.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR44311_00/92472fa7-7967-4c6d-ae21-8158cf70ddbc.png"
         },
         {
@@ -16350,7 +16350,7 @@
           "earned": true,
           "at": 1730223465000,
           "rarity": 3,
-          "earnedRate": 56.3,
+          "earnedRate": 56.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41319_00/78cebeea-e2c5-44b4-a639-20390bbf3c6a.PNG"
         },
         {
@@ -16740,7 +16740,7 @@
           "earned": true,
           "at": 1730234696000,
           "rarity": 1,
-          "earnedRate": 14.5,
+          "earnedRate": 14.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41319_00/f74cc825-b54b-45fa-8a7a-e76c69b4f8e2.PNG"
         },
         {
@@ -18447,7 +18447,7 @@
           "earned": true,
           "at": 1784054215000,
           "rarity": 1,
-          "earnedRate": 11.7,
+          "earnedRate": 11.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR24886_00/e09b5cda-6ae5-4f70-8ca5-cd58b4c6497f.png"
         },
         {
@@ -18551,7 +18551,7 @@
           "earned": true,
           "at": 1784052609000,
           "rarity": 1,
-          "earnedRate": 14.4,
+          "earnedRate": 14.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR24886_00/9344ac59-b56f-4ed8-9e96-b60b9cee2474.png"
         },
         {
@@ -20510,7 +20510,7 @@
               "earned": false,
               "at": null,
               "rarity": 1,
-              "earnedRate": 13.2,
+              "earnedRate": 13.3,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR24913_00/ccac45e9-258c-46a7-bac7-6b30499b8fca.png"
             },
             {
@@ -20608,7 +20608,7 @@
           "earned": true,
           "at": 1779880212000,
           "rarity": 3,
-          "earnedRate": 74.2,
+          "earnedRate": 74.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41008_00/94462c40-fd59-4de2-a891-7ba56ee5b24e.PNG"
         },
         {
@@ -20816,7 +20816,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 17.5,
+          "earnedRate": 17.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41008_00/39c53a33-81d8-45dc-9702-0e1e26155d3b.PNG"
         },
         {
@@ -22292,7 +22292,7 @@
           "id": "psn_NPWR10853_00_41",
           "psnTrophyId": 41,
           "psnGroupId": "default",
-          "name": "Unlock Cheatmodes",
+          "name": "Unlock Cheat Modes",
           "desc": "Unlock the cheats by winning a game on Normal for ALL disease types",
           "type": "silver",
           "earned": false,
@@ -22568,12 +22568,306 @@
               "rarity": 0,
               "earnedRate": 1,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/352D4C9963606AC6A17D8F60A8061EFBD146C347.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_61",
+              "psnTrophyId": 61,
+              "psnGroupId": "003",
+              "name": "Frozen Virus Cured!",
+              "desc": "Save the world from Frozen Virus on any difficulty with a vaccine",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/D247F492F6ED032DCCF0E02D329002E62D5B501E.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_62",
+              "psnTrophyId": 62,
+              "psnGroupId": "003",
+              "name": "Support Bubble",
+              "desc": "Fund all the special Field Operative upgrades in Frozen Virus",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/D52AEFE2297798777BA1FAF182309AC415AE3D1A.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_63",
+              "psnTrophyId": 63,
+              "psnGroupId": "003",
+              "name": "Snow Way",
+              "desc": "Try to cover up the DrillZero site",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/6BFB40BFB49B14BEAD2BEBA0F1C7128EB3F75517.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_64",
+              "psnTrophyId": 64,
+              "psnGroupId": "003",
+              "name": "Ice Find",
+              "desc": "Study the DrillZero site",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/57D5441B7F45652B2B875CED8DC945B4A7420465.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_65",
+              "psnTrophyId": 65,
+              "psnGroupId": "003",
+              "name": "Freeze things happen",
+              "desc": "Unleash a new outbreak of the Frozen Virus",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/0AD0BE95BE5D8CC05118499B9AC14B305B90FD6A.PNG"
+            }
+          ]
+        },
+        {
+          "id": "psn_NPWR10853_00_004",
+          "psnGroupId": "004",
+          "name": "Outbreak",
+          "trophies": [
+            {
+              "id": "psn_NPWR10853_00_66",
+              "psnTrophyId": 66,
+              "psnGroupId": "004",
+              "name": "Outbreak Survivor",
+              "desc": "Win 5 Outbreaks",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/9F2A963427684B5CD274DBB9BD3D07E2811EB0A3.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_67",
+              "psnTrophyId": 67,
+              "psnGroupId": "004",
+              "name": "Outbreak Veteran",
+              "desc": "Win 10 Outbreaks",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/C163A093D038738EC67716D80CFD04D41F48C730.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_68",
+              "psnTrophyId": 68,
+              "psnGroupId": "004",
+              "name": "Outbreak Legend",
+              "desc": "Win 20 Outbreaks",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/4811AA9EBD44AD38FCBB5308C6FC54C315170886.PNG"
+            }
+          ]
+        },
+        {
+          "id": "psn_NPWR10853_00_005",
+          "psnGroupId": "005",
+          "name": "Aliens & Anti-Vaxxers",
+          "trophies": [
+            {
+              "id": "psn_NPWR10853_00_69",
+              "psnTrophyId": 69,
+              "psnGroupId": "005",
+              "name": "Diamonds Are Forever",
+              "desc": "Turn the planet into a crystal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/222A1C4817D5FAC421739A4F9760314927C0D6A9.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_70",
+              "psnTrophyId": 70,
+              "psnGroupId": "005",
+              "name": "Hello, World!",
+              "desc": "Awaken an alien consciousness",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/CF9A167A846BDFE6659D145490322508F3252893.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_71",
+              "psnTrophyId": 71,
+              "psnGroupId": "005",
+              "name": "To Infinity and Beyond",
+              "desc": "Shatter the planet into fragments",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/B175A0AE686383F7AD5A8E544A63187710BAB275.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_72",
+              "psnTrophyId": 72,
+              "psnGroupId": "005",
+              "name": "Phone Home",
+              "desc": "Emit a powerful void signal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/7F0C56FA0697BE0C73F9507748B3F86C9D32DF81.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_73",
+              "psnTrophyId": 73,
+              "psnGroupId": "005",
+              "name": "There Can Be Only One",
+              "desc": "Turn the planet into a crystal without using meteors",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/D24B2FD2BC781CC31B6E0F8267D55305EF1E3E44.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_74",
+              "psnTrophyId": 74,
+              "psnGroupId": "005",
+              "name": "One Vision, One Purpose",
+              "desc": "Beat Xenolith on mega-brutal difficulty",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/679F8F2977B1DDF1BB5D0650E6C5149BE2FFF1F3.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_75",
+              "psnTrophyId": 75,
+              "psnGroupId": "005",
+              "name": "Winter Has Come",
+              "desc": "Beat the Zombies Vs Earth Scenario on Normal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/2E44E8AE6E46EB7ADEFE1697FDC37D61EED17809.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_76",
+              "psnTrophyId": 76,
+              "psnGroupId": "005",
+              "name": "Co-Op Mode",
+              "desc": "Beat the Anti-Vax Scenario on Normal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/B25C66ED54D588DEA673DF2F2EE2CE78F9648878.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_77",
+              "psnTrophyId": 77,
+              "psnGroupId": "005",
+              "name": "Highway to Hell",
+              "desc": "Beat the Hell On Earth Scenario on Normal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/BFE24888B71CB8BB2DE9BBB7FB388864A4433942.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_78",
+              "psnTrophyId": 78,
+              "psnGroupId": "005",
+              "name": "Thinning the Herd",
+              "desc": "Beat the Herd Immunity Scenario on Normal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/2CCD9F5485AACACB794A6E2DF6F6234738FD39B5.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_79",
+              "psnTrophyId": 79,
+              "psnGroupId": "005",
+              "name": "Connect the Dots",
+              "desc": "Beat the Measles Scenario on Normal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/2F5DAAE31C2DC5AB8093848B3027257C1209F4FC.PNG"
+            },
+            {
+              "id": "psn_NPWR10853_00_80",
+              "psnTrophyId": 80,
+              "psnGroupId": "005",
+              "name": "Out of the Blue",
+              "desc": "Beat the Cure Mania Scenario on Normal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/D7C1EDC49F05A16285EBCE1FB32ABAA5F6D1D477.PNG"
+            }
+          ]
+        },
+        {
+          "id": "psn_NPWR10853_00_006",
+          "psnGroupId": "006",
+          "name": "Official Scenarios",
+          "trophies": [
+            {
+              "id": "psn_NPWR10853_00_81",
+              "psnTrophyId": 81,
+              "psnGroupId": "006",
+              "name": "Gotta Hand It to you",
+              "desc": "Beat the Leprosy Scenario on Normal",
+              "type": "bronze",
+              "earned": false,
+              "at": null,
+              "rarity": 0,
+              "earnedRate": 0.1,
+              "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10853_00_006E03D622B655659223367F5C310A6E23FECC6C6B/2394F6D947B2806C44E4650E4E94CE9887C58A06.PNG"
             }
           ]
         }
       ],
       "addedAt": 1779708992000,
-      "psnProgress": 15,
+      "psnProgress": 12,
       "psnLastUpdatedDateTime": "2026-05-25T11:36:32Z"
     },
     {
@@ -23021,7 +23315,7 @@
           "earned": true,
           "at": 1776424789000,
           "rarity": 3,
-          "earnedRate": 79.6,
+          "earnedRate": 79.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR39814_00/85ee588e-2c98-4a79-8255-a2b0d99ccf58.png"
         },
         {
@@ -23034,7 +23328,7 @@
           "earned": true,
           "at": 1776424789000,
           "rarity": 3,
-          "earnedRate": 70,
+          "earnedRate": 69.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR39814_00/47ba581f-5e88-4db0-9b98-953fbff18863.png"
         },
         {
@@ -23073,7 +23367,7 @@
           "earned": true,
           "at": 1776424847000,
           "rarity": 2,
-          "earnedRate": 44.4,
+          "earnedRate": 44.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR39814_00/60946e15-595c-4ad0-9106-37159e6df7bd.png"
         },
         {
@@ -23086,7 +23380,7 @@
           "earned": true,
           "at": 1776456487000,
           "rarity": 3,
-          "earnedRate": 64.7,
+          "earnedRate": 64.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR39814_00/cb11cbab-52ef-4fe1-843a-801fc864a7eb.png"
         },
         {
@@ -23099,7 +23393,7 @@
           "earned": true,
           "at": 1776424995000,
           "rarity": 2,
-          "earnedRate": 27.8,
+          "earnedRate": 27.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR39814_00/04e3ae86-0272-4d37-9d9c-7a8977ee27ac.png"
         }
       ],
@@ -23593,7 +23887,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 1,
+              "earnedRate": 1.1,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR50887_00/4cfcfc2d-5e3e-49cc-b16d-f68e80f55b4c.png"
             },
             {
@@ -26701,7 +26995,7 @@
           "earned": true,
           "at": 1772132097000,
           "rarity": 2,
-          "earnedRate": 24,
+          "earnedRate": 23.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR56511_00/e45cfc10-2680-4cdd-800a-e8390f3ac270.png"
         },
         {
@@ -26902,7 +27196,7 @@
           "earned": true,
           "at": 1772127965000,
           "rarity": 3,
-          "earnedRate": 51.1,
+          "earnedRate": 51.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR58325_00/746a33be-a01a-4ded-a64f-6207e67dad3c.png"
         },
         {
@@ -26954,7 +27248,7 @@
           "earned": true,
           "at": 1772128058000,
           "rarity": 2,
-          "earnedRate": 42.8,
+          "earnedRate": 42.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR58325_00/6dd23555-dd00-4991-a673-3b7b4de48660.png"
         },
         {
@@ -26967,7 +27261,7 @@
           "earned": true,
           "at": 1772128069000,
           "rarity": 2,
-          "earnedRate": 41.6,
+          "earnedRate": 41.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR58325_00/f432c63f-8ac8-4abd-ae60-13cf5d11f5ab.png"
         },
         {
@@ -27077,7 +27371,7 @@
           "earned": true,
           "at": 1769948342000,
           "rarity": 2,
-          "earnedRate": 34.2,
+          "earnedRate": 34.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/6d007100-1833-4f95-a870-cf42131bd70f.PNG"
         },
         {
@@ -27129,7 +27423,7 @@
           "earned": true,
           "at": 1769947745000,
           "rarity": 2,
-          "earnedRate": 35.2,
+          "earnedRate": 35.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/ae43e597-be17-4d08-8d49-d6731a6772ee.PNG"
         },
         {
@@ -27142,7 +27436,7 @@
           "earned": true,
           "at": 1769948770000,
           "rarity": 2,
-          "earnedRate": 31.8,
+          "earnedRate": 32.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/b83cf620-ab36-4762-a802-de554b0c7936.PNG"
         },
         {
@@ -27155,7 +27449,7 @@
           "earned": true,
           "at": 1769949661000,
           "rarity": 2,
-          "earnedRate": 30.9,
+          "earnedRate": 31.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/215d711d-b97b-4c7f-99a8-becb94270fb0.PNG"
         },
         {
@@ -27168,7 +27462,7 @@
           "earned": true,
           "at": 1769950650000,
           "rarity": 2,
-          "earnedRate": 29.4,
+          "earnedRate": 29.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/a5ce0e2b-4f25-49cc-a8ba-fd31ff389b30.PNG"
         },
         {
@@ -27207,7 +27501,7 @@
           "earned": true,
           "at": 1769949672000,
           "rarity": 2,
-          "earnedRate": 35.7,
+          "earnedRate": 36.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/49507a75-acbb-4695-9e8a-abef5c890f29.PNG"
         },
         {
@@ -27233,7 +27527,7 @@
           "earned": true,
           "at": 1768054558000,
           "rarity": 2,
-          "earnedRate": 44.4,
+          "earnedRate": 44.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/4ac261b6-15af-43b7-946f-bc0ceadfd158.PNG"
         },
         {
@@ -27246,7 +27540,7 @@
           "earned": true,
           "at": 1768055812000,
           "rarity": 2,
-          "earnedRate": 37.6,
+          "earnedRate": 38.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/ebf7d6aa-fc89-4d97-b3df-41e4b85a9bf5.PNG"
         },
         {
@@ -27285,7 +27579,7 @@
           "earned": true,
           "at": 1769947769000,
           "rarity": 2,
-          "earnedRate": 33.8,
+          "earnedRate": 34.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/6e090b28-4978-45ed-acc3-b6aaf455f772.PNG"
         },
         {
@@ -27298,7 +27592,7 @@
           "earned": true,
           "at": 1768662314000,
           "rarity": 2,
-          "earnedRate": 31.4,
+          "earnedRate": 31.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR48326_00/1de8ee13-65fc-400f-b4fd-68ad757f657a.PNG"
         },
         {
@@ -27577,7 +27871,7 @@
           "earned": true,
           "at": 1753027059000,
           "rarity": 2,
-          "earnedRate": 41.1,
+          "earnedRate": 41,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR14350_00_00D20733C8935EA45337EA5EA6BA2EA842F5F8CE52/75297990D0B028956CEF48A233DAC718308DE6DF.PNG"
         },
         {
@@ -27895,7 +28189,7 @@
           "earned": true,
           "at": 1729269343000,
           "rarity": 2,
-          "earnedRate": 19.4,
+          "earnedRate": 19.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR21647_00/63497dad-fb86-4a40-bdb9-86f7db09124b.png"
         },
         {
@@ -28350,7 +28644,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 24.7,
+          "earnedRate": 24.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR21647_00/0842e88f-49e9-4d69-a5f8-0e512057aead.png"
         },
         {
@@ -29502,7 +29796,7 @@
           "earned": true,
           "at": 1721482595000,
           "rarity": 2,
-          "earnedRate": 47.7,
+          "earnedRate": 47.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22859_00/bf842101-8536-411e-85d7-7ba78a386f01.png"
         },
         {
@@ -30220,7 +30514,7 @@
           "earned": true,
           "at": 1692694646000,
           "rarity": 3,
-          "earnedRate": 61.1,
+          "earnedRate": 61,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR24911_00_001E4CA70C9CC2B89EB83A64594A62D803B949E581/CA0FC2808E6025627959C0B6BAABB1645295B5C1.PNG"
         },
         {
@@ -31059,7 +31353,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 10.2,
+          "earnedRate": 10.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR24058_00/0860bf4e-efd1-4c09-abf7-3e64f2b4c890.png"
         },
         {
@@ -31085,7 +31379,7 @@
           "earned": false,
           "at": null,
           "rarity": 0,
-          "earnedRate": 4.4,
+          "earnedRate": 4.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR24058_00/eecbec24-dc56-4cd1-a986-5b71d60e949a.png"
         },
         {
@@ -31299,7 +31593,7 @@
           "earned": true,
           "at": 1742707819000,
           "rarity": 2,
-          "earnedRate": 28.3,
+          "earnedRate": 28.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR23844_00_00912CFF8779A0826B3716ECDC8A9E6E0EC43ECBDA/CCB1974CE3380EF3BAFBBE477EB267AC70A93A4B.PNG"
         },
         {
@@ -31901,7 +32195,7 @@
           "earned": true,
           "at": 1748952119000,
           "rarity": 3,
-          "earnedRate": 64.5,
+          "earnedRate": 64.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR52416_00/4752edd5-fe7f-4fe7-b7c9-eaca32687756.png"
         },
         {
@@ -31927,7 +32221,7 @@
           "earned": true,
           "at": 1748952063000,
           "rarity": 3,
-          "earnedRate": 91.4,
+          "earnedRate": 91.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR52416_00/469cc726-7760-4ca0-9bcf-9c0b3c42817d.png"
         },
         {
@@ -31992,7 +32286,7 @@
           "earned": true,
           "at": 1748952106000,
           "rarity": 3,
-          "earnedRate": 77.3,
+          "earnedRate": 77.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR52416_00/46cd9670-c154-4669-bfa3-cddb5b45cd4e.png"
         },
         {
@@ -32031,7 +32325,7 @@
           "earned": true,
           "at": 1748952117000,
           "rarity": 3,
-          "earnedRate": 67.3,
+          "earnedRate": 67.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR52416_00/c1a00692-e935-47ef-b628-05c787b5e979.png"
         },
         {
@@ -34215,7 +34509,7 @@
           "earned": true,
           "at": 1742208830000,
           "rarity": 2,
-          "earnedRate": 16.2,
+          "earnedRate": 16.1,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR19844_00_0071AF2B36F508234D364A8AB46CC1C9F379C01A3B/003804721E3C8682752CD83F4106FBF9C98EFF41.PNG"
         },
         {
@@ -34319,7 +34613,7 @@
           "earned": true,
           "at": 1713383819000,
           "rarity": 3,
-          "earnedRate": 62,
+          "earnedRate": 62.1,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR19844_00_0071AF2B36F508234D364A8AB46CC1C9F379C01A3B/2B40D96877BA9DF4944FD1C46FA858DA9FD1DFFF.PNG"
         },
         {
@@ -35227,7 +35521,7 @@
           "earned": true,
           "at": 1741447717000,
           "rarity": 2,
-          "earnedRate": 15.1,
+          "earnedRate": 15.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20384_00_00DB84CB5E06B2C1E11CB3D982DB2A01EF655FD760/616FF6F9D8E801C334D79B385422A9F8E494C0D7.PNG"
         },
         {
@@ -35318,7 +35612,7 @@
           "earned": true,
           "at": 1736344450000,
           "rarity": 2,
-          "earnedRate": 42.5,
+          "earnedRate": 42.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20384_00_00DB84CB5E06B2C1E11CB3D982DB2A01EF655FD760/8C5B23AC02A527D29B159BD2E446A364F2473C95.PNG"
         },
         {
@@ -35370,7 +35664,7 @@
           "earned": true,
           "at": 1741447782000,
           "rarity": 1,
-          "earnedRate": 14.8,
+          "earnedRate": 14.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20384_00_00DB84CB5E06B2C1E11CB3D982DB2A01EF655FD760/8407E1321DC4E68F7A2BD22C752D717D8D0D85EA.PNG"
         },
         {
@@ -35422,7 +35716,7 @@
           "earned": true,
           "at": 1737809700000,
           "rarity": 2,
-          "earnedRate": 21.4,
+          "earnedRate": 21.5,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR20384_00_00DB84CB5E06B2C1E11CB3D982DB2A01EF655FD760/D9A03CF79C721BF8FBF967B66A8761821B9E7C9C.PNG"
         },
         {
@@ -36240,7 +36534,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 32.7,
+          "earnedRate": 32.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR13211_00_00B97E973B2F847DE64A50C8CD5BD2DC20890B42E2/728D5954B10A809491799C9A4A65FD27DBC14161.PNG"
         },
         {
@@ -36422,7 +36716,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 25.6,
+          "earnedRate": 25.7,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR13211_00_00B97E973B2F847DE64A50C8CD5BD2DC20890B42E2/93BDCAEA82BDCD3D01E3D17AC814F7575A2B0040.PNG"
         },
         {
@@ -37641,7 +37935,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 32.3,
+          "earnedRate": 32.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR08142_00_003D563207D426EE2C1EE01C4653A61E17BDA2D40E/841B298227CDB616E6360F7817A72C1B6D7BF74B.PNG"
         },
         {
@@ -37732,7 +38026,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 26,
+          "earnedRate": 25.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR08142_00_003D563207D426EE2C1EE01C4653A61E17BDA2D40E/8CAA8B22A8752FF0C2831460E260DF264699BB17.PNG"
         },
         {
@@ -37758,7 +38052,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 47.5,
+          "earnedRate": 47.4,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR08142_00_003D563207D426EE2C1EE01C4653A61E17BDA2D40E/CF0E7B5AEF893C1DE68FDE435F706BFCD6179436.PNG"
         },
         {
@@ -37836,7 +38130,7 @@
           "earned": true,
           "at": 1740567750000,
           "rarity": 2,
-          "earnedRate": 49.7,
+          "earnedRate": 49.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR08142_00_003D563207D426EE2C1EE01C4653A61E17BDA2D40E/B35FDBEE1332B60EA1870EF1FD599AA46B2FE82C.PNG"
         },
         {
@@ -37875,7 +38169,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 36,
+          "earnedRate": 35.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR08142_00_003D563207D426EE2C1EE01C4653A61E17BDA2D40E/86CC4D1D5FC7310EEED65995FB32A9897F95ADA4.PNG"
         },
         {
@@ -38018,7 +38312,7 @@
           "earned": false,
           "at": null,
           "rarity": 3,
-          "earnedRate": 60.7,
+          "earnedRate": 60.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR08142_00_003D563207D426EE2C1EE01C4653A61E17BDA2D40E/EF4EE3DD62DBD99020B8AC7D11BC8047BF2D3AE7.PNG"
         },
         {
@@ -38245,7 +38539,7 @@
           "earned": true,
           "at": 1740471723000,
           "rarity": 3,
-          "earnedRate": 57.2,
+          "earnedRate": 57.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR49118_00/196cd234-1568-4905-a4fc-b810a875aea9.png"
         },
         {
@@ -38505,7 +38799,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 6.3,
+          "earnedRate": 6.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR49118_00/e3e96014-47be-48e9-97ec-699321ee5950.png"
         },
         {
@@ -38777,7 +39071,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 11.1,
+          "earnedRate": 11.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42368_00/69b16309-b400-47ea-8840-13a9912e40d7.png"
         },
         {
@@ -38907,7 +39201,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 15.2,
+          "earnedRate": 15.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42368_00/533cbd0b-7cd7-49ac-a3a6-15b8bbe55bbd.png"
         },
         {
@@ -39426,7 +39720,7 @@
           "earned": false,
           "at": null,
           "rarity": 0,
-          "earnedRate": 1.9,
+          "earnedRate": 1.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR21820_00/95a4ad12-d01a-4041-90ca-9ba66399c271.png"
         },
         {
@@ -39738,7 +40032,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 7.1,
+          "earnedRate": 7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR21820_00/304d4a2e-8c20-4145-bbeb-aede24a0bdbf.png"
         },
         {
@@ -40416,7 +40710,7 @@
           "earned": true,
           "at": 1717776391000,
           "rarity": 2,
-          "earnedRate": 30.5,
+          "earnedRate": 30.4,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR37097_00/3eb354ca-38ef-4710-9688-f4c327cc4d83.png"
         },
         {
@@ -40507,7 +40801,7 @@
           "earned": true,
           "at": 1718449767000,
           "rarity": 2,
-          "earnedRate": 27.4,
+          "earnedRate": 27.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR37097_00/cf4f333d-e6af-4e53-b3f7-62a762af1745.png"
         },
         {
@@ -40611,7 +40905,7 @@
           "earned": true,
           "at": 1717780025000,
           "rarity": 2,
-          "earnedRate": 37.4,
+          "earnedRate": 37.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR37097_00/093ade66-ec43-465d-b513-a0c127249852.png"
         },
         {
@@ -40650,7 +40944,7 @@
           "earned": true,
           "at": 1717779678000,
           "rarity": 2,
-          "earnedRate": 25.8,
+          "earnedRate": 25.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR37097_00/58dac536-fbd2-4888-91e4-416cee66b74d.png"
         },
         {
@@ -41151,7 +41445,7 @@
           "earned": true,
           "at": 1730106192000,
           "rarity": 2,
-          "earnedRate": 39,
+          "earnedRate": 39.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR44690_00/10057f92-2f1c-4932-8ce3-fe0b6ebeaa80.png"
         },
         {
@@ -41352,7 +41646,7 @@
           "earned": true,
           "at": 1730103930000,
           "rarity": 1,
-          "earnedRate": 7.7,
+          "earnedRate": 7.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR38574_00/a487cf25-7773-4b78-9cc0-3bcd0bf48c59.png"
         },
         {
@@ -43261,7 +43555,7 @@
           "earned": true,
           "at": 1728477574000,
           "rarity": 2,
-          "earnedRate": 18.6,
+          "earnedRate": 18.5,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR17775_00_00055C9188D41E00DAEE67E13B35C141275738A21E/083049CECD279B4AE86E73AD9124D5303ED3E719.PNG"
         },
         {
@@ -44475,7 +44769,7 @@
           "earned": true,
           "at": 1713188882000,
           "rarity": 2,
-          "earnedRate": 34.8,
+          "earnedRate": 34.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR20188_00/69a4c878-e91b-40f6-b3a2-06386ac9e134.png"
         },
         {
@@ -45828,7 +46122,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 33.9,
+          "earnedRate": 33.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR37092_00_004C2E1D66D8B9A8385CBE252AF55657C7C3E1E2B7/B8582341FEB5DC37DADFFC85EAED060F53C11ADD.PNG"
         },
         {
@@ -45867,7 +46161,7 @@
           "earned": false,
           "at": null,
           "rarity": 3,
-          "earnedRate": 56.3,
+          "earnedRate": 56.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR37092_00_004C2E1D66D8B9A8385CBE252AF55657C7C3E1E2B7/8273560474C77EB427E24F37167FB69B4AEF1BE9.PNG"
         },
         {
@@ -46251,7 +46545,7 @@
               "earned": false,
               "at": null,
               "rarity": 2,
-              "earnedRate": 33.2,
+              "earnedRate": 33.3,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR37092_00_004C2E1D66D8B9A8385CBE252AF55657C7C3E1E2B7/02D2826079459181B04CF7FCF86B9BB8E1CDBA42.PNG"
             },
             {
@@ -47083,7 +47377,7 @@
           "earned": true,
           "at": 1724583765000,
           "rarity": 2,
-          "earnedRate": 39.4,
+          "earnedRate": 39.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR27329_00/23544bf6-c793-402b-91d3-4f536480c182.png"
         },
         {
@@ -47174,7 +47468,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 21.3,
+          "earnedRate": 21.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR27329_00/c43c1157-40ce-4c44-aa43-d77bead15e19.png"
         },
         {
@@ -47200,7 +47494,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 20.1,
+          "earnedRate": 20,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR27329_00/08d18f3d-44ca-470c-b6fe-c81c2e25b53e.png"
         },
         {
@@ -50603,8 +50897,8 @@
           "type": "bronze",
           "earned": false,
           "at": null,
-          "rarity": 2,
-          "earnedRate": 15.1,
+          "rarity": 1,
+          "earnedRate": 15,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR08516_00_001AE9FF0FAAF27A158B0F4BFB3278F58708E28EE7/58965ED9985A23976273D0268DA96956609ABBD5.PNG"
         },
         {
@@ -52503,7 +52797,7 @@
           "earned": true,
           "at": 1720795455000,
           "rarity": 2,
-          "earnedRate": 35.7,
+          "earnedRate": 35.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR37820_00/b3a004f1-754e-49c7-b721-2406b1e10ff8.png"
         },
         {
@@ -52730,7 +53024,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 28.4,
+          "earnedRate": 28.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/b2ac1fb6-b326-4308-ac2f-c1d78da84f83.png"
         },
         {
@@ -52808,7 +53102,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 28.4,
+          "earnedRate": 28.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/52814922-c0db-4473-ac6f-06dd62108dc0.png"
         },
         {
@@ -53132,8 +53426,8 @@
           "type": "silver",
           "earned": false,
           "at": null,
-          "rarity": 1,
-          "earnedRate": 15,
+          "rarity": 2,
+          "earnedRate": 15.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/ce47e160-496d-4946-808e-98dbec571967.png"
         },
         {
@@ -53224,7 +53518,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 30.5,
+          "earnedRate": 30.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/b2ac1fb6-b326-4308-ac2f-c1d78da84f83.png"
         },
         {
@@ -53368,7 +53662,7 @@
               "earned": false,
               "at": null,
               "rarity": 2,
-              "earnedRate": 16.9,
+              "earnedRate": 17,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/52814922-c0db-4473-ac6f-06dd62108dc0.png"
             },
             {
@@ -53812,7 +54106,7 @@
               "earned": false,
               "at": null,
               "rarity": 1,
-              "earnedRate": 5.2,
+              "earnedRate": 5.3,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/b2ac1fb6-b326-4308-ac2f-c1d78da84f83.png"
             }
           ]
@@ -54126,7 +54420,7 @@
               "earned": false,
               "at": null,
               "rarity": 1,
-              "earnedRate": 6.9,
+              "earnedRate": 7,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/b2ac1fb6-b326-4308-ac2f-c1d78da84f83.png"
             },
             {
@@ -54152,7 +54446,7 @@
               "earned": false,
               "at": null,
               "rarity": 1,
-              "earnedRate": 6.1,
+              "earnedRate": 6.2,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/b2ac1fb6-b326-4308-ac2f-c1d78da84f83.png"
             },
             {
@@ -54165,7 +54459,7 @@
               "earned": false,
               "at": null,
               "rarity": 1,
-              "earnedRate": 7.4,
+              "earnedRate": 7.5,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/b2ac1fb6-b326-4308-ac2f-c1d78da84f83.png"
             },
             {
@@ -54178,7 +54472,7 @@
               "earned": false,
               "at": null,
               "rarity": 1,
-              "earnedRate": 8.5,
+              "earnedRate": 8.6,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/b2ac1fb6-b326-4308-ac2f-c1d78da84f83.png"
             },
             {
@@ -54191,7 +54485,7 @@
               "earned": false,
               "at": null,
               "rarity": 1,
-              "earnedRate": 8.5,
+              "earnedRate": 8.6,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/b2ac1fb6-b326-4308-ac2f-c1d78da84f83.png"
             }
           ]
@@ -54211,7 +54505,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 3.1,
+              "earnedRate": 3.3,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/781d6798-ab26-48d1-8107-1187e169ba80.png"
             },
             {
@@ -54224,7 +54518,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 2.3,
+              "earnedRate": 2.5,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/1fb36725-0916-4d46-949e-ef4ccb7f66d8.png"
             },
             {
@@ -54237,7 +54531,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 3.3,
+              "earnedRate": 3.4,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/1fb36725-0916-4d46-949e-ef4ccb7f66d8.png"
             },
             {
@@ -54250,7 +54544,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 0.6,
+              "earnedRate": 0.7,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/1fb36725-0916-4d46-949e-ef4ccb7f66d8.png"
             },
             {
@@ -54263,7 +54557,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 0.2,
+              "earnedRate": 0.3,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/1fb36725-0916-4d46-949e-ef4ccb7f66d8.png"
             },
             {
@@ -54289,7 +54583,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 0.3,
+              "earnedRate": 0.4,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/1fb36725-0916-4d46-949e-ef4ccb7f66d8.png"
             },
             {
@@ -54302,7 +54596,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 1.5,
+              "earnedRate": 1.6,
               "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR41929_00/1fb36725-0916-4d46-949e-ef4ccb7f66d8.png"
             }
           ]
@@ -54387,7 +54681,7 @@
           "earned": true,
           "at": 1720614638000,
           "rarity": 2,
-          "earnedRate": 20.7,
+          "earnedRate": 20.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07875_00_0026D95B298228B7F693D8DDBFF42C4F4BCC3FF2D2/45C0D849B5FE48F5D040AAC10F91F5E1A18BD10B.PNG"
         },
         {
@@ -54517,7 +54811,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 24.9,
+          "earnedRate": 24.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07875_00_0026D95B298228B7F693D8DDBFF42C4F4BCC3FF2D2/F6B23BFF336ACF26487A9296F7919C372CADFF7F.PNG"
         },
         {
@@ -54582,7 +54876,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 13.9,
+          "earnedRate": 13.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07875_00_0026D95B298228B7F693D8DDBFF42C4F4BCC3FF2D2/6CF2267829A055C67B151081421030DF69566B41.PNG"
         },
         {
@@ -54959,7 +55253,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 6.6,
+          "earnedRate": 6.5,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07875_00_0026D95B298228B7F693D8DDBFF42C4F4BCC3FF2D2/505234F6AFA9B0C8767D3D286CB225EBC946D453.PNG"
         },
         {
@@ -55173,7 +55467,7 @@
           "earned": true,
           "at": 1720542317000,
           "rarity": 2,
-          "earnedRate": 43,
+          "earnedRate": 42.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11243_00_00BA59038C4D483C5AA9817CAFD98B3DA960E696D2/ED08AA4BB79F5913F10C4A7BA75C5F535D91AA02.PNG"
         },
         {
@@ -55251,7 +55545,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 15.8,
+          "earnedRate": 15.7,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11243_00_00BA59038C4D483C5AA9817CAFD98B3DA960E696D2/7AF938DF5D6F3A3A126FC5AA0D70581C7D920C4A.PNG"
         },
         {
@@ -55569,7 +55863,7 @@
           "earned": false,
           "at": null,
           "rarity": 0,
-          "earnedRate": 4.1,
+          "earnedRate": 4.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR37258_00/63398277-965a-4c19-b9dd-0f5313a6a737.png"
         },
         {
@@ -55991,7 +56285,7 @@
           "earned": true,
           "at": 1676841742000,
           "rarity": 3,
-          "earnedRate": 51.1,
+          "earnedRate": 51,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR05706_00_003C44BDCCF6EB21301F194F8CEF00BD1F4DC538D0/C2F0EE1BD9AE14CD28EFA0EBACF29E2FE6F53CA0.PNG"
         },
         {
@@ -56147,7 +56441,7 @@
           "earned": true,
           "at": 1676840061000,
           "rarity": 2,
-          "earnedRate": 46.3,
+          "earnedRate": 46.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR05706_00_003C44BDCCF6EB21301F194F8CEF00BD1F4DC538D0/1B1A7FCDF78CDA269EBB85032DAFBC648689F800.PNG"
         },
         {
@@ -57616,7 +57910,7 @@
               "earned": true,
               "at": 1677884823000,
               "rarity": 0,
-              "earnedRate": 4.6,
+              "earnedRate": 4.7,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR05706_00_003C44BDCCF6EB21301F194F8CEF00BD1F4DC538D0/0B9E8A89C16050995DDE83E220E9158937176874.PNG"
             },
             {
@@ -57753,7 +58047,7 @@
           "earned": true,
           "at": 1713705127000,
           "rarity": 3,
-          "earnedRate": 52,
+          "earnedRate": 52.1,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR38289_00_0059EE350DDB76966F1B4FCDFD94DD0AD2EC27B7CB/A6782E97FBA8720C5DCE8EB36E14276E5A3DECFE.PNG"
         },
         {
@@ -57928,7 +58222,7 @@
           "earned": true,
           "at": 1713467937000,
           "rarity": 3,
-          "earnedRate": 61.7,
+          "earnedRate": 61.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR40886_00_006C65EEF9B4AB07FA3003375CD18BF17AD18D0748/02EB0111F1ECCC0C802430DFD30058AD006A9684.PNG"
         },
         {
@@ -58155,7 +58449,7 @@
           "earned": true,
           "at": 1713382987000,
           "rarity": 3,
-          "earnedRate": 64.6,
+          "earnedRate": 64.7,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR39822_00_00C28956AC85EF6D6145535834572FEE0B37548767/5E765C8EA6F77D9580539E5EDC2CDE670A9C1845.PNG"
         },
         {
@@ -58330,7 +58624,7 @@
           "earned": true,
           "at": 1713382426000,
           "rarity": 3,
-          "earnedRate": 97.7,
+          "earnedRate": 97.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42820_00/ae46d30b-c42a-408f-9ff6-b7fc90deeb6b.png"
         },
         {
@@ -58512,7 +58806,7 @@
           "earned": true,
           "at": 1713382431000,
           "rarity": 3,
-          "earnedRate": 97.2,
+          "earnedRate": 97.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42820_00/e774e48f-7731-41d8-9865-16f3d8c0d545.png"
         },
         {
@@ -58629,7 +58923,7 @@
           "earned": true,
           "at": 1713382445000,
           "rarity": 3,
-          "earnedRate": 95.8,
+          "earnedRate": 95.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42820_00/6f96e9fc-deaa-43d2-b37a-b6fdb0aba708.png"
         },
         {
@@ -59746,7 +60040,7 @@
           "earned": true,
           "at": 1713379314000,
           "rarity": 3,
-          "earnedRate": 94.1,
+          "earnedRate": 94.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42244_00/93128287-6345-42df-843a-25e986971fc4.png"
         },
         {
@@ -59954,7 +60248,7 @@
           "earned": true,
           "at": 1713379549000,
           "rarity": 3,
-          "earnedRate": 93.1,
+          "earnedRate": 93.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42244_00/3385bffd-20b2-4afc-b322-c6818b81aff0.png"
         },
         {
@@ -60084,7 +60378,7 @@
           "earned": true,
           "at": 1713379872000,
           "rarity": 3,
-          "earnedRate": 92.8,
+          "earnedRate": 92.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42244_00/04a2d86d-8cb1-484c-a241-d5cfa1521a1a.png"
         },
         {
@@ -60097,7 +60391,7 @@
           "earned": true,
           "at": 1713379885000,
           "rarity": 3,
-          "earnedRate": 92.8,
+          "earnedRate": 92.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR42244_00/7ff06942-4784-4008-9ed1-078f13b971e0.png"
         },
         {
@@ -61564,7 +61858,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 40.5,
+          "earnedRate": 40.4,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR13354_00_00A381C4CD43B1C0C316597E9B59F8A4AFF55EF018/799524C29C9AED8622BF62E3E038662249CDD8BB.PNG"
         },
         {
@@ -62285,7 +62579,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 42.1,
+          "earnedRate": 42,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR15055_00_00DD9DF8496BB96F23870991DFCE71EB6079372CC1/EB5A06AAD60DFF7BE5F1F3787C30D66CE1C4D5EA.PNG"
         },
         {
@@ -62687,7 +62981,7 @@
           "earned": true,
           "at": 1694352049000,
           "rarity": 3,
-          "earnedRate": 62,
+          "earnedRate": 62.1,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR27648_00/b22cfb97-1719-4968-a438-e58bd4b818a6.png"
         },
         {
@@ -63135,7 +63429,7 @@
           "earned": true,
           "at": 1694296909000,
           "rarity": 3,
-          "earnedRate": 98.4,
+          "earnedRate": 98.5,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/ba96fa4e-2a3b-4fb1-8a06-939123fd97cb.png"
         },
         {
@@ -63200,7 +63494,7 @@
           "earned": true,
           "at": 1694296908000,
           "rarity": 3,
-          "earnedRate": 98.5,
+          "earnedRate": 98.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/44775b37-7273-4535-b3fe-ea50e2823733.png"
         },
         {
@@ -63213,7 +63507,7 @@
           "earned": true,
           "at": 1694296908000,
           "rarity": 3,
-          "earnedRate": 98.5,
+          "earnedRate": 98.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/44775b37-7273-4535-b3fe-ea50e2823733.png"
         },
         {
@@ -63226,7 +63520,7 @@
           "earned": true,
           "at": 1694296907000,
           "rarity": 3,
-          "earnedRate": 98.5,
+          "earnedRate": 98.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/a63aaaa5-6295-48d4-b5fd-edddfda26c99.png"
         },
         {
@@ -63317,7 +63611,7 @@
           "earned": true,
           "at": 1694296905000,
           "rarity": 3,
-          "earnedRate": 98.6,
+          "earnedRate": 98.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/a63aaaa5-6295-48d4-b5fd-edddfda26c99.png"
         },
         {
@@ -63330,7 +63624,7 @@
           "earned": true,
           "at": 1694296905000,
           "rarity": 3,
-          "earnedRate": 98.6,
+          "earnedRate": 98.7,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/a63aaaa5-6295-48d4-b5fd-edddfda26c99.png"
         },
         {
@@ -63421,7 +63715,7 @@
           "earned": true,
           "at": 1694296902000,
           "rarity": 3,
-          "earnedRate": 98.7,
+          "earnedRate": 98.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/9d6bea58-abee-4a78-a200-86baed6b39f1.png"
         },
         {
@@ -63460,7 +63754,7 @@
           "earned": true,
           "at": 1694296900000,
           "rarity": 3,
-          "earnedRate": 98.8,
+          "earnedRate": 98.9,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/9d6bea58-abee-4a78-a200-86baed6b39f1.png"
         },
         {
@@ -63655,7 +63949,7 @@
           "earned": true,
           "at": 1694296965000,
           "rarity": 3,
-          "earnedRate": 98.5,
+          "earnedRate": 98.6,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/ae3be1ab-3f9d-4eba-80d1-29c2dfa223a6.png"
         },
         {
@@ -63720,7 +64014,7 @@
           "earned": true,
           "at": 1694296932000,
           "rarity": 3,
-          "earnedRate": 98.7,
+          "earnedRate": 98.8,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR34428_00/ae3be1ab-3f9d-4eba-80d1-29c2dfa223a6.png"
         },
         {
@@ -67461,7 +67755,7 @@
           "earned": true,
           "at": 1693738920000,
           "rarity": 3,
-          "earnedRate": 97.3,
+          "earnedRate": 97.2,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR32183_00/72a50774-af5b-48ee-a61a-27b1c230a049.png"
         },
         {
@@ -67747,7 +68041,7 @@
           "earned": true,
           "at": 1693738801000,
           "rarity": 3,
-          "earnedRate": 97.4,
+          "earnedRate": 97.3,
           "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR32183_00/f605437d-e2d4-475c-9bb5-aff5a0dcaa6f.png"
         },
         {
@@ -69923,7 +70217,7 @@
           "earned": true,
           "at": 1661618136000,
           "rarity": 3,
-          "earnedRate": 51.3,
+          "earnedRate": 51.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR06221_00_00943B71B23B3A5D98EB6CA419684E0F0A07FA8707/FD34348287BA37BACFB3995DC0F3BCBD60DBECDE.PNG"
         },
         {
@@ -69962,7 +70256,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 9.5,
+          "earnedRate": 9.4,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR06221_00_00943B71B23B3A5D98EB6CA419684E0F0A07FA8707/314C70C8E3E48F02BE311835D8675522BE56D8D7.PNG"
         },
         {
@@ -70288,7 +70582,7 @@
               "earned": true,
               "at": 1672606940000,
               "rarity": 0,
-              "earnedRate": 2.7,
+              "earnedRate": 2.8,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR06221_00_00943B71B23B3A5D98EB6CA419684E0F0A07FA8707/CAC72ECB76B913CCE13DAF2BD9452A0D774BA74B.PNG"
             },
             {
@@ -70958,7 +71252,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 31.8,
+          "earnedRate": 31.7,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11401_00_00E79CCF48EA4680189C9B5887677C4E558F6DFAC3/CDB1C0FD22DB89194E2A7BB33A884F2B261E893C.PNG"
         },
         {
@@ -71445,7 +71739,7 @@
           "earned": true,
           "at": 1669182466000,
           "rarity": 3,
-          "earnedRate": 72.9,
+          "earnedRate": 73,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07466_00_002B372EA023E6E03E3194E148C0B2BF285AD8CE49/1A161D61A652E4DC20B5ABAE85A35184ED40E3F2.PNG"
         },
         {
@@ -71627,7 +71921,7 @@
           "earned": true,
           "at": 1669229560000,
           "rarity": 3,
-          "earnedRate": 69.3,
+          "earnedRate": 69.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07466_00_002B372EA023E6E03E3194E148C0B2BF285AD8CE49/89317F7907F94D29CB044D7DD02F4537D2195C57.PNG"
         },
         {
@@ -71699,7 +71993,7 @@
               "earned": true,
               "at": 1673018450000,
               "rarity": 2,
-              "earnedRate": 37.5,
+              "earnedRate": 37.4,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07466_00_002B372EA023E6E03E3194E148C0B2BF285AD8CE49/BB50B4F0DD8DC1660F1CD1DC4E5280F390B57DB4.PNG"
             },
             {
@@ -71889,7 +72183,7 @@
               "earned": true,
               "at": 1673018451000,
               "rarity": 1,
-              "earnedRate": 7.9,
+              "earnedRate": 7.8,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07466_00_002B372EA023E6E03E3194E148C0B2BF285AD8CE49/0E35FD94C8A2535C0F15C153BB86EBEE46C334D6.PNG"
             },
             {
@@ -72039,7 +72333,7 @@
               "earned": true,
               "at": 1677851403000,
               "rarity": 2,
-              "earnedRate": 16.4,
+              "earnedRate": 16.5,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07466_00_002B372EA023E6E03E3194E148C0B2BF285AD8CE49/127F2C6A115F75E6B6DFBC2384F15D0879CA0547.PNG"
             },
             {
@@ -72268,7 +72562,7 @@
               "earned": true,
               "at": 1669183683000,
               "rarity": 3,
-              "earnedRate": 52.3,
+              "earnedRate": 52.2,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR07466_00_002B372EA023E6E03E3194E148C0B2BF285AD8CE49/A9D5A298E201D136ABE568CAC2EBF353D1F5B8C7.PNG"
             },
             {
@@ -72724,7 +73018,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 30.3,
+          "earnedRate": 30.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR18434_00_008C93E3E408BD5116DE04ED0A4083FF12797AD437/A995DB12AD675FD0FCE2A4E67D700B9B5C0BD6A2.PNG"
         },
         {
@@ -79543,7 +79837,7 @@
           "earned": false,
           "at": null,
           "rarity": 3,
-          "earnedRate": 50.2,
+          "earnedRate": 50.1,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR12518_00_009C1232E900005FE409857E926767DFE9CAC7F371/00FCF119BD0F8524301B2199F821EC687964ED65.PNG"
         },
         {
@@ -80030,7 +80324,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 21.3,
+          "earnedRate": 21.4,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR09453_00_00A5087485D327D6503CD06B5C88D8001F2085B1FC/E589173C1095A97A6725937F8CFF20B69265967D.PNG"
         },
         {
@@ -81270,7 +81564,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 11.7,
+          "earnedRate": 11.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR28597_00_002BE4621F0731D8FD41D456EE5648C29878915A03/0D95BA1DC1330F0AD02B3748C583BA4466C18330.PNG"
         },
         {
@@ -81296,7 +81590,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 12.5,
+          "earnedRate": 12.4,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR28597_00_002BE4621F0731D8FD41D456EE5648C29878915A03/B8A45A51D7233158D366019BC131A2816285B429.PNG"
         },
         {
@@ -82198,7 +82492,7 @@
           "earned": true,
           "at": 1692645985000,
           "rarity": 3,
-          "earnedRate": 94.7,
+          "earnedRate": 94.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR34208_00_00DC61BED304CE49D30E59795160C48E799A17D87C/7E112782D1B951BD9105DC65F3C7C68EC5C5F4C7.PNG"
         },
         {
@@ -82659,7 +82953,7 @@
           "earned": true,
           "at": 1692645621000,
           "rarity": 3,
-          "earnedRate": 95.5,
+          "earnedRate": 95.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR38551_00_000EA01C6CAA29E4ED4AC4D9CA92FB54B61883579D/74DD11F8DA05548150E50D848AE3F581361C2605.PNG"
         },
         {
@@ -87284,7 +87578,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 7.9,
+          "earnedRate": 7.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11906_00_004214644B22C6F4F211B9317C2D87B535187B432F/A1CA075F33421791F34B3364654021CE3C35AF1E.PNG"
         },
         {
@@ -87356,7 +87650,7 @@
               "earned": false,
               "at": null,
               "rarity": 0,
-              "earnedRate": 1,
+              "earnedRate": 0.9,
               "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11906_00_004214644B22C6F4F211B9317C2D87B535187B432F/21E37589FE5E39368F17A16F0C45D3876838E49F.PNG"
             },
             {
@@ -87617,7 +87911,7 @@
           "earned": true,
           "at": 1691190331000,
           "rarity": 2,
-          "earnedRate": 24.9,
+          "earnedRate": 25,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR36790_00_001D2DEA9A3BF3DA1D1BC78D8FA514CDFBA27658A8/338D1E9C7D7FB10515AA30E83DD201EC48140B0F.PNG"
         },
         {
@@ -87727,7 +88021,7 @@
           "earned": true,
           "at": 1689703351000,
           "rarity": 3,
-          "earnedRate": 72.4,
+          "earnedRate": 72.3,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR19904_00_00500ADADD2AA388911E637EE6A1B66B6F259FA3CA/8957C198C96A31B9A8C392166F34E8ACEB716880.PNG"
         },
         {
@@ -87857,7 +88151,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 11.7,
+          "earnedRate": 11.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR19904_00_00500ADADD2AA388911E637EE6A1B66B6F259FA3CA/05A5B019E6D9EAF6F218B60203DF45BD4682DCF9.PNG"
         },
         {
@@ -88065,7 +88359,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 42.3,
+          "earnedRate": 42.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR19904_00_00500ADADD2AA388911E637EE6A1B66B6F259FA3CA/C9824EADC784AAC3DA6A38B837CAEFF443B0D5F2.PNG"
         },
         {
@@ -88495,7 +88789,7 @@
           "earned": true,
           "at": 1689690855000,
           "rarity": 3,
-          "earnedRate": 54.3,
+          "earnedRate": 54.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR21266_00_00D4EEDA67C8D5E2FF163B3822301CA202AE739B7C/76EBDCBF76070C1356462007C96EF4DF25FD4C2F.PNG"
         },
         {
@@ -88521,7 +88815,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 29.3,
+          "earnedRate": 29.2,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR21266_00_00D4EEDA67C8D5E2FF163B3822301CA202AE739B7C/2C9588337820A9088331C842A9C0C1F9865D7082.PNG"
         },
         {
@@ -88716,7 +89010,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 11.6,
+          "earnedRate": 11.5,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR21266_00_00D4EEDA67C8D5E2FF163B3822301CA202AE739B7C/76169A520A4E713F79D7E631EFC45F1626503495.PNG"
         },
         {
@@ -88768,7 +89062,7 @@
           "earned": true,
           "at": 1689687724000,
           "rarity": 2,
-          "earnedRate": 46.7,
+          "earnedRate": 46.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR21266_00_00D4EEDA67C8D5E2FF163B3822301CA202AE739B7C/7C288838C1F04EF5AA42D8FD20740F18E7C0B597.PNG"
         },
         {
@@ -88807,7 +89101,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 12,
+          "earnedRate": 11.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR21266_00_00D4EEDA67C8D5E2FF163B3822301CA202AE739B7C/B23CFF00C23F25AC6F77EE2104C768471FADAFFB.PNG"
         },
         {
@@ -88859,7 +89153,7 @@
           "earned": true,
           "at": 1689870242000,
           "rarity": 1,
-          "earnedRate": 12,
+          "earnedRate": 11.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR21266_00_00D4EEDA67C8D5E2FF163B3822301CA202AE739B7C/75C957E694787CA0A8FC61576EC397FCD3DB604D.PNG"
         }
       ],
@@ -89612,7 +89906,7 @@
           "earned": true,
           "at": 1689671625000,
           "rarity": 3,
-          "earnedRate": 55.6,
+          "earnedRate": 55.5,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR16560_00_0007A02C97951137CEE4D2A048FD1C00709B5FB59B/257545BF0A9A0A78D589F11BFA62B71A9A04D801.PNG"
         },
         {
@@ -89930,7 +90224,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 40,
+          "earnedRate": 39.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11332_00_00721F944BD138F71D29A5466BAD604C9D48C90228/B1053E5065E64EB929EF8823B75CCB51896B4320.PNG"
         },
         {
@@ -91407,7 +91701,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 25.1,
+          "earnedRate": 25,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR10785_00_00CED98F2112743D2D48C82578C3069CFE624DD1B0/FC2E849550FD2EB9C050BEF332564840DE509EED.PNG"
         },
         {
@@ -92664,7 +92958,7 @@
           "earned": false,
           "at": null,
           "rarity": 3,
-          "earnedRate": 58,
+          "earnedRate": 57.9,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR09687_00_0090890723F98AD458C3F4EC288C1888A48F880D21/9264F8CAB2E4CDAC3D1AA5508767D03981E2C9D4.PNG"
         },
         {
@@ -92755,7 +93049,7 @@
           "earned": false,
           "at": null,
           "rarity": 3,
-          "earnedRate": 51.1,
+          "earnedRate": 51,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR09687_00_0090890723F98AD458C3F4EC288C1888A48F880D21/BBE8CF2D1131291C6579615BF1117A6DA35A5C1D.PNG"
         },
         {
@@ -92872,7 +93166,7 @@
           "earned": false,
           "at": null,
           "rarity": 3,
-          "earnedRate": 57.6,
+          "earnedRate": 57.5,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR09687_00_0090890723F98AD458C3F4EC288C1888A48F880D21/FBA64763DEE7AE470009687D34FC34D715ADC69C.PNG"
         },
         {
@@ -96849,7 +97143,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 28.6,
+          "earnedRate": 28.7,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR23511_00_00E71F5EE014EF5ECA6DB4C8DC08643B97C99FAF72/24888B84D24A96C2D37605545C890F17609F8696.PNG"
         },
         {
@@ -96953,7 +97247,7 @@
           "earned": false,
           "at": null,
           "rarity": 1,
-          "earnedRate": 9.9,
+          "earnedRate": 10,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR23511_00_00E71F5EE014EF5ECA6DB4C8DC08643B97C99FAF72/79C1BAC24425024503D0E2CA9CE7E9086F9E2AA3.PNG"
         },
         {
@@ -97018,7 +97312,7 @@
           "earned": false,
           "at": null,
           "rarity": 0,
-          "earnedRate": 4.2,
+          "earnedRate": 4.3,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR23511_00_00E71F5EE014EF5ECA6DB4C8DC08643B97C99FAF72/06FFF1606A4A234E40E42AD1EC0743110A38276A.PNG"
         },
         {
@@ -97622,7 +97916,7 @@
           "earned": true,
           "at": 1677533107000,
           "rarity": 1,
-          "earnedRate": 12.9,
+          "earnedRate": 12.8,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR25326_00_00171885D09330ACEECE8A0BBD14C6D5921F8BE09D/BFFA752C7F6A18ABB4DBD59FE9B7532036133EDE.PNG"
         },
         {
@@ -99678,7 +99972,7 @@
           "earned": false,
           "at": null,
           "rarity": 3,
-          "earnedRate": 61.2,
+          "earnedRate": 61.1,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR27446_00_0049A2E6F27D6E5841D5E71FFEE51EE07645707C81/05D3B045A014F70B8CEDB9831D219A763AD50AFD.PNG"
         },
         {
@@ -99834,7 +100128,7 @@
           "earned": false,
           "at": null,
           "rarity": 2,
-          "earnedRate": 16.2,
+          "earnedRate": 16.1,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR27446_00_0049A2E6F27D6E5841D5E71FFEE51EE07645707C81/1793698CF47565DBD86078780044526A22C335FD.PNG"
         },
         {
@@ -99860,7 +100154,7 @@
           "earned": false,
           "at": null,
           "rarity": 3,
-          "earnedRate": 63.7,
+          "earnedRate": 63.6,
           "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR27446_00_0049A2E6F27D6E5841D5E71FFEE51EE07645707C81/E229F176F6B5831114479D94ABF354181186B62B.PNG"
         },
         {
