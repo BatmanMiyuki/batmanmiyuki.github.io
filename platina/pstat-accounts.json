@@ -6,16 +6,16 @@
       "label": "BATMAN_Miyukii",
       "version": 1,
       "locale": "fr-FR",
-      "generatedAt": "2026-12-14T11:07:06.236Z",
+      "generatedAt": "2026-12-20T10:49:38.869Z",
       "profile": {
         "onlineId": "BATMAN_Miyukii",
         "avatarUrl": "",
         "isPlus": false
       },
       "playStats": {
-        "totalTitles": 223,
-        "totalDurationSeconds": 22883599,
-        "totalPlayCount": 5592,
+        "totalTitles": 224,
+        "totalDurationSeconds": 23079029,
+        "totalPlayCount": 5616,
         "games": [
           {
             "titleId": "PPSA10990_00",
@@ -26,26 +26,71 @@
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 353,
-            "playDuration": "PT691H44M34S",
-            "durationSeconds": 2490274,
+            "playCount": 364,
+            "playDuration": "PT728H47M41S",
+            "durationSeconds": 2623661,
             "firstPlayedDateTime": "2026-04-17T11:18:57.630000Z",
-            "lastPlayedDateTime": "2026-12-14T06:23:45.470000Z"
+            "lastPlayedDateTime": "2026-12-19T23:47:46.410000Z"
+          },
+          {
+            "titleId": "PPSA17221_00",
+            "conceptId": 212779,
+            "name": "Minecraft",
+            "originalName": "Minecraft",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202407/0401/670c294ded3baf4fa11068db2ec6758c63f7daeb266a35a1.png",
+            "platform": "PS5",
+            "category": "ps5_native_game",
+            "service": "none(purchased)",
+            "playCount": 140,
+            "playDuration": "PT108H39M27S",
+            "durationSeconds": 391167,
+            "firstPlayedDateTime": "2024-10-29T16:58:27.690000Z",
+            "lastPlayedDateTime": "2026-12-19T16:56:18.130000Z"
+          },
+          {
+            "titleId": "CUSA17761_00",
+            "conceptId": 234770,
+            "name": "Mafia II: Definitive Edition",
+            "originalName": "Mafia II: Definitive Edition",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202505/2614/8e143fb714d538a6209ee2c5ddada56fe6c3dd75eb93a26b.png",
+            "platform": "PS4",
+            "category": "ps4_game",
+            "service": "none(purchased)",
+            "playCount": 2,
+            "playDuration": "PT1H10M9S",
+            "durationSeconds": 4209,
+            "firstPlayedDateTime": "2026-12-17T19:50:39.670000Z",
+            "lastPlayedDateTime": "2026-12-19T16:09:56.070000Z"
           },
           {
             "titleId": "PPSA01923_00",
             "conceptId": 228748,
             "name": "Fortnite",
             "originalName": "Fortnite",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0318/71d9fb31e4023ff2e5be7b630773c794fea5de1b4315375f.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/1600/8daccda6a564a67707c9a4cec367d81eae04251eb6df4868.png",
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
-            "playCount": 947,
-            "playDuration": "PT938H24M19S",
-            "durationSeconds": 3378259,
+            "playCount": 948,
+            "playDuration": "PT938H57M55S",
+            "durationSeconds": 3380275,
             "firstPlayedDateTime": "2023-09-03T12:13:55.000000Z",
-            "lastPlayedDateTime": "2026-12-13T21:41:30.310000Z"
+            "lastPlayedDateTime": "2026-12-19T15:53:04.880000Z"
+          },
+          {
+            "titleId": "PPSA05688_00",
+            "conceptId": 203946,
+            "name": "Spotify",
+            "originalName": "Spotify",
+            "coverUrl": "https://image.api.playstation.com/vulcan/img/rnd/202010/0105/nkAJcbaKJ1N0YP7JuRd3DdTc.png",
+            "platform": "PS5",
+            "category": "ps5_web_based_media_app",
+            "service": "other",
+            "playCount": 47,
+            "playDuration": "PT28H12M26S",
+            "durationSeconds": 101546,
+            "firstPlayedDateTime": "2023-12-20T17:09:10.930000Z",
+            "lastPlayedDateTime": "2026-12-18T16:06:11.440000Z"
           },
           {
             "titleId": "CUSA18100_00",
@@ -56,11 +101,11 @@
             "platform": "PS4",
             "category": "ps4_game",
             "service": "none(purchased)",
-            "playCount": 17,
-            "playDuration": "PT26H7M26S",
-            "durationSeconds": 94046,
+            "playCount": 21,
+            "playDuration": "PT37H12M28S",
+            "durationSeconds": 133948,
             "firstPlayedDateTime": "2023-02-19T18:18:56.180000Z",
-            "lastPlayedDateTime": "2026-12-13T19:05:49.640000Z"
+            "lastPlayedDateTime": "2026-12-16T20:05:26.710000Z"
           },
           {
             "titleId": "PPSA22327_00",
@@ -76,21 +121,6 @@
             "durationSeconds": 172138,
             "firstPlayedDateTime": "2026-10-18T15:06:50.850000Z",
             "lastPlayedDateTime": "2026-12-11T21:41:32.700000Z"
-          },
-          {
-            "titleId": "PPSA05688_00",
-            "conceptId": 203946,
-            "name": "Spotify",
-            "originalName": "Spotify",
-            "coverUrl": "https://image.api.playstation.com/vulcan/img/rnd/202010/0105/nkAJcbaKJ1N0YP7JuRd3DdTc.png",
-            "platform": "PS5",
-            "category": "ps5_web_based_media_app",
-            "service": "other",
-            "playCount": 46,
-            "playDuration": "PT28H11M9S",
-            "durationSeconds": 101469,
-            "firstPlayedDateTime": "2023-12-20T17:09:10.930000Z",
-            "lastPlayedDateTime": "2026-12-10T20:47:36.430000Z"
           },
           {
             "titleId": "PPSA01651_00",
@@ -198,21 +228,6 @@
             "lastPlayedDateTime": "2026-10-22T16:31:24.060000Z"
           },
           {
-            "titleId": "PPSA17221_00",
-            "conceptId": 212779,
-            "name": "Minecraft",
-            "originalName": "Minecraft",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202407/0401/670c294ded3baf4fa11068db2ec6758c63f7daeb266a35a1.png",
-            "platform": "PS5",
-            "category": "ps5_native_game",
-            "service": "none(purchased)",
-            "playCount": 135,
-            "playDuration": "PT104H15M28S",
-            "durationSeconds": 375328,
-            "firstPlayedDateTime": "2024-10-29T16:58:27.690000Z",
-            "lastPlayedDateTime": "2026-10-21T14:17:12.850000Z"
-          },
-          {
             "titleId": "CUSA57232_00",
             "conceptId": 10017349,
             "name": "Cup Heroes",
@@ -232,7 +247,7 @@
             "conceptId": 10018845,
             "name": "Chess Mate",
             "originalName": "Chess Mate",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202603/1612/19cdb91a317105a5e1598788ab1541af61d609d7428cce7a.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/1612/aba2c7cf60e6b275259e545c0492a2879aa50e0f41fcf50e.png",
             "platform": "PS5",
             "category": "ps5_native_game",
             "service": "none(purchased)",
@@ -862,7 +877,7 @@
             "conceptId": 203715,
             "name": "Rocket League®",
             "originalName": "Rocket League®",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202609/1706/a03b0fde2903545c6b1e1906841e5991b52a108f9eec2e0f.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0721/3396610d185c84a0c0f78a36579ca1666cca9542da4cb988.png",
             "platform": "PS4",
             "category": "ps4_game",
             "service": "none(purchased)",
@@ -1252,7 +1267,7 @@
             "conceptId": 216627,
             "name": "Overwatch®",
             "originalName": "Overwatch®",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0823/2b73a9f5b9431814ea84e14d4abb89b491362d3fdfd2d315.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202611/0623/5ae18e3158f6cc3adbb736c83064261136b95741fe70a4d8.png",
             "platform": "PS4",
             "category": "ps4_game",
             "service": "none(purchased)",
@@ -2317,7 +2332,7 @@
             "conceptId": 228748,
             "name": "Fortnite",
             "originalName": "Fortnite",
-            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/0318/71d9fb31e4023ff2e5be7b630773c794fea5de1b4315375f.png",
+            "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202612/1600/8daccda6a564a67707c9a4cec367d81eae04251eb6df4868.png",
             "platform": "Autre",
             "category": "unknown",
             "service": "none_purchased",
@@ -3378,5 +3393,5 @@
       "errors": []
     }
   ],
-  "generatedAt": "2026-12-14T11:07:06.237Z"
+  "generatedAt": "2026-12-20T10:49:38.870Z"
 }
