@@ -108,6 +108,11 @@ textarea{min-height:300px;resize:vertical;line-height:1.6;font-weight:500}
  dialog form{padding:18px}
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a3fc4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 <header role="img" aria-label="Une voiture bleue et une voiture orange se disputent le ballon devant un but"></header>
@@ -312,6 +317,11 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
  if(await ask({title:'Restaurer cette copie ?',text:'Elle contient '+d.seasons.length+(d.seasons.length>1?' saisons':' saison')+' et remplacera tout ce qui est affiché maintenant.',ok:'Restaurer'})){db={me:typeof d.me==='string'?d.me:'',score:typeof d.score==='string'?d.score:'Score',seasons:d.seasons};cur=db.seasons.at(-1).id;notice('');save()}};
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!document.querySelector('dialog[open]')){load();render()}});
 load();render();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
